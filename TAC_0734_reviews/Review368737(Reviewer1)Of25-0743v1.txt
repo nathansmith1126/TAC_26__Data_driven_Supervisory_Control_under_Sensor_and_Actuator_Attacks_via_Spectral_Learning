@@ -1,0 +1,52 @@
+# 1. Paper Contribution
+
+This paper addresses the problem unknown, broad-spectrum attacks on CPS
+by attempting to reconstruct attack model as FST from historical data.
+The problem of designing supervisory control systems that are resilient
+to unknown attacks is significant, especially for safety and
+mission-critical applications. The paper also states that the proposed
+algorithm can handle unknown attacks on both the sensors and actuators
+of the system.
+
+# 2. Major Comments
+
+The paper addresses cyber attacks whose models are unknown to the
+system. However, in pg. 2, second paragraph, it states that
+> CPS go through extensive testing phases allowing for the collection
+of sample attacks
+The reviewer's interpretation of this is that the proposed approach is
+limited to only the class of unknown attacks that have been previously
+observed and collected in the past (e.g., during testing phases). In
+other words, supervisors designed using this approach may be still
+vulnerable to unknown attacks whose behavior has not been learned by
+the supervisor.
+
+Providing a proper characterization of the type of attacks being
+addressed is crucial. As such, the reviewer strongly recommends that a
+better characterization of the attacks be provided in the paper.
+Specifically, it should be always clear that the attacks being
+addressed are unknown yet previously observed.
+
+It is not clear to the reviewer whether the proposed approach can learn
+multiple attack models (presumably offline from historical data) and
+then be able to identify which attack model is currently being applied
+to the system.
+
+In pg. 12, Section IX.B, the first four paragraphs provide
+unnecessarily detailed information about the traffic light systems
+itself, which the reviewer finds excessive. Also, the last paragraph mentions that the a random replacement attack every n steps. There are two concerns here.
+
+First, the attack model seems trivial and does not clarify whether the
+attack is on the sensors or actuators. This is problematic as it does
+not provide enough evidence to support the contributions described in
+Section I.
+
+Second, it is not clear how the supervisor is reacting to the attack.
+The paper attributes using only one example with no discussion to the
+complexity of the attack/supervisor models. The reviewer finds this
+reasoning insufficient to justify the lack of insights or variety of
+examples.
+
+# 3. Minor Comments
+
+"data-driving" (multiple occurrences) -> "data-driven"

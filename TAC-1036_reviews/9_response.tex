@@ -1,0 +1,96 @@
+\section{Detailed response for Reviewer 9}
+
+% This reader is largely unsatisfied with the manuscript's structure and presentation and structure. As a result they were unable to follow the technical details. They were distracted by the amount of details (in the form of lemmas, theorems, and definitions) necessary to set the stage for our key results. Furthermore, they were also confused by several key definitions. They did not raise any high level concerns with the manuscript.
+
+% As a result, we have since adjusted the manuscript to reflect such comments. A high level narration is provided around each definition, theorem and lemma to demonstrate their significance. We have also reduced the number of theorems, lemmas and definitions to enhance readability. However, given the technical complexity of the problem, we still need several theorems, lemmas, and definitions to provide the necessary explicit detail.  
+
+\rev{This paper studies synthesis of supervisory control of CPS under unknown attacks. Without prior information about the attacker, a spectral learning approach is proposed to learn the model of the attacker based on its behavior. On top of the data-driven model, a supervisory control is synthesized to neutralize the attack.}
+
+We thank you for taking the time to read the manuscript and provide thoughtful criticisms.
+
+\subsection{General comments}
+\rev{
+The problem studied in this paper is very interesting, but I do not think this paper is ready to be published. The technical presentation is difficult to follow due to the organization, which diminishes the contribution of the paper. After the problem formulation, 8 new definitions along with 5 examples are introduced to pave the way for the first theorem. That is a lot. I appreciate the authors' effort for describing the analyses rigorously, but I found the excessive details are more distracting than informative. I would suggest the authors dive deeper into the formal analyses and organize their arguments **around the problem**. For each definition, including a message about how it relates to and helps analyzing the problem will be helpful for readers to get the idea.
+} 
+
+Thank you for the insightful suggestions. We have since adjusted the manuscript to reflect such changes. A high-level narration is provided around each definition, theorem and lemma to demonstrate their significance. We have also reduced the number of theorems, lemmas and definitions to enhance readability. However, given the technical complexity of the problem, we still need several theorems, lemmas, and definitions to provide the necessary explicit details. We continue to use the same examples, not as isolated instances, but as a single, continuous example divided into several steps; here, each step illustrates a component of the SLFST Algorithm. 
+
+
+% To improve the manuscript’s clarity, we have completely rewritten it in response to the thoughtful reviewer's comments. Specifically, we adopted a top-down approach in the technical sections to enhance readability. We also added a technical summary in Section \ref{sec:summary} that provides a high-level overview of our contributions and explains how they were achieved without delving into mathematical details. In addition, we removed unnecessary technical content, thus reducing the number of lemmas, theorems, and definitions.
+
+The technical sections were rewritten to provide a top-down overview that allows readers to grasp our developments without needing to engage with every technical detail. Before introducing any new lemma, theorem, or definition, we now include a high-level explanation of the concept and its significance without relying on explicit mathematics. Similar explanations were added to all figures and examples used throughout the manuscript.
+
+We also removed extraneous definitions, such as "observable FST," to streamline Sections V and VI. As a result, the manuscript has been simplified from 4 theorems, 5 lemmas, and 9 definitions to 1 theorem, 4 lemmas, and 6 definitions. Recognizing that the significance of the Data Requirements Section 5 (formerly Section IV) was not previously clear, we now conclude that section with an informal statement of our main result, Theorem 1. This revision emphasizes the importance of organizing the sample data into Hankel matrices.
+
+\subsection{Minor comments}
+\rev{Additionally, I have the following questions and
+comments about the details stated in the definitions,}
+
+
+\rev{ - Lemma 1 and Definition 2. I did not see these notions in the following discussions. How do they affect the problem and the results?}
+
+Thank you for your careful observations. In the revised manuscript, we removed both Lemma 1 and Definition 2 because they did not directly contribute to the core problem or the novelty of our results.
+
+Originally, Lemma 1 demonstrated the expressivity of FSTs by showing that any regular language over a two-dimensional alphabet can be represented by an FST. However, this result did not enhance the novel contributions of our work, so we decided to remove it.
+
+Similarly, Definition 2 described a specific FST type we called “observable,” where the transition relation defines a partial function from $\mathbf{S} \times \mathbf{I} \times \mathbf{O}$ into $\mathbf{S}$. This definition was intended to illustrate the connection between FST models and natural transition tuples, which are used to extract the FST structure needed for supervisor synthesis. Upon review, we found this discussion redundant because every FST is realized by some observable FST. Although observable FSTs were initially used to prove Lemma 1 in Subsection VI-A, we have now restructured the manuscript so that observable FSTs are introduced in Section VI where they are immediately relevant. Furthermore, given their minor significance, they are mentioned without a formal definition.
+
+ 
+\rev{- Definition 3. How are the words in $(I \times O)^*$ indexed? In other words, how do the words psi and gamma serve as indices in the matrix? And what is the intuition behind the matrix $H_{f_L}$? }
+
+The indexing order itself is irrelevant as long as it is kept consistent throughout the problem. For clarity, Example 3 will now be referenced below to illustrate how elements in the sets $\Psi$ and $\Gamma$ index a Hankel matrix. 
+    \[
+  H_\Theta = \kbordermatrix{
+    & \varepsilon & \chi_1 & \chi_2 & \chi_3 \\
+    \varepsilon & 1 & 1 & 1 & 0 \\
+    \chi_1 & 1 & 0 & 0 & 1 \\
+    \chi_2 & 1 & 0 & 0 & 1 \\
+  }
+\]
+
+Notice that $H_{f_{L(\mathcal{A})} }(\chi_1, \chi_3) = H_\Theta(\chi_1, \chi_3)=1$ because $\chi_1 \chi_3 \in \mathcal{D} \subset L(\mathcal{A} )$ where $\chi_1$ and $\chi_3$ index the 2nd row and 4th column respectively of $H_\Theta$. Here $\mathcal{A}$ is the FST representation of the unknown attacker.  The order of $\Psi$ and $\Gamma$ is arbitrary, but its order must be kept consistent when curating $H_{\chi_1}, H_{\chi_2}, H_{\chi_3}$. For example, since $\chi_1$ refers to row 2 and column 2 in $H_\Theta$ , $\chi_1$ must refer to both row 2 and column 2 in all matrices within $H_{\chi_1}, H_{\chi_2}, H_{\chi_3}$.  
+
+The intuition behind $H_{f_L}$ is that it provides the language $L$ of an FST in a matrix form. This is because one can determine if any word $\chi \in (\mathbf{I} \times \mathbf{O})^*$ also belongs to $L$ by simply decomposing $\chi$ into $\chi = \chi_1 \chi_2$ and checking if $H_{f_L}(\chi_1, \chi_2) = 1$. If $H_{f_L}(\chi_1, \chi_2) = 1$ then $\chi$ belongs to $L$. Otherwise $\chi$ does not belong to $L$. In the revised manuscript, we have removed the discussion of the complete Hankel matrix $H_{f_L}$ because it unnecessarily complicates the presentation; the revised manuscript focuses solely on finite Hankel matrices. \textbf{This discussion is made clear within Section V.} 
+ 
+\rev{- Definition 4. How do you compute the rank of an infinite matrix $H_{f_L}$? }
+ 
+To our understanding computing the rank of an infinite matrix is an impossible task. Consequently, in the revised manuscript, we have removed the discussion of the complete Hankel matrix $H_{f_L}$ because it unnecessarily complicated the presentation; the revised manuscript focuses solely on finite Hankel matrices.
+
+\rev{- Definition 5. Hankel matrix is a crucial object in the paper, but the definition is extremely difficult to understand. How are the matrices $H_\Theta, H_{\chi_1}...$ concatenated? Can you include some intuitive explanations? }
+
+Thank you for pointing out the poor word choice used in Section V (previously IV). The matrices $H_\Theta, H_{\chi_1}...$ are not concatenated in theory. They are merely collected into a set denoted as $H_z$. \textbf{The manuscript has been updated to reflect such changes in Section V within Definition 3.} 
+
+\rev{- Definition 6. What do vector $t_0$  $t_\infty$ represent here? How is the matrix $T_\chi$ defined?}
+
+The transition tuple $\mathcal{T} = ( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$ has an intuitive interpretation if $\mathcal{T}$ is natural. If $\mathcal{T}$ is indeed natural then the vectors $t_0$ and $t_\infty$ and each transition matrix $T_\chi$ clearly represent different aspects of an FST model. More specifically, $t_0$ and $t_\infty$ specify the initial and final states respectively. The transition matrix $T_\chi$ provides all possible transitions in the FST labeled with the letter $\chi$. If the transition tuple is not natural, these relationships break down because the transition matrices will not be binary. In the following paragraph, we provide a more in-depth explanation of how this natural structure of 
+$\mathcal{T}$ maps directly to the components of the FST model. \textbf{Subsection VI-A has since been updated to reflect this explanation.} 
+
+In the context of Definition 4 (previously Definition 6) for an FST alphabet $\mathbf{I} \times \mathbf{O}$, we say $( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$ is a transition tuple $\mathcal{T}$, if
+\begin{itemize}
+    \item  $t_\infty, t_0  \in \mathbb{R}^n$ ;
+    \item  $T_\chi \in \mathbb{R}^{n \times n}$ for all $\chi \in \mathbf{I} \times \mathbf{O} $;
+    \item The mapping  defined by $f_\mathcal{T}( \chi_1\chi_2...\chi_n ) = t_0^T T_{\chi_1} T_{\chi_2} \dots T_{\chi_n} t_{ \infty } \in \{0,1\}$ for any sequence in $(\mathbf{I} \times \mathbf{O})^*$. 
+\end{itemize}
+With a slight abuse of notation for any $ \chi_1 \chi_2 \dots \chi_n = \chi \in ( \mathbf{I} \times \mathbf{O} )^* $ we define $T_\chi = T_{\chi_1} T_{\chi_2} \dots T_{\chi_n}$. We say a transition tuple $\mathcal{T}$ realizes an FST language $L$ when $f_\mathcal{T}( \chi ) = 1$ if and only if $\chi \in L$. A matrix $T$ is \emph{natural} if each row in $T$ is $e_i$ for some $i \in \mathbf{N}$ or the zero vector. A transition tuple $\mathcal{T}$ is \emph{natural} if $t_0$ and each $T_\chi$ are natural while $t_{\infty}$ is binary. 
+
+Lemma 1 shows how the matrices in a transition tuple can be used to represent the structure of an FST. If a transition tuple, $\mathcal{T}= ( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$, is natural then the matrices encode the starting state, final states, and transition relation of an FST $\mathcal{A}$. Suppose each $T_\chi \in \mathbb{R}^{n \times n}$ and $t_0, t_\infty \in \mathbb{R}^{n }$ then $\mathcal{A} = (\mathbf{S}, \mathbf{s_0}, \mathbf{I}, \mathbf{O}, \mathbf{Trans}, \allowbreak \mathbf{S_f})$ can be defined as the following: 
+\begin{itemize}
+\item $\mathbf{S} = \{\mathbf{s}_1, \ldots, \mathbf{s}_n\}$.
+\item $\mathbf{s_0} = s_k$ if and only if $t_0(k) = 1$, i.e., the $k$ entry of $t_0$ being $1$. It is unique since $t_0$ is natural. Thus, $t_0$ represents the initial state of the FST realized by transition tuple $T$.
+\item For each $(i, o) \in  \mathbf{I} \times \mathbf{O}$,
+$(s_p, i, o, s_q) \in \mathbf{Trans}$ if and only if $T_{(i, o)} (p, q) = 1$, i.e., the $(p,q)$ entry of $T_{(i, o)}$ being $1$. All transitions of the FST realization of $T$ defined by $(i,o)$ are represented by $T_{(i,o)}$
+\item $s_k \in \mathbf{S_f}$, if and only if $t_\infty(k) = 1$. It is well-defined since $t_\infty$ is binary. Thus, $t_\infty$ represents the final state of the FST realized by transition tuple $T$.
+\end{itemize}
+By construction, the transition tuple $\mathcal{T}$ realizes the same language as the FST $\mathcal{A}$. More explicitly, for any $\chi \in (\mathbf{I} \times \mathbf{O})^*$ we have that $f_T (\chi ) = t_0 ^T T_\chi t_\infty = 1$ if and only if $\chi \in L(\mathcal{A})$. Otherwise $f_T (\chi ) = 0$.  
+
+\rev{- Hankel matrix is a common object in data-enabled control of linear time-invariant (LTI) systems (see e.g. Data-enabled predictive control: In the shallows of the DeePC by Coulson, et al. or earlier work by Jan Willems). Does the Hankel matrix defined here represent a similar object? In data-enabled control, SVD and the rank condition are also commonly used tools for analyzing the uniqueness of system identification problem (see e.g. A note on persistency of excitation by Willems et al.). Are there similarities along these two lines of studies? }
+
+Yes, the Hankel matrices defined in [Willems et al., 2005] and those defined in our work do indeed represent similar objects. They are used to accomplish loosely related goals in very different problem formulations. Despite this they have very different mathematical definitions.  
+
+In both our work and the setups considered in [Willems et al., 2005, Coulson et al., 2019] rank conditions on a Hankel matrix indicate whether the system behavior is represented by the Hankel matrix. In [Willems et al., 2005, Coulson et al., 2019] the Hankel matrix can provide information about the underlying system dynamics. In these works, if the Hankel matrix is of sufficient rank then any trajectory of properly constrained length will be in the span of the Hankel matrix. This rank condition depends on the state size of the system. Analogously, the Hankel matrices discussed in our work provide information about the underlying FST we are sampling. In our work, if the Hankel matrices composing $H_z$ meet specific rank conditions, then we show how spectral methods can learn the unknown FST.   
+
+On the technical level, the Hankel matrices discussed in this work and those referenced in [Willems et al., 2005, Coulson et al., 2019] are very different. The Hankel matrices in [Willems et al., 2005, Coulson et al., 2019] willens contain combinations of control inputs into an LTI system or observations from an LTI system. In contrast, the Hankel matrices in our work are binary and indicate which words are accepted by a specific FST. Additionally, the rows and columns of the Hankel matrices in [Willems et al., 2005, Coulson et al., 2019] are indexed by units of time. However, in our work the rows and columns of the Hankel matrices are indexed by specific words.  
+\begin{enumerate}
+    \item Willems, Jan C., et al. "A note on persistency of excitation." \textit{Systems \& Control Letters} 54.4 (2005): 325-329. 
+    \item Coulson, Jeremy, John Lygeros, and Florian Dörfler. "Data-enabled predictive control: In the shallows of the DeePC." \textit{2019 18th European Control Conference (ECC)}. IEEE, 2019. 
+\end{enumerate}

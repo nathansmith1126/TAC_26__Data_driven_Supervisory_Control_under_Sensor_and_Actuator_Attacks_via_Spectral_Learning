@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"grammarly.selectors": [
+			{
+				"language": "latex",
+				"scheme": "file",
+				"pattern": "main.tex"
+			},
+			{
+				"language": "latex",
+				"scheme": "file"
+			}
+		]
+	}
+}

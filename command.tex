@@ -1,0 +1,31 @@
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{theorem}{Theorem}
+%\newtheorem{theorem}{Theorem}[section]
+\newtheorem*{informaltheorem}{Theorem 1 (Informal)}
+\newtheorem{formaltheorem}{Theorem (Formal)}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{goal}{Goal}
+
+\setcounter{page}{1}
+
+\renewcommand{\d}{\mathrm{d}}
+
+\newcommand{\nat}{\mathbb{N}}
+\newcommand{\real}{\mathbb{R}}
+\newcommand{\nnreal}{\real_{\geq 0}}
+\newcommand{\algmargin}{\the\ALG@thistlm}
+% \newcommand{\hussein}[1]{\textcolor{red}{#1}}
+\newcommand{\yw}[1]{\hl{#1}}
+\newcommand{\ns}[1]{\textcolor{yellow}{#1}}
+
+
+\algnewcommand{\LineComment}[1]{\Statex \(\triangleright\) #1}
+\algnewcommand{\parState}[1]{\State%
+	\parbox[t]{\dimexpr\linewidth-\algmargin}{\strut #1\strut}}
+\algnewcommand{\parRequire}[1]{\Require%
+	\parbox[t]{\dimexpr\linewidth-\algmargin}{\strut #1\strut}}

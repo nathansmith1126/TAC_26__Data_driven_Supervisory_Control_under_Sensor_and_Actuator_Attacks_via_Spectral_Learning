@@ -1,0 +1,21 @@
+This reviewer finds the paper well-written and interesting but thinks
+the following items should be addressed prior to publication:
+-Minor mistakes were found in the Introduction and Examples.
+--The Stuxnet Worm is incorrectly referred to as the Stuxton Worm in
+this paper.
+--In Fig. 4, there seems to be an error in transition $\gamma_3$.
+Presumably, the attacker is in State 1, receives input $\alpha_1$ and
+produces output $\alpha_2$, which is not a valid transition.
+--In Example 4, the $H_{\gamma 3}$ matrix should have a $\gamma_1$ row
+matching the $\gamma_2$ row. The set of recorded words had 8 entries,
+so this fix would account for the missing 3 entries.
+-Please comment on the scalability of the approach and the significance
+of the tables showing the average run times (Table I and Table III).
+The algorithm's average run time seems less important than the amount
+of time it would take to obtain a sufficient data set to produce a mask
+of the attacker behavior. It would be valuable to discuss the
+feasibility of obtaining such a mask.
+-It would be helpful to discuss what types of attacker can be modeled
+using this framework, as well as which types of attacker models can be
+negated by a supervisor. For example, the FST in Example 1 seems to be
+nondeterministic, but all example attackers had deterministic behavior.

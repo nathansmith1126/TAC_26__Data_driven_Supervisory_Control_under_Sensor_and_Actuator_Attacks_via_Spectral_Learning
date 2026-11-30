@@ -1,0 +1,33 @@
+\section{General Response}
+Per the editor's suggestion, we have decided to revise and resubmit as a technical note. To satisfy the shortened page limit we have removed the Summary of technical results, Case study, and simulation sections along with the proofs. However, the proofs will be available via arXiv. We have also made several revisions to address the reviewer's comments within the space constraints. 
+
+We begin by addressing concerns raised by multiple reviewers. These concerns stem from misunderstandings about the expressive capabilities of the proposed FST attacker model, the assumptions imposed on the collected samples, and our decision to focus on the offline problem rather than the online problem. 
+
+\subsection{FST attacker model}
+Several reviewers have expressed concern that there is not a sufficient characterization of the possible attacks we consider and that we do not clearly emphasize the fact that attacks are unknown yet previously observed.  
+
+Significant discussion in the manuscript is spent discussing how we consider unknown yet previously observed attackers. It is emphasized throughout the introduction. For example we wrote 
+
+\textit{"Our general technical method for handling unknown attackers is based on constructing FST models of the attackers by performing spectral analysis on collected sequences of their input and output symbols."} 
+
+It is also mentioned throughout Section III (Problem formulation) and Section IV (Summary of technical results). A thorough explanation was also provided in the previous response letter. 
+
+We do not spend excessive text clarifying our use of FST for attack modeling because the rationale for using FST models for attacks has been fully articulated in our previous journal paper [1]. Therefore, we only briefly summarize it in Section II.B. The importance of studying FST-based attack models is well accepted in the community, with the combined journal and conference versions receiving approximately 100 citations. For the sake of space, we refer the reviewer to those published works and our prior response letter for additional details.
+
+\subsection{Sample Data}
+Several of the reviewers have implied an assumption that our method can only handle attacks that have been previously collected in the past. Furthermore, such an asumption poses a great weakness in the practicality of our method.
+
+This concern is inaccurate because it incorrectly assumes our method can only handle attacks observed directly in the dataset $\mathcal{D}$ via direct memorization. Our method does not merely memorize previously observed attack instances. Instead, learning an FST allows extrapolation to previously unseen attack behaviors consistent with the underlying regular relation defining the unknown attacker model. This is emphasized with Example 3 in the manuscript. Observe that with only collecting 8 individual sample attacks we are able to learn the entire behavior of the unknown FST attacker from Figure 2. The FST attacker defines a regular language producing infinitely many possible attack forms that are all accounted for from our learning method to the 8 samples.  Thus, our method can handle many attacks that have yet to be observed, as long as they are from the same FST model. This was emphasized in Section IV of the manuscript with the text below. The final paragraph was added to the Technical Note version of the manuscript. 
+\textit{
+"As previously mentioned, $H_\Theta$ must also meet a rank condition to gaurantee all the behaviors are represented from the unknown attacker. Specifically, $H_\Theta$ must have a rank equal to the state size of $\mathcal{A}$. The rank of $H_\Theta$ is equal to the state size of an FST that would produce the patterns in $H_\Theta$. These conditions and the explicit definition for $H_\Theta$ are given below  }
+\begin{definition}
+\label{def:basis}
+Two subsets, $\Psi, \Gamma \subset  (\mathbf{I} \times \mathbf{O} )^*$, are needed to define $H_\Theta$; the pair, $\Theta=(\Psi, \Gamma )$, is known as a mask.  Any mask $\Theta = ( \Psi , \Gamma )$ defines $H_{\Theta} \in \mathbb{R}^{|\Psi| \times |\Gamma|}$ with $H_{\Theta}(\psi, \gamma ) = 1$ if and only if $\psi\gamma \in  \mathcal{D}$, and $H_{\Theta}(\psi, \gamma ) = 0$ otherwise for all $(\psi, \gamma ) \in \Psi \times \Gamma$. A mask that meets the conditions to ensure that $\mathcal{D}$ is an adequate representation of the unknown attacker FST is referred to as a basis. Given an FST language $L( \mathcal{A} )$ for some FST $\mathcal{A}$, we call $(\Psi , \Gamma)  = \Theta$ a basis for $L( \mathcal{A} )$ if $ \mathrm{rank}( H_\Theta ) = |\mathbf{S}| $, and $ \varepsilon \in \Psi \cap \Gamma$ where $\mathbf{S}$ is the set of states for $\mathcal{A}$. 
+\end{definition}
+
+\textit{Observe that $\mathcal{D}$ and $H_\Theta$ can satisfy this rank condition from a relatively small sample size allowing us to eventually learn the FST model from a small sample of possible attack behaviors. This allows our method to account for samples not directly observed in $\mathcal{D}$. "}
+
+\subsection{Online vs offline}
+Several reviewers have asserted that learning must be performed online as part of the control loop in order to design a resilient supervisor against unknown attacks.
+
+We feel the second concern is overly strong and may appear somewhat biased. While online methods indeed have advantages, this does not imply that offline methods should never be studied or used (there are many previous works using offline methods). In fact, many successful online approaches originate from offline formulations. Moreover, when computation is inexpensive, one can continuously gather new data and rerun the offline algorithm. As discussed in the Introduction, consider the scenario of remotely controlling a plant (e.g., the traffic-light case study) over a shared network that undergoes routine maintenance. If anomalous communication patterns are observed due to attacks, our proposed method allows updating the database and reconfiguring the supervisor accordingly, even if online reconfiguration of the shared network itself is not possible.

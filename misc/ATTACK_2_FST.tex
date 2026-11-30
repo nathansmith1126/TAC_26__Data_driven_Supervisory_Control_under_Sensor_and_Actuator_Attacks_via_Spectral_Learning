@@ -1,0 +1,50 @@
+\section{Learning Attacker FSTs from Samples}
+\label{sec:learn_attack_from_sample}
+
+The core focus of this paper is designing an algorithm to learn the FST structure of an attacker on a CPS from a history of attacks. These attacks are recorded during the testing phase of the CPS and are sequences of $(\alpha,\alpha_{corrupt})$ where $\alpha$ is the original message meant for the plant ($\sigma$ for sensor attacks). Sensor attacks and actuator attacks will be handled with identical processes so unless explicitly told otherwise $\mathcal{A}$ will refer to both types. 
+
+\subsection{Map FST to Automata}
+\label{subsec:FST2DFA}
+The first step of our algorithm involves mapping each message pair recorded during the sampling phase to a one-dimensional Finite Automata alphabet ($\Sigma$) with some bijection, $R:\mathbf{I} \times \mathbf{O} \rightarrow \Sigma $. This can be simply thought of as a relabeling of all recorded attacks. For example, in Figure~\ref{fig:ex_fst1} we labeled the plant FSTs message pairs with $\beta_1$ and $\beta_2$. Similarly, the supervisor's message pairs were relabeled with $\tau_1$ and $\tau_2$.
+
+The Automata representing our sampled FST will be deterministic since we restricted our problem to observable FSTs. After utilizing $R$ to map the attacker FST message pairs into the Automata alphabet, we can learn a model for the attacker. Once the attacker's Automata representation has been learned, we can map it back to an FST. The definition for an Automata that we will use is listed below. 
+\begin{definition}
+\label{def:DFA_symbol}
+An Automata is a tuple,  $f_A = (\mathbf{S},\mathbf{S_f}, s_0, \Sigma, N, \allowbreak D )$, where
+\begin{itemize}
+\item $\mathbf{S}$ is a set of states;
+\item $s_0 \in \mathbf{S}$ is the initial state;
+\item $\Sigma$ is an alphabet;
+\item $\mathbf{D} \subseteq \mathbf{S} \times \big( \Sigma \cup \varepsilon \big) \times \mathbf{S}$ is a transition relation, where $\varepsilon$ is the  empty symbol; this shows which graph nodes (states) are connected by edges and the symbol associated with each edge;
+\item $\mathbf{S_f} \subseteq \mathbf{S}$ is a finite set of final states;
+\item $N: \Sigma \rightarrow \{1,2 \dots | \Sigma | \} $ is an indexing bijection map. 
+\end{itemize}
+\end{definition}  
+An Automata is deterministic if there exists no more than one $s'$ such that $(s,\sigma, s') \in D$ for any $(s, \sigma) \in \mathbf{S} \times \Sigma$. 
+
+Any DFA relation, $D$, can also be represented with a set of transition matrices. Our analysis will heavily rely on transition matrices. 
+\begin{definition}
+The alternate definition for $D$ is given with the tuple $ ( t_0 ,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \Sigma}, \allowbreak \Sigma )$ where 
+    \label{def:DFA_trans}
+    \begin{itemize}
+        \item $\{ T_{\chi} \}_{\chi \in \Sigma} $ is a set of transition matrices where each $T_{\chi} \in \mathbf{R}^{| S | \times | S |. }$;
+        
+        \item $t_0 \in \mathbf{R}^n $ is a row vector defining the initial state;
+        
+        \item $t_{\infty} \in \mathbf{R}^n$ defines the final states.
+    \end{itemize}
+\end{definition}
+
+The set of transition matrices, $\{ T_{\chi} \}_{\chi \in \Sigma} $, defines which states are connected by what symbol. More precisely, $T_{ \chi }( N(s_i), N(s_f) ) = 1 $ if $(s_i, \chi, s_f) \in D$. Otherwise, $ T_{\chi}( N(s_i), N(s_f) ) = 0$. Similarly, $t_0 = e_i$ where $i = N(s_0)$. Lastly, we have $t_{\infty}(N( \chi )) = 1$ if $\chi \in S_f $: Otherwise, $t_{\infty}(N( \chi )) = 0$. If we are able to learn the transition matrices defining $D$ for an attacker then we will have learned the attacker's structure. 
+
+Any Automata is also defined by mapping each possible word to a real number. This mapping is formalized by $f_A: \Sigma^* \rightarrow \mathcal{R} $ with 
+
+
+\begin{equation}
+    f_A(\chi) = t_0 T_{\chi_1} T_{\chi_2} \dots T_{\chi_k} t_{ \infty }^T.
+\end{equation}
+For clarity, $\chi = \chi_1 \chi_2 \dots \chi_k$ where each $\chi_i \in \Sigma$. Observe that if the Automata accepts a word (sequence of messages), $\chi$, then $f_A(\chi) = 1$, and  $f_A(\chi) = 0$ otherwise. The function $f_A$ and the Automata given in def. \ref{def:DFA_symbol} provide equivalent information. 
+
+\subsection{Spectral Learning}
+\label{subsec:subsubsec:spec_learn_mini}
+Once the recorded attacks are mapped to an Automata alphabet. We will use our spectral learning algorithm to learn the Automata structure representing the attacker's FST structure. Our spectral learning algorithm provides the desired Automata structure in the form of transition matrices from attack samples. Previous spectral learning methods do not showcase the connections between the Automata graph's nodes (states) \cite{balleLearningWeightedAutomata2015}. Our method does provide this information as it is crucial to understanding the attacker and eventual supervisor design.  

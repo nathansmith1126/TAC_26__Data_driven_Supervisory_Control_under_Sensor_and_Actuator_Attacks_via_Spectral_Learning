@@ -1,0 +1,84 @@
+\section{Introduction}
+\label{sec:intro}
+
+% \subsection{Motivation}
+% \label{subsec:motive}
+% \todo{Revise first paragraph.}
+% MOTIVATION
+%% IMPORTANCE OF CPS
+
+In the last, 40 years cyberphysical systems have become integrated within many aspects of the modern technological world. This trend is expected to only increase going forward. Previously, physical system controllers and the computer used to interface with the system were analyzed in isolation; this separated approach has been responsible for tremendous growth and development. However, now the community has reached a point where the capabilities of CPS as a whole is limited by the integration of computer and physical system. In other words, the rate limiting step of broadening CPS capabilities is how well the “cyber integrates with physical”. This work is ultimately about developing techniques to improve communications within CPS. 
+
+%%Revelance of attacks
+The development of internet and satellite communication systems has allowed wireless communication to occur between systems separated by thousands of miles. They also render hardwired connections less common (MORE HERE). The EM wave traffic highways must be shared peacefully. Sadly, this is not always the case and CPS can be subject to cyber attacks. Despite their Sci-Fi terminology, CPS attacks are becoming increasingly common. For example, the Stuxton worm dismantled the CPS used to control Iran’s nuclear reactors in 2010. A common defense against such attacks is the implementation of supervisory control techniques \cite{sampathFailureDiagnosisUsing1996}, \cite{barrettDecentralizedSupervisoryControl2000a}, \cite{yinSynthesisMaximallyPermissive2016}. 
+% \todo{Merge Paragraphs 1 and 2}
+	
+%ROLE OF SUPERVISORS
+The problems addressed in this paper are largely framed within the context of supervisory control subject to attacks. The supervisor acts as a high level controller sending discrete messages to a complex plant which often consists of multiple low level controllers whose communication abilities are limited \cite{barrettDecentralizedSupervisoryControl2000a}. These controllers follow the supervisor’s commands with a feedback loop. For example, a swarm of autonomous drones can be assigned tasks by the supervisor while lower level controllers are responsible for stability and avoiding collisions. In this case, the plant consists of the drone swarm and their controllers. The supervisor is not designed for goals such as tracking or stability, but rather more complex goals such as search for safety and ensuring the plant maintains said goal. 
+	
+ % GOAL
+ The most common attacks in CPS occur during transmissions between the plant and supervisor. These attackers often intercept messages and corrupt them or send messages to the supervisor (plant) disguised as being sent by the plant (supervisor); this and the inability to observe CPS communications in their entirety make such attacks difficult to neutralize \cite{7286769}. The supervisor must be able to account for these attacks, render them ineffective, and keep the plant on a desired trajectory. The ultimate goal is supervisor synthesis that is resilient to common attacks it will be exposed to. A resilient supervisor restricts the plant to desired set of paths. This definition allows vast genre of CPS to be considered \cite{yinUniformApproachSynthesizing2016}. 
+	
+ \subsection{Methods}
+ \label{subsec:intro_methods}
+ The CPS and interactions within it will be represented mathematically as Finite State Machines. Finite State Machines model discrete processes with a graph of nodes and edges where each communication transmission defines an edge on the path. Supervisors aim to force the plant to desired paths along the graph. Given the plant model and the safe set of paths, one can implement a supervisor that restricts the plant to such graphs \cite{yooGeneralArchitectureDecentralized2002}. However, if attackers infiltrate a stable plant-supervisor system, the supervisor will no longer be resilient. Currently, most methods of supervisor design assume the attacker model is known during supervisor synthesis; this work does not make this assumption. The primary development of this work is a supervisor design method that relies on a sample of observed CPS attacks rather than a pre-existing attacker model.  
+	
+ % REASONS TO USE FST
+ The versatility of Finite State Machines (FSM) makes them a premier choice when modeling CPS communications \cite{ramadgeSupervisoryControlClass1987}. The plant, supervisor, and attackers will be modeled as FSM. The composition of these FSM will also be a FSM. The tools developed in this work can also be applied to network communication protocols and front end coding language compilers because they too can be represented by FSM. 
+	
+ 
+ This work will specifically focus on using Finite State Transducers (FST) to model the interactions of high level controllers with low level controllers. FSTs are a more complex generalization of FSM. Each transition of an FST is defined by two symbols rather than one: an input symbol and an output symbol. This allows for a much wider range of attack possibilities and more realistic supervisor control methods. Nondeterministic behavior and various time dependent attacks can be captured with attacker FSTs \cite{wangAttackResilientSupervisoryControl2020}. 
+
+% \begin{figure}[!b]
+% \usetikzlibrary{arrows}
+% \centering
+% \begin{tikzpicture}
+% \draw[black] (0,0) rectangle (6,.5);
+% \draw [dotted] (1.5, 0) -- (1.5, 0.5);
+% \draw [dotted] (4.5, 0) -- (4.5, 0.5);
+% \draw[black] (1.5,2) rectangle (4.5,2.5);
+% \draw [dotted, rounded corners] (0, 1) rectangle (6,1.5);
+
+% \draw [->, >=latex] (0.75, 0.5) -- (0.75,1.35);
+% \draw (0.75,1.3) -- (0.75,2.25);
+% \draw (0.75,2.25) -- node [above] {$\sigma$} (1.5,2.25);
+% \draw (4.5,2.3) -- node [above] {$\alpha$} (5.25,2.25);
+% \draw [->, >=latex] (5.25,2.25) -- (5.25,1.2);
+% \draw (5.25,1.25) -- (5.25,0.5);
+
+% \draw [->,dashed, >=stealth] (6,2.5) -- (5.35, 1.5);
+% \draw [->,dashed, >=stealth] (6,2.5) --  (5.35, 0.5);
+
+% \draw [->,dashed, >=stealth] (0,2.5) --  (0.65, 1.5);
+% \draw [->,dashed,  >=stealth] (0,2.5) -- (0.65, 0.5);
+
+% \node at (3,0.25) {Plant};
+% \node at (5.25,0.25) {Actuator};
+% \node at (0.75,0.25) {Sensor};
+% \node at (3,1.25) {Communication Network};
+% \node at (3,2.25) {Supervisor};
+
+% \node[align=center] at (6,3) {\small Actuator \\ \small Attacks};
+% \node[align=center] at (0,3) {\small Sensor \\ \small Attacks};
+% \end{tikzpicture}
+% \caption{Supervisory control of cyber-physical systems. At each time, the plant sends a sensing message $\sigma$ to the supervisor. Then, the supervisor replies to the plant with an actuating message $\alpha$. In practice, the symbols $\alpha$ and $\sigma$ may be revised by malicious attackers, causing the plant to make transitions not allowed by the supervisor.} \label{fig:big_picture_diagram}  
+% \end{figure}
+
+ \begin{figure}[t]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/attack_record_fig.jpg}
+\caption{Supervisory control of cyber-physical systems. At each time, the plant sends a sensing message $\sigma$ to the supervisor. Then, the supervisor replies to the plant with an actuating message $\alpha$. In practice, the symbols $\alpha$ and $\sigma$ may be revised by malicious attackers, causing the plant to make undesired transitions. During the CPS testing phase the message pairs $(\alpha_{true}, \alpha_{corrupt})$, $(\sigma_{true}, \sigma_{corrupt})$ are recorded and 
+ stored for supervisor design. However, this data is unavailable during real time CPS. \label{fig:control_loop_record} }
+\end{figure}
+
+The supervisor seeks to restrict the plant to specifc paths by proper selection of the actuation messages, $\alpha$, received as input by the plant. Figure \ref{fig:control_loop_record} provides an illustration of how plant, supervisor, and attackers are intermingled. Traditionally, CPS are modeled by automata where each transition is defined by one symbol. In addition to the limits described above, this approach does not allow the plant flexibility in it’s path choice. 
+	
+ %GENERAL METHOD
+ Now, we will describe our general method for supervisor design. The process begins with sending test transmissions from the plant to supervisor during CPS testing phase. This allows the attacker to be sampled. Then we will reframe the recorded attacker input-output message pairs as symbols for a symbolic automaton. Our spectral learning method will extract the transition matrices defining the attacker automaton. Spectral learning has shown significant capacity in learning discrete systems \cite{hsuSpectralAlgorithmLearning2012},  \cite{balleSpectralLearningWeighted2014}. Lastly, we will convert the attacker DFA back into a FST and then implement traditional supervisor design methods once the FST model of the attackers have been determined. 
+	
+ %PAPER STRUCTURE 
+ The remainder of the paper will be structured as follows. Section \ref{sec:problem_form} will describe the general problem formulation and it's mathematical abstractions. Sections \ref{sec:learn_attack_from_sample} and \ref{sec:spec_method} describe the methods used to learn an attacker model from data. Section \ref{sec:sup_construction} shows how the supervisor is designed after learning the attacker model. 
+
+
+
+

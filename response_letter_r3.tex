@@ -1,0 +1,280 @@
+\documentclass[11pt]{article}
+
+% ---------- Page Formatting ----------
+\usepackage[letterpaper, margin=1in]{geometry} % Standard page margins
+\usepackage{setspace} % Line spacing
+\onehalfspacing % 1.5 line spacing for readability
+\usepackage{parskip}
+
+% ---------- Section Formatting ----------
+\usepackage{titlesec}
+\usepackage{changepage} % Provides the adjustwidth environment
+
+% ---------- Fonts and Language ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern} % Modern font
+\usepackage{microtype} % Enhances typography
+\usepackage{enumitem} % Customizable lists
+
+% ---------- Colors for Reviewer Responses ----------
+\usepackage{xcolor} 
+
+% TIKZ packages 
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+\usetikzlibrary{shapes,arrows}
+\tikzset{state/.style={circle, draw, minimum size=0.5cm, initial distance=0.2cm, initial text=},}
+
+% \newcommand{\rev}[1]{%
+%   \begin{adjustwidth}{2cm}{2cm}% Increase left margin by 2cm, right margin unchanged
+%     {\itshape #1}% Use \itshape (a declaration) to set italics for all contained text
+%   \end{adjustwidth}%
+% }
+
+\newcommand{\rev}[1]{%
+  \par\addvspace{1.0\baselineskip}% space above (collapses nicely)
+  \begin{adjustwidth}{2cm}{2cm}%
+    \itshape #1% Use \itshape (a declaration) to set italics for all contained text
+  \end{adjustwidth}%
+  \par\addvspace{1.0\baselineskip}% space below
+}
+
+
+
+
+\newcommand{\todo}[1]{{\color{blue} [TODO: #1]}} % Highlight TODOs in red
+\newcommand{\change}[1]{{\color{teal} #1}} % Highlight major changes
+
+% graphics
+\usepackage{graphicx}
+% \titleformat{\section}{\large\bfseries}{Reviewer \thesection}{1em}{}
+% \titleformat{\subsection}{\bfseries}{Comment \thesubsection}{1em}{}
+% math packages
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{kbordermatrix}
+
+% ---------- Hyperlinks ----------
+%\usepackage{xr-hyper} % or \usepackage{xr-hyper} if you're using hyperref
+%\externaldocument{main} % Replace 'fileA' with the name of file A without the .tex extension
+\usepackage[colorlinks,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+% import other labels and references 
+% ---------- Document Metadata ----------
+\title{Response to Reviews for the manuscript IEEE-TAC 25-0743 {\em Data-driven Supervisory Control under Attacks via Spectral Learning}}
+
+\author{Nathan Smith and Yu Wang}
+\date{\today}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{goal}{Goal}
+
+\setcounter{page}{1}
+\begin{document}
+
+\maketitle
+We would like to thank the editor for handling our paper and appreciate the reviewers’ constructive comments. 
+
+\section*{Response to the Editor}
+\rev{We have received two reviews reports on your paper from well-qualified
+reviewers. One of the reviewers, Reviewer 1, is now fully satisfied with your manuscript and your response document. The newly invited Reviewer 4 has pointed out several issues to be addressed before your paper can be published. There are three main comments in this review report.} 
+
+Thank you for your efforts in handling our manuscript.
+
+\rev{Firstly, the notion of “unknown attacks” should be interpreted more carefully. A practical difficulty often lies in determining whether the collected data are sufficiently representative of the attacker’s behavior. Secondly, your results rely on rather strong sampling assumptions such as existence of Hankel matrices with sufficient rank. However, the paper does not provide a practical mechanism for verifying when these conditions have been satisfied. Finally, the paper would benefit from a clearer discussion of the scope and limitations of assumptions. It is unclear whether the approach is applicable if the attacker behavior does not remain consistent over time. The paper would benefit from a clearer discussion of the scope and limitations of this assumption.}
+
+Thank you for the thoughtful comments. We will address them in the order in which they are presented.
+
+% A very practical part of the problem lies in determining if sufficient samples have been collected. No strategy has been presented to verify such conditions have been met
+
+% unknown attacks
+We agree that it is important for the manuscript to carefully articulate what we mean by ``unknown'' and have revised the manuscript accordingly. For example, we revised the Introduction to include 
+
+``\textit{This work investigates resilient supervisor design when explicit models of the attackers are unknown, but a set of sample attacks is known. We consider a supervisory control loop exposed to sensor and actuator attackers that can be represented with unknown FST models.}''
+
+and the Problem Formulation to include
+
+``\textit{Our problem formulation studies the resilient supervisor synthesis problem in the FST framework when the sensor and actuator communication channels are exposed to unknown non-deterministic attackers that are modeled by two unknown FSTs $\mathcal{A}_a$ and $\mathcal{A}_s$. While $\mathcal{A}_a$ and $\mathcal{A}_s$ are unknown, we assume to have access to samples of their input and output words, respectively. Our goal is to use recorded these attacks from $\mathcal{A}_a$ and $\mathcal{A}_s$ to design a resilient supervisor. }''.  
+
+To our understanding, the first and second comments are closely coupled so we will address them as such. More specifically, these comments claim that the paper does not present a strategy to verify when sufficient sampling conditions have been met and such verification represents a significant challenge in practice.  
+
+% importance of determining sufficiency conditions
+We acknowledge the importance of reliably determining when sufficient attack samples have been collected; however, we argue this problem presents challenges worthy of its own formal treatment. Addressing this problem would likely involve statistical methods because we have no mechanism to control the non-deterministic behavior of the unknown attacker. For example, consider an attacker that can replace the symobl $i$ with $i'$ or leave it unchanged as $i$. There is a non-zero probability for us to record several instances of the replacement attack behavior with no instances of the inactive or unchanged behavior. Such non-determinism would likely result in a probabilistic guarantee for the sufficient sampling that depends on the unknown attacker state-size. Perhaps in a controlled setting one could control the plant and supervisor to control the input messages (symbols) received by the attackers, but they still would generate non-deterministic outputs. Due to this non-determinism Probably Approximate Correct (PAC) learning methods may be viable to relate model identification accuracy and sample size. 
+
+Due to the challenges described above, we do not provide a formal method to verify when sufficient samples have been collected; however, we do provide a potential strategy to apply in practice. Since we assume the true attacker model is unknown, a formal guarantee for sufficient samples is infeasible. Thus, we will construct a hankel matrix of maximum rank to create the most representative model of the true attacker. For example, assume that we have collected a set of attack samples from an attacker that can only be represented by FST models with atleast 12 states. Suppose that a mask can be constructed that results in a corresponding Hankel matrix with rank 6 and subsequent learned FST model with 6 states. Now suppose that the attack sample set allows one to expand this mask with additional samples that leads to a corresponding learned model with 10 states instead of the previous 6. The expanded mask will create a model more representative of the true attacker than the original mask. Thus, when the size of the attacker is unknown it is best to construct Hankel matrices with the highest rank. This idea is articulated on page 5 in the Data Requirements section with 
+
+``\textit{In practice, one will choose} \textit{and} \textit{as a mask that maximizes the rank of} $H_{\Theta}$ \textit{; this will create the most representative model of the true attacker}. \textit{Furthermore, if for any} $\chi \in \mathbf{I} \times \mathbf{0}$ \textit{we have that} $H_\chi$ \textit{is not in the row space of } $H_\Theta$ then $\Theta$ is not a basis for $L(\mathcal{A})$. \textit{In this case increase the size of} $\Theta$ \textit{or collect more samples}.''.
+
+We have revised the Data Requirements Section to make it more clear that in practice the state size of the model for the unknown attacker is unknown resulting in the strategy above. We do not make any formal claims about this strategy aside from a potentially feasible strategy to apply in practice.  
+
+Lastly, we wish to clarify that we did not discuss these conditions extensively because we claim to have a method which deterministically satisfies them: we discuss them extensively because it shows that a reasonable number of finite sample attacks can be used to construct the true attacker model. We have revised the Data requirements Section to reflect this clarification with the paragraph below
+
+``\textit{We will now present a sufficiency condition on $\mathcal{D}$ to ensure is representative of all possible attack behaviors from $\mathcal{A}$. Rather than only learning the exact attack sequences in $\mathcal{D}$, we aim to learn a model that generalizes to $L(\mathcal{A}) \setminus \mathcal{D}$. This condition specifies how ``rich'' $\mathcal{D}$ be must in order for such a learning generalization to be possible. We present this condition because it shows that a reasonable number of finite sample attacks can be used to construct the true attacker model. This condition requires curating $n+1$ matrices from $\mathcal{D}$ where $n = | \mathbf{I} \times \mathbf{O}| $. We use $H_z$ to denote this collection of matrices. The rows and columns in these matrices are indexed by attack sequences recorded in $\mathcal{D} \subset L(\mathcal{A} )$.}''
+
+Regarding the final comment, FSTs can indeed model attackers with time dependence even though its states and transition function are fixed with time. We prefer to use ``temporal pattern'' to describe how an FST can be time dependent because we only consider finite FSTs. Figure \ref{fig:period_attack_RL_ed} provides an example of how an FST can capture a temporal pattern. A replacement attack occurs on every fourth timestep while the attacker lies ``dormant'' during the other three timesteps. 
+
+\begin{figure}[ht]
+\centering
+  \begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=3cm,semithick]
+      \node[state,initial] (0) {$0$};
+      \node[state] (1) [right of=0] {$1$};
+      \node[state] (2) [right of=1] {$2$};
+      \node[state] (3) [below of=1] {$3$};
+    
+      \path 
+        (0) edge [bend left] node[align=center, xshift=-2mm] {($\alpha_0$, $\alpha_0$), ($\alpha_1$, $\alpha_1$) \\ ($\alpha_2$, $\alpha_2$)} (1)
+        (1) edge [bend left] node[align=center, xshift=2mm] {($\alpha_0$, $\alpha_0$), ($\alpha_1$, $\alpha_1$) \\ ($\alpha_2$, $\alpha_2$)} (2)
+        (2) edge [bend left] node[align=center] {($\alpha_0$, $\alpha_0$), ($\alpha_1$, $\alpha_1$) \\ ($\alpha_2$, $\alpha_2$)} (3)
+        (3) edge [bend left] node[align=center] {($\alpha_0$, $\alpha_1$), ($\alpha_1$, $\alpha_2$) \\ ($\alpha_2$, $\alpha_0$)} (0);
+    \end{tikzpicture}
+    \caption{\small FST representation of example periodic actuator attacker. A replacement attack occurs every fourth timestep. On fourth timestep this attacker replaces $\alpha_0$, $\alpha_1$, and $\alpha_2$ with $\alpha_1$, $\alpha_2$ and $\alpha_0$ respectively. Although the FST structure is fixed in time the attack pattern is periodic with respect to time.}
+    \label{fig:period_attack_RL_ed}
+\end{figure}
+
+Handling attacks that vary unpredictably with time is a challenging problem that requires more than a singular Technical Note to be addressed properly. In theory, such an unpredictable attacker could provide sample attacks that are not completely representative of its true behavior. Consequently, any learning algorithm would learn a model from the samples that would not be representative of the true attacker. Learning algorithms are fundamentally limited by the quality of their data [1]. Thus, most attack resilient supervision strategies will struggle because they require accurate modeling information about the attackers to be successful [2-6]. We argue that these challenges render such a problem worthy of its own manuscript. 
+
+We acknowledge that our framework cannot handle such unexpected attack behavior and have revised the Preliminaries Section accordingly to reflect this limitation with 
+
+``\textit{Observe that even though the model itself is fixed in time, the FST can still model temporal attacks since the output symbols depend on the current state.}''
+
+Lastly, the Introduction and Preliminaries Sections have undergone a complete revision to reflect the comments above.
+
+\rev{Based on these reviews, our opinion is that your manuscript can be published after minor revision required by one of the reviewers.}
+
+Thank you for allowing our paper to go forward in the publication process. 
+
+\subsection{Bibliography}
+\begin{enumerate}
+    \item Bishop, Christopher M., and Nasser M. Nasrabadi. \textit{Pattern recognition and machine learning}. Vol. 4. No. 4. New York: springer, 2006. 
+    \item Duo, Wenli, MengChu Zhou, and Abdullah Abusorrah. "A survey of cyber attacks on cyber physical systems: Recent advances and challenges." \textit{IEEE/CAA Journal of Automatica Sinica} 9.5 (2022): 784-800. 
+    \item Carvalho, L.K., Wu, Y.C., Kwong, R. and Lafortune, S. Detection and mitigation of classes of attacks in supervisory control systems. \textit{Automatica}, \textit{97}, pp.121-133. 
+\item M. Wakaiki, P. Tabuada, and J. P. Hespanha, “Supervisory Control of Discrete-Event Systems Under Attacks,” Dynamic Games and Applications, vol. 9, no. 4, pp. 965–983, Dec. 2019.
+\item A. Rashidinejad, B. Wetzels, M. Reniers, L. Lin, Y. Zhu, and R. Su, “Supervisory Control of Discrete-Event Systems under Attacks: An Overview and Outlook,” in 2019 18th European Control Conference (ECC), Jun. 2019, pp. 1732–1739.
+\item P. M. Lima, M. V. S. Alves, L. K. Carvalho, and M. V. Moreira, “Security of Cyber-Physical Systems: Design of a Security Supervisor to Thwart Attacks,” IEEE Transactions on Automation Science and Engineering, vol. 19, no. 3, pp. 2030–2041, Jul. 2022.
+\end{enumerate}
+
+\section*{Response to Reviewer 1}
+\rev{Thank you for your responses. The responses are satisfactory. }
+
+Thank you for reviewing the paper and the prior response lettetr.
+
+\section*{Response to Reviewer 4}
+\rev{The problem addressed in the paper is certainly relevant to the DES and supervisory control community, namely how to design resilient supervisors when attacker models are not available a priori. The idea of combining spectral learning with FST-based attack-resilient supervisory control is also interesting and, in my view, potentially publishable.}
+
+We thank you for taking the time to grasp the core contributions of the manuscript. 
+
+\rev{That said, after reading the manuscript, I still have several reservations.}
+
+Thank you for providing not only constructive, but also clear feedback.
+
+\rev{First, I believe the notion of “unknown attacks” should be interpreted more carefully. The proposed framework ultimately assumes that the attacker belongs to a class representable by finite-state transducers and that sufficiently informative attack samples have already been collected. In this sense, the paper addresses attacks that are unknown in structure, but sufficiently observed through historical data, rather than truly unknown attacks. This distinction is important because the practical difficulty often lies in determining whether the collected data are sufficiently representative of the attacker’s behavior.}
+
+Thank you for the thoughtful comment. To our understanding, this comment raises two concerns. The first is that the manuscript does not clearly emphasize how the attacks are ``unknown in structure, but sufficiently observed'' rather than purely unnknwon. The second concern is that such a narration can undermine the practical difficulty of determining when such sufficiency conditions are met.  
+
+We agree that it is important for the manuscript to properly articulate what we mean by ``unknown'' and have revised the manuscript accordingly. For example, we revised the Introduction to include 
+
+``\textit{This work investigates resilient supervisor design when explicit models of the attackers are unknown, but a set of sample attacks is known. We consider a supervisory control loop exposed to sensor and actuator attackers that can be represented with unknown FST models.}''.
+
+and the Problem Formulation to include
+
+``\textit{Our problem formulation studies the resilient supervisor synthesis problem in the FST framework when the sensor and actuator communication channels are exposed to unknown non-deterministic attackers that are modeled by two unknown FSTs $\mathcal{A}_a$ and $\mathcal{A}_s$. While $\mathcal{A}_a$ and $\mathcal{A}_s$ are unknown, we assume to have access to samples of their input and output words, respectively. Our goal is to use recorded these attacks from $\mathcal{A}_a$ and $\mathcal{A}_s$ to design a resilient supervisor. }''.  
+
+We argue this is a more precise description of our framework than ``sufficiently observed'' because our methodology can still offer utility when it is unknown if the sufficiency condition is met. Observe that in this case, we will construct a hankel matrix of maximum rank to create the most representative model of the true attacker. For example, assume that we have collected a set of attack samples from an attacker that can only be represented by FST models with atleast 12 states. Suppose that a mask can be constructed that results in a corresponding Hankel matrix with rank 6 and subsequent learned FST model with 6 states. Now suppose that the attack sample set allows one to expand this mask with additional samples that leads to a corresponding learned model with 10 states instead of the previous 6. The expanded mask will create a model more representative of the true attacker than the original mask. Thus, when the size of the attacker is unknown it is best to construct Hankel matrices with the highest rank. This idea is articulated on page 5 in the Data Requirements section with 
+
+``\textit{In practice, one will choose} \textit{and} \textit{as a mask that maximizes the rank of} $H_{\Theta}$ \textit{; this will create the most representative model of the true attacker}. \textit{Furthermore, if for any} $\chi \in \mathbf{I} \times \mathbf{0}$ \textit{we have that} $H_\chi$ \textit{is not in the row space of } $H_\Theta$ then $\Theta$ is not a basis for $L(\mathcal{A})$. \textit{In this case increase the size of} $\Theta$ \textit{or collect more samples}.''.
+
+We have revise the Data Requirements Section to make it more clear that in practice the state size of the model for the unknown attacker is unknown resulting in the strategy above. We do not make any formal claims about this strategy aside from a potentially feasible strategy to apply in practice.  
+
+We acknowledge the importance of reliably determining when sufficient attack samples have been collected; however, we argue this problem deserves it's own manuscript. Addressing this problem would likely involve statistical methods because we have no mechanism to control the non-deterministic behavior of the unknown attacker. For example, consider an attacker that can replace the symobl $i$ with $i'$ or leave it unchanged as $i$. There is a non-zero probability for us to record several instances of the replacement attack behavior with no instances of the inactive or unchanged behavior. 
+
+We found this comment helpful as it showed that we could provide a more clear description of ``unknown'' to the reader.
+
+\rev{Second, the theoretical guarantees rely on rather strong sampling assumptions. The learning procedure assumes the existence of Hankel matrices with sufficient rank and without missing or incorrect behavioral information. However, the paper does not provide a practical mechanism for verifying when these conditions have been satisfied. In particular, since the true attacker model is unknown, it is not clear how one can determine whether the available data are sufficient for accurate identification. Related questions such as sample complexity, stopping criteria, or confidence measures are not addressed.}
+
+Thank you for the thoughtful comment. To our understanding, this comment addresses two concerns. The first is that the manuscript does not provide a mechanism to verify if the sampling assumptions have been satisfied. The second concern is that the manuscript does not relate the attack sample set to model identification accuracy through sample complexity, stopping criteria, or confidence measures.
+
+We do not provide a mechanism to deterministically verify if the sampling sufficiency assumption has been met because the existence of one would require knowing structural information about the true attacker model. More specifically, it would require knowing the state size of the minimal FST model for the attacker. We find it unreasonable to assume such information about the attacker is known. Thus, it is unlikely to know deterministically if such conditions have been met. However, we did not discuss these conditions extensively because we claim to have a method which deterministically satisfies them: we discuss them extensively because it shows that a reasonable number of finite samples attacks can be used to construct the true attacker model. We added the following text to the Data Requirements Section to reflect this reasoning. 
+
+``\textit{We will now present a sufficiency condition on $\mathcal{D}$ to ensure is representative of all possible attack behaviors from $\mathcal{A}$. Rather than only learning the exact attack sequences in $\mathcal{D}$, we aim to learn a model that generalizes to $L(\mathcal{A}) \setminus \mathcal{D}$. This condition specifies how ``rich'' $\mathcal{D}$ be must in order for such a learning generalization to be possible. We present this condition because it shows that a reasonable number of finite sample attacks can be used to construct the true attacker model. This condition requires curating $n+1$ matrices from $\mathcal{D}$ where $n = | \mathbf{I} \times \mathbf{O}| $. We use $H_z$ to denote this collection of matrices. The rows and columns in these matrices are indexed by attack sequences recorded in $\mathcal{D} \subset L(\mathcal{A} )$.}''.
+
+We acknowledge that relating the attack sample set to model identification accuracy is a worthy and interesting problem to investigate; however, we find that such an investigation is beyond the scope of a single Technical note. We hypothesize that such an investigation would require statistical methods. This is because we have no direct mechanism to control the attacker's behavior. Perhaps in a controlled setting one could control the plant and supervisor to control the input messages (symbols) received by the attackers, but they still would generate non-deterministic outputs. Due to this non-determinism Probably Approximate Correct (PAC) learning methods may be viable to relate model identification accuracy and sample size. 
+
+% Thank you for the thoughtful comment. We agree that the aforementioned related questions are important to address. However, we find that addressing such questions is beyond the scope of a 8 page technical note. \textbf{This raises concerns about fundemental limits of learning problems}, The manuscript has been revised reflect the significance of such questions. 
+
+\rev{Third, from a practical perspective, the framework assumes a relatively stable attacker model that can be learned offline and subsequently inverted in the supervisor design. While this is a reasonable research direction, it limits the applicability of the approach to settings where attacker behaviors remain consistent over time. The paper would benefit from a clearer discussion of the scope and limitations of this assumption.}
+
+Thank you for the thoughtful comment. To our understanding, this comment claims that our framework does not consider attack behaviors that are time dependent. Furthermore, this omission limits the applicability of our framework on real systems exposed to unexpected changes in attack behavior. 
+
+While this comment presents a valid concern, it appears to be derived from a misunderstanding about the capabilities of an FST to model attacks on a Supervisory Control loop. FSTs can indeed model attackers with time dependence even though its states and transition function are fixed with time. We prefer to use ``temporal pattern'' to describe how an FST can be time dependent because we only consider finite FSTs. Figure \ref{fig:period_attack_RL} provides an example of how an FST can capture a temporal pattern. A replacement attack occurs on every fourth timestep while the attacker lies ``dormant'' during the other three timesteps.
+
+\begin{figure}
+\centering
+  \begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=3cm,semithick]
+      \node[state,initial] (0) {$0$};
+      \node[state] (1) [right of=0] {$1$};
+      \node[state] (2) [right of=1] {$2$};
+      \node[state] (3) [below of=1] {$3$};
+    
+      \path 
+        (0) edge [bend left] node[align=center, xshift=-2mm] {($\alpha_0$, $\alpha_0$), ($\alpha_1$, $\alpha_1$) \\ ($\alpha_2$, $\alpha_2$)} (1)
+        (1) edge [bend left] node[align=center, xshift=2mm] {($\alpha_0$, $\alpha_0$), ($\alpha_1$, $\alpha_1$) \\ ($\alpha_2$, $\alpha_2$)} (2)
+        (2) edge [bend left] node[align=center] {($\alpha_0$, $\alpha_0$), ($\alpha_1$, $\alpha_1$) \\ ($\alpha_2$, $\alpha_2$)} (3)
+        (3) edge [bend left] node[align=center] {($\alpha_0$, $\alpha_1$), ($\alpha_1$, $\alpha_2$) \\ ($\alpha_2$, $\alpha_0$)} (0);
+    \end{tikzpicture}
+    \caption{\small FST representation of example periodic actuator attacker. A replacement attack occurs every fourth timestep. On fourth timestep this attacker replaces $\alpha_0$, $\alpha_1$, and $\alpha_2$ with $\alpha_1$, $\alpha_2$ and $\alpha_0$ respectively. Although the FST structure is fixed in time the attack pattern is periodic with respect to time.}
+    \label{fig:period_attack_RL}
+\end{figure}
+Although this is a simple example, it illustrates how the attack behavior can depend on time. Furthermore, multiple FSTs representing different attack behaviors can be composed into a single FST that is representative of all behaviors. A complete discussion of such compositions and their ability to capture temporal patterns are discussed in [1]. Attackers modeled with complex temporal patterns and the composition of several FSTs will likely lead to a composite FST with a high state size. An attacker with high state size can still be learned; however, as the state size grows, the richness of the attack samples must also grow in accordance. FST's ability to capture such temporal patterns is one of the primary motivators for our decision to use them in our framework. 
+
+Handling attacks that vary unpredictably with time is a challenging problem that requires more than a singular Technical Note to be addressed properly. In theory, such an unpredictable attacker could provide sample attacks that are not completely representative of its true behavior. Consequently, any learning algorithm would learn a model from the samples that would not be representative of the true attacker. Learning algorithms are fundamentally limited by the quality of their data [2]. Thus, most attack resilient supervision strategies will struggle because they require accurate modeling information about the attackers to be successful [3-7]. We argue that these challenges render such a problem worthy of its own manuscript. 
+
+Lastly, we acknowledge that our framework cannot handle such unexpected attack behavior and have revised the Preliminaries Section accordingly to reflect this limitation with
+
+``\textit{Observe that even though the model itself is fixed in time, the FST can still model temporal attacks since the output symbols depend on the current state.}''.
+
+\rev{Overall, my impression is that the paper contains an interesting conceptual contribution. The combination of spectral learning and FST-based resilient supervisory control appears novel and potentially valuable. However, I am less convinced that the current manuscript provides a fully convincing solution to the broader problem of supervisory control under genuinely unknown attacks. The strongest contribution seems to be the learning-and-synthesis framework itself, rather than a complete characterization of the identification problem.}
+
+Thank you for taking the time to recognize the learning-and-synthesis framework as the core contributions of the paper. To our understanding, this comment states that our paper does not provide a complete solution of supervisory control under unknown attacks. We find the prior comments regarding accurate samples, unexpected attack behavior, sufficient sampling assumptions and the verifaction of such assumptions to be in support of this comment. We found these comments helpful, as they enabled us to improve the precision of the paper's positioning while addressing its limitations.
+
+We argue that our learning-and-synthesis framework provides worthwhile novelty to the supervisory control community despite its limitations because it provides a supervisor design strategy when the attacker is unknown, but previously observed. Handling unknown attackers in supervisory control is a problem that is largely understudied. Most works in this area assume access to accurate models of the attackers [3-7]. For example, in [7] only ``man in the middle'' attacks are considered. Thus, our work expands the state of the art by assuming access to accurate sample attacks rather than the true model. Lastly, we argue that the aforementioned limitations of the paper require their own thorough treatment. Verifying the sufficient sampling condition would likely require a statistical approach offering probabilistic guarantees since the attacker is nondeterministic. Developing supervision strategies to thwart unexpected or unstable attackers would require more than a purely learning based approach. We hypothesize that under such circumstances a supervisor must be designed in a conservative manner that significantly restricts the plant behavior.
+
+We revised Sections II, III and IV to 
+\begin{itemize}
+    \item emphasize that there exists unknown FST models for the non-deterministic attackers;
+    \item we have access to recordings of sample attacks;
+    \item acknowledge the limitations regarding unexpected attack behavior and sufficient sampling.
+\end{itemize}
+Such revisions will prevent future readers from expecting a complete characterization of the identification problem under totally unknown attacks on a supervisory control loop. 
+
+\subsection{Bibliography}
+\begin{enumerate}
+    \item Y. Wang, A. K. Bozkurt, N. Smith, and M. Pajic, “Attack-Resilient Supervisory Control of Discrete-Event Systems: A Finite-State Transducer Approach,” IEEE Open Journal of Control Systems, vol. 2, pp. 208–220, 2023
+    \item Bishop, Christopher M., and Nasser M. Nasrabadi. \textit{Pattern recognition and machine learning}. Vol. 4. No. 4. New York: springer, 2006. 
+    \item Duo, Wenli, MengChu Zhou, and Abdullah Abusorrah. "A survey of cyber attacks on cyber physical systems: Recent advances and challenges." \textit{IEEE/CAA Journal of Automatica Sinica} 9.5 (2022): 784-800. 
+    \item Carvalho, L.K., Wu, Y.C., Kwong, R. and Lafortune, S. Detection and mitigation of classes of attacks in supervisory control systems. \textit{Automatica}, \textit{97}, pp.121-133. 
+\item M. Wakaiki, P. Tabuada, and J. P. Hespanha, “Supervisory Control of Discrete-Event Systems Under Attacks,” Dynamic Games and Applications, vol. 9, no. 4, pp. 965–983, Dec. 2019.
+\item A. Rashidinejad, B. Wetzels, M. Reniers, L. Lin, Y. Zhu, and R. Su, “Supervisory Control of Discrete-Event Systems under Attacks: An Overview and Outlook,” in 2019 18th European Control Conference (ECC), Jun. 2019, pp. 1732–1739.
+\item P. M. Lima, M. V. S. Alves, L. K. Carvalho, and M. V. Moreira, “Security of Cyber-Physical Systems: Design of a Security Supervisor to Thwart Attacks,” IEEE Transactions on Automation Science and Engineering, vol. 19, no. 3, pp. 2030–2041, Jul. 2022
+\end{enumerate}
+\vspace{1em}
+
+\noindent We hope our revisions adequately address the reviewers' concerns and appreciate your consideration of our revised manuscript. Thank you for your time. \\
+
+\noindent Sincerely, 
+\\
+Nathan Smith and Yu Wang
+\\
+University of Florida  
+
+
+\end{document}

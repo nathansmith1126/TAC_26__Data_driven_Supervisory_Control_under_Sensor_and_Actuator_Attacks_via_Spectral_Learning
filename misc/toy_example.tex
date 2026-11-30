@@ -1,0 +1,141 @@
+\section{Process Example}
+\label{sec:toy_example} 
+We will now proceed with a toy example demonstrating the methods discussed in sections \ref{sec:spec_method} through \ref{sec:sup_construction}. An example supervisor FST will is constructed from a desired plant language $\mathcal{K}$ and recorded sample attacks. Consider again the plant given by figure \ref{fig:ex_fst1}. The supervisory control goal remains the same: restrict $L( \mathcal{P} )$ to $\{\beta_1 \beta_2\}^* = \{ (\alpha_1, \sigma_2)(\alpha_2, \sigma_2) \}^*$. However, now the CPS is subject to attacks. This will be in the form of an actuator attacker modeled by $\mathcal{A}_a$. Once we learn an FST model for $\mathcal{A}_a$, we can begin to construct a supervisor. The first step in learning $\mathcal{A}_a$ is acquiring a sufficient sample of attack sequences. 
+
+Suppose, during the CPS testing phase we are able to observe 
+\begin{equation*}
+    \begin{Bmatrix}
+    \gamma_1, &
+    \gamma_1 \gamma_3,  &
+    \gamma_1 \gamma_3 \gamma_1,  &
+    \gamma_2,  \\ 
+    \gamma_2 \gamma_3,  &
+    \gamma_2 \gamma_3 \gamma_2,  &
+    \gamma_1 \gamma_3 \gamma_2,  &
+    \gamma_2 \gamma_3 \gamma_1 
+    \end{Bmatrix}
+\end{equation*}
+as sampled attack message sequences where $\gamma_1 = (\alpha_3, \alpha_1 )$, $\gamma_2 = (\alpha_1, \alpha_3)$, and $\gamma_3 = (\alpha_1, \alpha_2)$. The automaton attacker representation has an alphabet given by $\Sigma = \{ \gamma_1, \gamma_2, \gamma_3 \}$. Next, we must choose a basis and organize these sequences into Hankel subblocks. Following the notation used in section \ref{subsec:data_org}. Set $\Psi' = \{ \varepsilon\text{, } \gamma_1 \text{, } \gamma_2 \} $ and $ \Gamma = \Sigma \cup \{ \varepsilon \} $ for a basis, $\Theta $. The Hankel basis subblock is
+\begin{center}
+    $H_{\Theta} = $
+\begin{tabular}{ | c | c | c | c | c |} 
+  \hline
+   \text{ }& $\varepsilon$ & $\gamma_1$ & $\gamma_2$ & $\gamma_3$ \\ 
+   \hline 
+   $\varepsilon$ & 1 & 1 & 1 & 0 \\
+  \hline
+  $\gamma_1$ & 1 & 0 & 0 & 1 \\
+  \hline
+  $\gamma_2$ & 1 & 0 & 0 & 1 \\
+  \hline
+\end{tabular}.
+\end{center}
+Each subblock given with a table is in fact a matrix, but tables were used for better clarity when tracking different symbols. The subblocks $H_{\gamma_1}$, $H_{\gamma_2}$, and $H_{\gamma_3}$ are found to be
+\begin{center}
+    $H_{\gamma_1} = H_{\gamma_2} = $
+\begin{tabular}{ | c | c | c | c | c |} 
+  \hline
+   \text{ }& $\varepsilon$ & $\gamma_1$ & $\gamma_2$ & $\gamma_3$ \\ 
+   \hline 
+   $\varepsilon$ & 1 & 0 & 0 & 1 \\
+  \hline
+  $\gamma_1$ & 0 & 0 & 0 & 0 \\
+  \hline
+  $\gamma_2$ & 0 & 0 & 0 & 0 \\
+  \hline
+\end{tabular},
+\end{center}
+
+\begin{center}
+    $H_{\gamma_3} = $
+\begin{tabular}{ | c | c | c | c | c |} 
+  \hline
+   \text{ }& $\varepsilon$ & $\gamma_1$ & $\gamma_2$ & $\gamma_3$ \\ 
+   \hline 
+   $\varepsilon$ & 0 & 0 & 0 & 0 \\
+  \hline
+  $\gamma_1$ & 0 & 0 & 0 & 0 \\
+  \hline
+  $\gamma_2$ & 1 & 1 & 1 & 0 \\
+  \hline
+\end{tabular}.
+\end{center}
+
+Next, we will factorize $H_{\Theta }$ with SVD. A reduced order SVD is used to ensure the $P,S$ matrices are full column/row rank. These matrices are determined to be 
+\begin{equation*}
+ P = U \Omega =
+    \begin{bmatrix}
+ -1.29 & 1.15 \\ 
+ -1.29 & -0.58 \\
+ -1.29 & -0.58
+    \end{bmatrix}
+\end{equation*}
+
+\begin{equation*}
+ S = V' =
+    \begin{bmatrix}
+ -0.78 & -0.26 & -0.26  &-0.52 \\ 
+ 0 & 0.58 & 0.58 & -0.58
+    \end{bmatrix}
+    .
+\end{equation*}
+
+The transformation, $B$, used to enforce determinism on $(P, S)$ is obtained with the rows of $P$ as 
+\begin{equation*}
+B = 
+    \begin{bmatrix}
+         -1.29 & 1.15 \\ 
+         -1.29 & -0.58 
+    \end{bmatrix}.
+\end{equation*}
+This transformation provides the following new factorization;
+\begin{equation*}
+ P_{new} = PB^{-1}
+    \begin{bmatrix}
+ 1 & 0 \\ 
+ 0 & 1 \\
+ 0 & 1
+    \end{bmatrix}
+\end{equation*}
+
+\begin{equation*}
+ S_{new} = BS = 
+    \begin{bmatrix}
+ 1 & 1 & 1  & 0 \\ 
+ 1 & 0 & 0 & 1
+    \end{bmatrix}
+    .
+\end{equation*}
+Finally, we can apply \eqref{eq:trans_solver} to determine the transition tuple for every $\gamma \in \Sigma$. The transition tuple defining the actuator attacker are found to be 
+\begin{equation*}
+ T_{\gamma_1 } = T_{\gamma_2 } = P_{new}^L H_{\gamma_{1,2}} S_{new}^R 
+    \begin{bmatrix}
+ 0 & 1 \\ 
+ 0 & 0 
+    \end{bmatrix},
+\end{equation*}
+\begin{equation*}
+T_{\gamma_3 } = P_{new}^L H_{\gamma_{3}} S_{new}^R 
+    \begin{bmatrix}
+ 0 & 0 \\ 
+ 1 & 0 
+    \end{bmatrix}
+    ,
+\end{equation*}
+\begin{equation*}
+    t_0 =   
+    \begin{bmatrix}
+             1 & 0 
+    \end{bmatrix}
+     \text{ ,  }   
+     t_{\infty} =   
+    \begin{bmatrix}
+             1 \\ 
+             1 
+    \end{bmatrix}
+\end{equation*}
+
+The attacker FST structure can be easily extracted from these transition matrices. this would not be possible without the change of basis transformation, $B$. The actuator attacker FST is given in Figure~\ref{fig:ex_fst_attack}. 
+
+The FST described with~\eqref{eq:sup_candidate} will be used to synthesize a candidate FST supervisor. This process yields a candidate supervisor that also satisfies~\eqref{eq:feasible_req}. Thus, the supervisor is resilient since it successfully restricts the plant to $\mathcal{K}$. The composition of the actuator attacker, supervisor and plant FSTs are shown in Figure~\ref{fig:ex_fst_attack}. 
+

@@ -1,0 +1,144 @@
+\section{Introduction}
+\label{sec:intro}
+
+% \begin{mdframed}
+% Please give another try to the intro based on Mark's feedback.
+% \end{mdframed}
+
+% \subsection{Motivation}
+% \label{subsec:motive}
+% \todo{Revise first paragraph.}
+% MOTIVATION
+%% IMPORTANCE OF CPS
+% In the last, 40 years cyberphysical systems have become integrated within many aspects of the modern technological world. This trend is expected to only increase going forward. Previously, physical system controllers and the computer used to interface with the system were analyzed in isolation; this separated approach has been responsible for tremendous growth and development. However, now the community has reached a point where the capabilities of CPS as a whole is limited by the integration of computer and physical system. In other words, the rate limiting step of broadening CPS capabilities is how well the “cyber integrates with physical”. This work is ultimately about developing techniques to improve communications within CPS. 
+
+%%Revelance of attacks
+% The development of internet and satellite communication systems has allowed wireless communication to occur between systems separated by thousands of miles. They also render hardwired connections less common (MORE HERE). The EM wave traffic highways must be shared peacefully. Sadly, this is not always the case and CPS can be subject to cyber attacks. Despite their Sci-Fi terminology, CPS attacks are becoming increasingly common. For example, the Stuxton worm dismantled the CPS used to control Iran’s nuclear reactors in 2010. A common defense against such attacks is the implementation of supervisory control techniques \cite{sampathFailureDiagnosisUsing1996}, \cite{barrettDecentralizedSupervisoryControl2000a}, \cite{yinSynthesisMaximallyPermissive2016}. 
+% \todo{Merge Paragraphs 1 and 2}
+
+%ROLE OF SUPERVISORS
+%CPS are important and 
+Supervisory control is a commonly used control method for cyber-physical systems wich consists of the combination of digital and physical processes such as smart grids, autonomous vehicles, and precision agriculture \cite{wonhamSupervisoryControlDiscreteevent2018, zhang2023advancements, diazredondo2020security, jazdi2014cyber}. Traditional continuous control techniques are insufficient for managing cyber-physical systems (CPS) due to their discrete event-driven nature. Unlike continuous systems, CPS are characterized by discrete events such as keyboard inputs and sensor readings, which trigger state changes \cite{cassandras2008introduction}. In CPS, adherence to specific logical rules expressed with regular expressions is often prioritized over following predefined trajectories, a task more aligned with classical control methodologies. To address this, supervisors function as high-level controllers, facilitating communication between sensors and actuators by exchanging discrete symbols \cite{wonhamSupervisoryControlDiscreteevent2018}. Their role is to enforce abstracted logical rules represented by regular expressions, as shown in Figure \ref{fig:composite_fst_control}. 
+
+% Classical control methods are not suited to handle CPS because the system states do not change continuously and discrete events like keyboard commands and sensor readings drive such changes. We often desire a CPS to follow specific rules that are representable with Linear temporal logic formulae (LTL) or automata rather than a specific trajectory; classical control is designed to handle the former. The supervisor acts as a high-level controller that receives/sends discrete symbols to the sensors/actuators of the plant to ensure high-level logical rules abstracted with LTL formulae or automata, as shown in Figure \ref{fig:composite_fst_control}.
+
+CPS are often subject to attacks that can have devastating effects; hence, supervisory control must be studied within the context of attacks. For example, the Stuxton Worm severely damaged an Iranian power plant in 2010 ~\cite{langner2011stuxnet}, and a CPS attack led to the shutdown of a Ukrainian power grid in 2017 ~\cite{whitehead2017ukraine, soltan2019react}. In the United States alone CPS attacks are estimated to have caused 6.9 billion dollars worth of damages in 2021 compared to 32 million in 2010. Similarly, the CPS recorded attack frequency has risen from 1.4 per year to 5.8 per year from 2010 to 2021. Such CPS attacks are represented with supervisory control by the real-time manipulation of sensor and actuation symbols during communication, e.g. man-in-the-middle and network attacks \cite{alguliyevCyberphysicalSystemsTheir2018, singhStudyCyberAttacks2018}. 
+
+% Despite the importance of CPS security, there is a gap between the practicality of the academic supervisory synthesis tools developed to enhance CPS security and the methods used by CPS designers in reality. \todo{too strong?}
+% Two key factors contributing to this gap are the heavy reliance of most supervisor synthesis methods on the attacker model \cite{carvalho2018detection, wakaikiSupervisoryControlDiscreteEvent2019, rashidinejadSupervisoryControlDiscreteEvent2019, su2018supervisor, limaSecurityCyberPhysicalSystems2022, taiPrivacypreservingCosynthesisSensor2023} and the absence of experiments or case studies showcasing the practical utility of tools developed with supervisory control \cite{wonhamSupervisoryControlDiscreteevent2018}. CPS engineers rightfully only trust analytical tools that have a history of success with real-world applications. Although academic case studies are far from real-world application; these studies are a critical step \cite{rashidinejadSupervisoryControlDiscreteEvent2019, silva2018historya}. 
+
+Currently, supervisory control methods face limitations in effectively identifying and mitigating unknown, broad-spectrum attackers. In essence, most supervisory design approaches are highly specialized to address particular classes of attacks or specific control objectives \cite{carvalho2018detection, wakaikiSupervisoryControlDiscreteEvent2019, rashidinejadSupervisoryControlDiscreteEvent2019, su2018supervisor, limaSecurityCyberPhysicalSystems2022, taiPrivacypreservingCosynthesisSensor2023}. To our knowledge, there are few developments outside this work to design supervisors under general attacks with both unknown sensor and actuator attacks. For supervisor design under attacks, most previous work \cite{carvalho2018detection, wakaikiSupervisoryControlDiscreteEvent2019, rashidinejadSupervisoryControlDiscreteEvent2019, su2018supervisor, limaSecurityCyberPhysicalSystems2022} require knowing the attacker model. The work in ~\cite{thapliyal2021learning} discusses cyberattack and defense design for supervisory controllers in CPSs when partial information is available to both the attacker and the supervisor. They also study supervisor design when the attack model is unknown, but their work has key differences from our ideas. In their setup, the plant is modeled as an LTI system and the supervisor as an automaton responsible for producing the control inputs for the plant. Although the supervisors in \cite{su2018supervisor} can handle unknown attacks, they are confined to a class of bounded attacks. In addition, the supervisors in \cite{su2018supervisor} can only handle attacks on the sensor symbols. The design of supervisors that maintain liveness properties under attack are explored in \cite{you2022livenessenforcing}. In \cite{yaoSensorDeceptionAttacks2022, taiPrivacypreservingCosynthesisSensor2023}, the supervisor is designed to uphold plant privacy under attack. The developments made in this work can be applied to a wide variety of supervision goals that encompass both privacy and liveness.
+
+In addition to supervisor synthesis, previous research also considers attacker synthesis. Supervisor synthesis focuses on achieving goals such as "creating a supervisor that restricts the plant to desired behaviors despite the presence of specific classes of attackers" \cite{you2022livenessenforcing, carvalho2018detection, wang2023attackresilient}. 
+\todo{It seems sudden to me the jump from the limitation of SC facing unknown broad-spectrum attackers to attacker synthesis?}
+\todo{be careful with quotations marks in Latex!!!}
+Conversely, attacker synthesis tackles an adversarial problem, aiming to "design an attacker that forces the plant into undesired behavior under supervision" \cite{taiSynthesisOptimalCovert2023, meira-goesSynthesisSensorDeception2020}. Regarding attack synthesis, the design of an attacker based on control loop observations is considered in \cite{tai2023synthesis}, and attackers that can remain stealthy are studied in \cite{taiPrivacypreservingCosynthesisSensor2023, lin2020synthesis, linSynthesisCovertActuator2021, meira-goes2021synthesis}. While both are important to develop the field we choose to focus on the supervisor synthesis problem because it often requires much stronger results mathematically than the attack synthesis problem simply by nature of the problem. Observe that a successful attacker only needs to find \emph{one} way to mislead the plant. On the other hand, a successful supervisor must be able to neutralize \emph{all} attacks from the relevant class \cite{duo2022survey}. This work ultimately develops a technique to aid with supervisor design while making minimal restrictions on the class of attackers considered. 
+
+% To our knowledge, there are few developments outside this work to design supervisors under general attacks with both unknown sensor and actuator attacks. \todo{too strong?}
+% Regarding attack synthesis, the design of an attacker based on control loop observations is considered in \cite{tai2023synthesis}, and attackers that can remain stealthy are studied in \cite{taiPrivacypreservingCosynthesisSensor2023, lin2020synthesis, linSynthesisCovertActuator2021, meira-goes2021synthesis}. For supervisor design under attacks, most previous work \cite{carvalho2018detection, wakaikiSupervisoryControlDiscreteEvent2019, rashidinejadSupervisoryControlDiscreteEvent2019, su2018supervisor, limaSecurityCyberPhysicalSystems2022} require knowing the attacker model. The work in ~\cite{thapliyal2021learning} discusses cyberattack and defense design for supervisory controllers in CPSs when partial information is available to both the attacker and the supervisor. They also study supervisor design when the attack model is unknown, but their work has key differences from our ideas. In their setup, the plant is modeled as an LTI system and the supervisor as an automaton responsible for producing the control inputs for the plant. Although the supervisors in \cite{su2018supervisor} can handle unknown attacks, they are confined to a class of bounded attacks. In addition, the supervisors in \cite{su2018supervisor} can only handle attacks on the sensor symbols.
+% the attack model allows the attacker to replace singular messages with a string of messages; this renders the attacks ineffective in this framework since the supervisor only receives one message from the plant before sending its response. The type of attack in \cite{su2018supervisor} allows for a supervisor design that is only dependent on the string length and not the attacker model as a whole. 
+% The SLSC algorithm learns a model representation for the attacker from data samples: the model can then be used as input into resilient supervisor design algorithms. 
+% The design of supervisors that maintain liveness properties under attack are explored in \cite{you2022livenessenforcing}. In \cite{yaoSensorDeceptionAttacks2022, taiPrivacypreservingCosynthesisSensor2023}, the supervisor is designed to uphold plant privacy under attack. The developments made in this work can be applied to a wide variety of supervision goals that encompass both privacy and livenss.
+
+This work is based on the formulation of \cite{wang2019supervisory,wang2019attackresilient, wang2023attackresilient}, in which the plant and the attackers are modeled by finite-state transducers (FSTs) \cite{mohriWeightedFinitestateTransducer2004}; we expand the developments in \cite{wang2019supervisory,wang2019attackresilient,wang2023attackresilient} by assuming the attacker's FST models are unknown. 
+\todo{Now you jump to the formulation again. We did discuss why the formulation is relevant to studying unknown broad-spectrum attacks!!}
+FSTs are related to but generalize the commonly-used finite-state automata in supervisory control \cite{cassandras2008introduction}. Specifically, FST transitions are driven by an input symbol and produce a different output. When modeling attackers, this feature allows FSTs to capture both simple attacks (e.g., symbol insertion, deletion, or replacement) and sophisticated attacks (e.g., replay attacks)~\cite{wang2023attackresilient}. 
+
+% \todo{Too vague, more details.}
+% \todo{provide brief summaries of these sources here}
+
+\begin{figure}[b]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/attack_record_fig.jpg}
+\caption{\small Supervisory control of cyber-physical systems under attacks.} 
+% At each time, the plant sends a sensing message $\sigma$ to the supervisor. Then, the supervisor replies to the plant with an actuating message $\alpha$. In practice, the symbols $\alpha$ and $\sigma$ may be revised by malicious attackers, causing the plant to make undesired transitions. During the CPS testing phase the message pairs $(\alpha_{true}, \alpha_{corrupt})$, $(\sigma_{true}, \sigma_{corrupt})$ are recorded and stored for supervisor design. However, this data is unavailable during real-time CPS.}
+\label{fig:control_loop_record}
+\end{figure}
+
+%  \subsection{Methods}
+%  \label{subsec:intro_methods}
+ % The CPS and interactions within it will be represented mathematically as Finite State Machines (FSM). FSM model discrete processes with a graph of nodes and edges where each communication transmission defines an edge on the path. Supervisors aim to force the plant to desired paths along the graph. Given the plant model and the safe set of paths, one can implement a supervisor that restricts the plant to such graphs \cite{yooGeneralArchitectureDecentralized2002}. However, if attackers infiltrate a stable plant-supervisor system, the supervisor will no longer be resilient. Currently, most methods of supervisor design assume the attacker model is known during supervisor synthesis; this work does not make this assumption. The primary development of this work is a supervisor design method that relies on a sample of observed CPS attacks rather than a pre-existing attacker model.  
+	
+ % % REASONS TO USE FST
+ % The versatility of FSM makes them a premier choice when modeling CPS communications \cite{ramadgeSupervisoryControlClass1987}. The plant, supervisor, and attackers will be modeled as FSM. The composition of these FSM will also be a FSM. The tools developed in this work can also be applied to network communication protocols and front end coding language compilers because they too can be represented by FSM \cite{zhangModelingEvaluationWireless2013}. 
+	
+ 
+ % Traditionally, supervisory control is modeled with automata; However, this work will focus on using finite state transducers to model the control loop. FSTs are a more complex generalization of automaton. Each transition of an FST is defined by two symbols rather than one: an input symbol and an output symbol. This allows for a much wider range of attack possibilities, more realistic supervisor control methods, and flexibility in the plant's path choice. Nondeterministic behavior and various time dependent attacks can be captured with attacker FSTs \cite{wang2023attack}. Traditional automata models cannot capture dynamic behavior such as combined insert or deletion attacks while FSTs can \cite{linSynthesisCovertActuator2021}. Applying FSTs to this problem framework is one of our novelties and differentiates it from other works in the area.
+
+
+% \begin{figure}[!b]
+% \usetikzlibrary{arrows}
+% \centering
+% \begin{tikzpicture}
+% \draw[black] (0,0) rectangle (6,.5);
+% \draw [dotted] (1.5, 0) -- (1.5, 0.5);
+% \draw [dotted] (4.5, 0) -- (4.5, 0.5);
+% \draw[black] (1.5,2) rectangle (4.5,2.5);
+% \draw [dotted, rounded corners] (0, 1) rectangle (6,1.5);
+
+% \draw [->, >=latex] (0.75, 0.5) -- (0.75,1.35);
+% \draw (0.75,1.3) -- (0.75,2.25);
+% \draw (0.75,2.25) -- node [above] {$\sigma$} (1.5,2.25);
+% \draw (4.5,2.3) -- node [above] {$\alpha$} (5.25,2.25);
+% \draw [->, >=latex] (5.25,2.25) -- (5.25,1.2);
+% \draw (5.25,1.25) -- (5.25,0.5);
+
+% \draw [->,dashed, >=stealth] (6,2.5) -- (5.35, 1.5);
+% \draw [->,dashed, >=stealth] (6,2.5) --  (5.35, 0.5);
+
+% \draw [->,dashed, >=stealth] (0,2.5) --  (0.65, 1.5);
+% \draw [->,dashed,  >=stealth] (0,2.5) -- (0.65, 0.5);
+
+% \node at (3,0.25) {Plant};
+% \node at (5.25,0.25) {Actuator};
+% \node at (0.75,0.25) {Sensor};
+% \node at (3,1.25) {Communication Network};
+% \node at (3,2.25) {Supervisor};
+
+% \node[align=center] at (6,3) {\small Actuator \\ \small Attacks};
+% \node[align=center] at (0,3) {\small Sensor \\ \small Attacks};
+% \end{tikzpicture}
+% \caption{Supervisory control of cyber-physical systems. At each time, the plant sends a sensing message $\sigma$ to the supervisor. Then, the supervisor replies to the plant with an actuating message $\alpha$. In practice, the symbols $\alpha$ and $\sigma$ may be revised by malicious attackers, causing the plant to make transitions not allowed by the supervisor.} \label{fig:big_picture_diagram}  
+% \end{figure}
+
+% The supervisor seeks to restrict the plant to specifc paths by proper selection of the actuation messages, $\alpha$, received as input by the plant. These actuation messages are based on the sensor messages received by the supervisor and the desired plant paths. figure~\ref{fig:control_loop_record} provides an illustration of how plant, supervisor, and attackers are intermingled. 
+
+
+% During the testing phase of CPS design, it is possible to transmit a variety of words in a communication channel of the supervisory control loop and record the revisions made by adversaries \cite{zhou2018review, giraldo2018survey}. We assume no access exists to this type of sampling during real-time CPS operations; otherwise, corruption attacks would be rendered useless. See Figure~\ref{fig:control_loop_record}.
+
+% Common CPS attacks occur during communication transmissions between different cyber and or physical components of the system \cite{zhang2021joint, you2021liveness}. 
+% In supervisory control, different systems are defined as the plant or supervisor depending on context. 
+% or send messages to the supervisor (plant) disguised as being sent by the plant (supervisor); this and the inability to observe CPS communications in their entirety make such attacks difficult to neutralize \cite{7286769}. 
+% A resilient supervisor must be able to account for these attacks, render them ineffective, and keep the plant on a desired trajectory \cite{cassandras2008introduction}. 
+% sending discrete messages to acsen a complex plant which often consists of multiple low level controllers whose communication abilities are limited \cite{barrettDecentralizedSupervisoryControl2000a}. 
+% Figure \ref{fig:composite_fst_control} illustrates the bidirectional communication known as the control loop. 
+% Modern CPS are subject to cyber attacks such as network attacks and man-in-the-middle attacks ~\cite{alguliyev2018cyber, singh2018study}. These common attacks are easily implemented and studied underneath the supervisory control framework. This paper provides an algorithm that can help improve the security of CPS under attack modeled with supervisory control. To the best of our knowledge, all current supervisor design methods require a pre-existing model of the attacker infiltrating the control loop \cite{carvalho2018detection, wakaiki2019supervisory, rashidinejad2019supervisory}. Our Spectral Learning for Supervisory Control (SLSC) algorithm can provide the attacker model required for such methods from samples. 
+% \todo{Tell us why your research is significant.}
+
+%GENERAL METHOD
+Our general method is based on constructing FST models of the attackers by collecting the sequences of their input and output symbols. Such a process can be done by sending test symbols and recording the revised symbols by the attackers during a testing phase. 
+\todo{Again, why is our method reasonable to solve the problem?}
+% We assume no access exists to this type of sampling during real-time CPS operations; otherwise, corruption attacks would be rendered useless. \todo{Reference the figure before showing the figure.}See Figure~\ref{fig:control_loop_record}. 
+Then, we organize the collected input and output symbols with an observational table called the Hankel Matrix \cite{balleLearningWeightedAutomata2015}. This allows us to use spectral learning to identify the attacker's input-output relation; such a procedure is the primary novelty of this work. Spectral learning has shown significant capacity in learning discrete systems \cite{hsu2012spectral, balleSpectralLearningWeighted2014}.
+% \todo{Add more spec learning ref}. 
+Based on the relation, we then obtain the FST models of the attackers. 
+% This step is the primary contribution of this work. 
+Once the FST models of the attackers are constructed, existing supervisor design methods under sensor and actuator attacks can be utilized~\cite{wang2023attackresilient}. 
+% Lastly, our problem formulation will utilize finite state transducers (FSTs) rather than automata to model the supervisory control loop. This is because FSTs are a more general form of the traditional automata and they allow for a wide range of realistic attacks to be modeled \cite{linSynthesisCovertActuator2021, wang2023attack}
+
+
+Our approach to learning FST models differs from the $L^*$ algorithm~\cite{angluinLearningRegularSets1987} and its derivatives. The $L^*$ algorithm learns an unknown automaton that relies on a teacher to provide specific strings that will guarantee the automaton is learned; our work assumes there is no access to such a teacher. Consequently, we use spectral methods rather than queries and counterexamples to learn the FST models.
+% \textbf{REPHRASE AND MOVE TO INTRO The more samples recorded the more accurate our learned attacker model will be. The algorithm would be much more accurate if we had control over the samples observed with queries \cite{huangBasisSelectionSpectral2018}. This type of control is unrealistic in our supervisory control framework. }
+
+%EMPHASIZE TWO NOVELTIES
+The novelty of this work lies within the development of an algorithm that leverages a history of attack behaviors on a supervisory control loop to construct the attacker model through spectral learning. The efficacy of this algorithm will be validated through numerical simulations. Furthermore, we demonstrate the practical applicability of the SLSC algorithm and supervisor synthesis methods proposed in \cite{wang2023attackresilient} by applying them to a real-world problem: a traffic light system. This case study exemplifies typical challenges encountered in the supervisory control domain \cite{yaacoubCyberphysicalSystemsSecurity2020, duo2022survey, giraldoSurveyPhysicsBasedAttack2018}. Given the importance of practical validation in the field of CPS, engineers rely on analytical tools with proven track records in real-world scenarios \cite{rashidinejadSupervisoryControlDiscreteEvent2019}."
+
+ 
+%PAPER STRUCTURE 
+The remainder of the paper will be structured as follows. We discuss preliminaries in Section \ref{sec:prelim}. Section \ref{sec:problem_form} describes the problem formulation. Section \ref{sec:data_org} and \ref{sec:spec_method} describe the methods used to learn attacker models from data and design the supervisor. Section \ref{sec:tl_study} demonstrates the practical utility of our methods with pragmatic case study.
+% with a running example introduced in Section \ref{sec:problem_form}. 
+Section \ref{sec:simulation_results} showcases the mathematical correctness, scalability, and computational efficiency of the SLSC algorithm with a numerical experiment. The conclusion is given in Section \ref{sec:conclusion}. 
+
+
+
+

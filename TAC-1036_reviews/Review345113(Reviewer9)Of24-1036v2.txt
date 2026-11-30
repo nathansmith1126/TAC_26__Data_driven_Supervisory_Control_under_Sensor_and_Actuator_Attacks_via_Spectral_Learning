@@ -1,0 +1,48 @@
+This paper studies synthesis of supervisory control of CPS under
+unknown attacks. Without prior information about the attacker, a
+spectral learning approach is proposed to learn the model of the
+attacker based on its behavior. On top of the data-driven model, a
+supervisory control is synthesized to neutralize the attack.
+
+The problem studied in this paper is very interesting, but I do not
+think this paper is ready to be published. The technical presentation
+is difficult to follow due to the organization, which diminishes the
+contribution of the paper. After the problem formulation, 8 new
+definitions along with 5 examples are introduced to pave the way for
+the first theorem. That is a lot. I appreciate the authors' effort for
+describing the analyses rigorously, but I found the excessive details
+are more distracting than informative. I would suggest the authors dive
+deeper into the formal analyses and organize their arguments **around
+the problem**. For each definition, including a message about how it
+relates to and helps analyzing the problem will be helpful for readers
+to get the idea. Additionally, I have the following questions and
+comments about the details stated in the definitions,
+
+- Lemma 1 and Definition 2. I did not see these notions in the
+following discussions. How do they affect the problem and the results?
+
+- Definition 3. How are the words in $(I \times O)^*$ indexed? In other
+words, how do the words psi and gamma serve as indices in the matrix?
+And what is the intuition behind the matrix $H_{f_L}$? 
+
+- Definition 4. How do you compute the rank of an infinite matrix
+$H_{f_L}$? 
+
+- Definition 5. Hankel matrix is a crucial object in the paper, but the
+definition is extremely difficult to understand. How are the matrices
+H_\Theta, H_\Chi1... concatenated? Can you include some intuitive
+explanations? 
+
+- Definition 6. What do vector t_0 and t_\inf represent here? How is
+the matrix T_\chi defined?
+
+
+- Hankel matrix is a common object in data-enabled control of linear
+time-invariant (LTI) systems (see e.g. Data-enabled predictive control:
+In the shallows of the DeePC by Coulson, et al. or earlier work by Jan
+Willems). Does the Hankel matrix defined here represent a similar
+object? In data-enabled control, SVD and the rank condition are also
+commonly used tools for analyzing the uniqueness of system
+identification problem (see e.g. A note on persistency of excitation by
+Willems et al.). Are there similarities along these two lines of
+studies? 

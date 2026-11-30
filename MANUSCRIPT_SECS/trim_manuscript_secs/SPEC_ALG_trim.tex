@@ -1,0 +1,548 @@
+\section{Spectral learning for FSTs}
+\label{sec:spec_method}
+% H_Z -- SPEC -- TT, PS -- COB -- FST
+% H_Z --[SPEC] -- PS --[COB] -- TT -- [LEMMA 1] -- FST
+% H_Z --[SPEC] -- PS --[COB] -- NPS -- [PRE, POST] -- TT -- [LEMMA 1] -- FST
+
+% 1. THIS SECTION PRESENTS HOW SPECTRAL LEARNING IS USED TO MAP THE MATRIX REPRESENTATION OF THE SAMPLE ATTACKS, HZ TO AN FST MODEL OF THE UNKNOWN ATTACKER.  HIGH LEVEL SUM 
+
+% 2. WHY READER CARES ABOUT TRANSITION TUPLE
+
+This section presents a novel method for deriving attack models as finite state transducers (FSTs) from the set of Hankel matrices constructed from attack sample data in Section \ref{sec:data_requirements}. To bridge the gap between these Hankel matrices and the FST's graph structure, we begin by introducing the concept of a transition tuple (a matrix representation of an FST) in Section \ref{subsec:trans_tuples}. Next, we show how applying a matrix spectral analysis method based on the singular value decomposition (SVD) of such Hankel matrices yields a transition tuple for the unknown attacker model in Section \ref{subsec:SVD2tuples}. 
+Finally, we develop a new methods that maps this transition tuples to  the FST model of the attacker in Section \ref{subsec:tuples2FST}. The key innovation in our approach is the use of a linear transformation to convert the SVD into a decomposition consisting of basis vectors we denote as \emph{natural}. 
+
+% This section presents a novel method for learning attacker's models from the attacker's data represented by a set of Hankel matrices. 
+% To bridge the gap between the Hankel matrices and the FST models for supervisor synthesis, we begin by introducing the concept of a transition tuple, which serves a matrix representation of an FST in Section \ref{subsec:trans_tuples}. 
+% Based on this, we show how applying a matrix spectral analysis method based on the singular value decomposition (SVD) to the set of Hankel matrices yields a transition tuple for the unknown attacker model in Section \ref{subsec:SVD2tuples}. 
+% Then, we develop a new transformation methods for the transition tuples to yield the FST models of the attackers in Section \ref{subsec:tuples2FST}.
+% Since this tuple may not directly provide the desired FST structure, we then adjust the Hankel matrices through a linear transformation in Section \ref{subsec:tuples2FST}. 
+
+% This section introduces a novel spectral learning method for deriving attack models as finite state transducers (FSTs) from attack data represented by Hankel matrices. To accomplish this task, we first introduce the matrix form of an FST as a transition tuple in Section \ref{subsec:trans_tuples}. This serves as a key step in connecting the Hankle matrices to the graph structure of an FST. If the graph structure for the attacker model is known we can employ resilient supervisor synthesis strategies. In Section \ref{subsec:SVD2tuples}, we show how  a transition tuple representing the unknown attacker is obtained when spectral methods are applied to the Hankle matrices.  However, such a transition tuple may not provide the graph structure of the FST for the unknown attacker that we desire. Consequently, in Section \ref{subsec:tuples2FST}, we adjust the Hankel matrices through a linear transformation to find the desired FST structure. 
+
+% This section presents how spectral learning is utilized to map the matrix representation of the sample attacks to an FST model of the unknown attacker. To accomplish this task, we first introduce the matrix form of an FST as a transition tuple in Section \ref{subsec:trans_tuples}. This serves as a key step in connecting the matrices within $H_z$ to the graph structure of an FST given by Definition \ref{def:fst}. If our model for the unknown attacker is in the form of Definition \ref{def:fst} then we can employ resilient supervisor synthesis strategies. In Section \ref{subsec:SVD2tuples}, we show how  a transition tuple representing the unknown attacker is obtained when spectral methods are applied to $H_z$. More specifically, the matrix $H_\Theta$ is factored into two matrices via singular value decomposition (SVD); the transition tuple is then algebraically solved for using this factorization and each $H_\chi$ (the remaining matrices in $H_z$). However, such a transition tuple may not provide the graph structure of the FST for the unknown attacker that we desire. Consequently, in Section \ref{subsec:tuples2FST}, we adjust the original factorization on $H_\theta$ to guarantee the derived tuple can deliver the FST model for the unknown attacker using Definition \ref{def:fst}. The factorization on $H_\theta$ originally achieved with SVD is adjusted by a linear transformation to guarantee the transition tuple representation of the unknown attacker provides the graph structure of the unknown FST. 
+% \todo{too long, remove the math symbols!!!}
+
+% This section introduces a novel spectral learning method for deriving attack models as finite state transducers (FSTs) from attack data represented by Hankel matrices. We accomplish this by employing a matrix representation of FSTs, called termed transition tuples, introduced in Section \ref{subsec:trans_tuples}. These transition tuples are obtained via singular value decomposition (SVD) of the Hankel matrices (see Section \ref{subsec:SVD2tuples}) and then transformed linearly to produce the attacker’s FST model (see Section \ref{subsec:tuples2FST}).
+
+% This section presents how $H_z$ is mapped into an FST. Matrix operations map $H_z$ into several matrices which we define as a transition tuple in Section \ref{subsec:prelim_FST}. Then Section \ref{subsec:SVD2tuples} demonstrates how singular value decomposition (SVD) and matrix algebra on $H_z$ obtain a transition tuple $\mathcal{T}$ that captures the FST language $L(\mathcal{A})$. Lastly, the extraction of an FST model from this transition tuple is depicted in Section \ref{subsec:tuples2FST}. The findings in this section culminate with the spectral learning for FST (SLFST) algorithm \ref{algorithm:SPSC}. Once we have a FST model for the attacker, we can design a resilient supervisor. 
+
+\subsection{Transition Tuples}
+\label{subsec:trans_tuples}
+
+% 1. TT are set of transition matrices with one matrix for each letter in alphabet that represents FST
+% 2. TT capture words of language with function denoting inclusion
+% 3. Natural TT are equivalent to FST
+In this subsection, we explain how a transition tuple captures an FST in matrix form and the relationship between the two representations. When the transition tuple is in a form we call \emph{natural}, the corresponding FST model can be easily derived (as formalized in Lemma \ref{lemma:fst_def_equiv}). A transition tuple consists of a set of transition matrices, each associated with a symbol from the FST's alphabet, where the rows and columns of each matrix are indexed by the FST states. We say that the transition tuple \textit{realizes} a language if the product of these matrices reproduces the FST's language. 
+
+% While Definition \ref{def:fst} describes an FST as a graph structure, spectral methods require matrix representations, so we introduce transition tuples as the matrix form of the FST defined in Definition \ref{def:fst}. As previously mentioned in, we aim to learn the FST model representing the attacker via spectral methods on the collected samples. Spectral methods decompose large matrices into singular vectors, revealing the underlying structure and reducing the data to a lower-dimensional matrix representation. However, Definition \ref{def:fst} is not in a matrix form. To bridge this gap, we introduce the concept of a transition tuple. A transition tuple represents an FST in matrix form by defining, for each symbol in the FST’s alphabet, a corresponding transition matrix whose rows and columns are indexed by the FST states. Lastly, we demonstrate the equivalence between transition tuples and FSTs with Lemma \ref{lemma:fst_def_equiv}. 
+% \todo{what is the thesis sentence of this paragraph?}
+
+
+% standard tt reps language but not def:fst
+We now define transition tuples explicitly. For a given FST $\mathcal{A}$, a transition tuple provides the language $L( \mathcal{A} )$, but not necessarily the graph structure within Definition \ref{def:fst}. If the transition tuple can also directly provide $\mathcal{A}$ through Definition \ref{def:fst} then we denote it as \emph{natural}.  For a vector $t \in \mathbb{R}^n$, we denote by $t^T$ its transpose, and the standard basis row vectors for $\mathbb{R}^n$ are given by $e_i$ where $i \in \{1, 2, \dots n\}$. 
+
+\begin{definition}
+\label{def:trans_tuple}
+For an FST alphabet $\mathbf{I} \times \mathbf{O}$, we say $( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$ is a transition tuple $\mathcal{T}$, if
+\begin{itemize}
+    \item  $t_\infty, t_0  \in \mathbb{R}^n$ ;
+    \item  $T_\chi \in \mathbb{R}^{n \times n}$ for all $\chi \in \mathbf{I} \times \mathbf{O} $;
+    \item The mapping  defined by $f_\mathcal{T}( \chi_1\chi_2...\chi_n ) = t_0^T T_{\chi_1} T_{\chi_2} \dots T_{\chi_n} t_{ \infty } \in \{0,1\}$ for any sequence in $(\mathbf{I} \times \mathbf{O})^*$. 
+\end{itemize}
+With a slight abuse of notation for any $ \chi_1 \chi_2 \dots \chi_n = \chi \in ( \mathbf{I} \times \mathbf{O} )^* $ we define $T_\chi = T_{\chi_1} T_{\chi_2} \dots T_{\chi_n}$. We say a transition tuple $\mathcal{T}$ realizes an FST language $L$ when $f_\mathcal{T}( \chi ) = 1$ if and only if $\chi \in L$. A matrix $T$ is \emph{natural} if each row in $T$ is $e_i$ for some $i \in \mathbf{N}$ or the zero vector. A transition tuple $\mathcal{T}$ is \emph{natural} if $t_0$, and each $T_\chi$ are natural while $t_{\infty}$ is binary. 
+\end{definition} 
+
+% f_T provides language of FST
+If $\mathcal{T}$ is a transition tuple that realizes the language of an FST $\mathcal{A}$ then the map defined by $f_\mathcal{T}$ provides this language. The function $f_\mathcal{T}:(\mathbf{I} \times \mathbf{0})^* \rightarrow \mathbb{R}$  is defined by the composition of the matrices within the tuple $\mathcal{T}$. The matrix composition order used to compute $f_\mathcal{T}(\chi)$ matches the letter order within the word $\chi$.  If the word $\chi$ is accepted by the FST $\mathcal{A}$ and $\mathcal{T}$ realizes $L(\mathcal{A})$ then $f_\mathcal{T}(\chi)=1$. Conversely, when $\chi$ is not accepted by the FST $\mathcal{A}$ then $f_\mathcal{T} ( \chi ) = 0$.  
+
+% ntt <--> fst
+In order for a transition tuple to explicitly provide the FST model itself with Definition \ref{def:fst} the transition tuple must be \emph{natural}. More precisely, if $\mathcal{T}$ is a transition tuple that realizes $L(\mathcal{A})$ for some FST $\mathcal{A}$ , then the map $f_\mathcal{T}$ can determine which words belong to $L( \mathcal{A} )$ and which words do not. Nonetheless, the transition tuple defined with Definition \ref{def:trans_tuple} may not provide the initial state, final state, and transition relation needed to provide $\mathcal{A}$ with \ref{def:fst}. A \emph{natural} transition tuple provides the FST structure directly. We will now show how a natural transition tuple provides the FST structure directly with Lemma \ref{lemma:fst_def_equiv}.
+
+\begin{lemma}
+\label{lemma:fst_def_equiv}
+A natural transition tuple $\mathcal{T}$ defines an FST $\mathcal{A}$ , and $\mathcal{T}$ realizes $L( \mathcal{A} )$. Similarly, given an FST $\mathcal{A}$, there exists a natural transition tuple that realizes $L( \mathcal{A} )$. 
+\end{lemma}
+\begin{proof}
+    See in arxiv version
+\end{proof}
+% \begin{proof}
+% \label{proof:trans_tuple_realize_A}
+% Let $\mathcal{T} = ( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}})$ be a natural transition tuple, where $t_0,  t_{\infty} \in \mathbb{R}^{n}$ and $T_{\chi} \in \mathbb{R}^{n \times n}$ for each $\chi \in \mathbf{I} \times \mathbf{O}$. Then, we can construct the FST $\mathcal{A} = (\mathbf{S}, \mathbf{s_0}, \mathbf{I}, \mathbf{O}, \mathbf{Trans}, \allowbreak \mathbf{S_f})$ as follows: 
+% \begin{itemize}
+% \item $\mathbf{S} = \{\mathbf{s}_1, \ldots, \mathbf{s}_n\}$.
+% \item $\mathbf{s_0} = s_k$ if and only if $t_0(k) = 1$, i.e., the $k$ entry of $t_0$ being $1$. It is unique since $t_0$ is natural.
+% \item For each $(i, o) \in  \mathbf{I} \times \mathbf{O}$,
+% $(s_p, i, o, s_q) \in \mathbf{Trans}$ if and only if $T_{(i, o)} (p, q) = 1$, i.e., the $(p,q)$ entry of $T_{(i, o)}$ being $1$. 
+% \item $s_k \in \mathbf{S_f}$ if and only if $t_\infty(k) = 1$. It is well-defined since $t_\infty$ is binary.
+% \end{itemize}
+% By construction, the transition tuple $\mathcal{T}$ realizes the same language as the FST $\mathcal{A}$.  An identical argument is made to show that some natural transition tuple realizes the language of any FST. Let $\mathcal{A}$ be an FST and $\mathcal{A}'$ be an FST such that $L(\mathcal{A}) = L( \mathcal{A}' )$ with $\mathcal{A'} = (\mathbf{S}', \mathbf{s_0}', \mathbf{I}, \mathbf{O}, \mathbf{Trans}', \allowbreak \mathbf{S_f'})$ where $\mathbf{Trans'}$ is a partial function from $\mathbf{S} \times \mathbf{I} \times \mathbf{O}'$ into $\mathbf{S}'$. The existence of $\mathcal{A'}$ is shown in \cite{wang2023attackresilient}. 
+% Without loss of generality, assume $\mathbf{S}' = \{1,2, ..., |\mathbf{S}|'\}$. Next define a Transition Tuple $\mathcal{T} = ( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$ as 
+% \begin{itemize}
+% \item For each $\chi \in \mathbf{I} \times \mathbf{O}$ set $T_{\chi} \in \mathbb{R}^{| S' | \times | S' | }$ with $e_{ p }^T T_{ \chi } = e_{ q } $ if $(p, i, o, q) \in \mathbf{Trans'}$ where $\chi = (i,o)$ and $e_{ p }^T T_{ \chi } = 0 $ otherwise. 
+% \item $t_0 \in \mathbb{R}^{| \mathbf{S}' |} $ is a column vector with $t_0 = e_{ s_0 }$;
+% \item $t_{\infty} \in \mathbb{R}^{ | \mathbf{S}' | }$ is a column vector with $e_{ s }^T t_{\infty} = 1$ if $s \in \mathbf{S_f}' $. Otherwise, $e_{ s }^T t_{\infty} = 0$.
+% \end{itemize}
+% We will show that for any $\chi \in (\mathbf{I} \times \mathbf{O})^*$, $\chi \in L(A)$ iff $f_\mathcal{T}( \chi ) = 1$. First, suppose $\chi = \chi_1\chi_2 \dots \chi_n \in L( \mathcal{A} )$ and let $\pi = \{ (s_{k}', i_k, o_k, s_{k+1}' )\}^n_{k = 1}$ be the unique path associated with $\chi$ in $\mathcal{A}'$. Since $\pi$ is a valid path observe that for all $k \in \{0,1, \dots, n\}$, we have $ e_{ s_k' }^T T_{ \chi } = e_{ s_{k+1}' } $, and $e_{ s_{n+1}' }^T t_{\infty} $ = 1. Moreover, $t_0 T_{ \chi^m } = e_{ s_{ m+1 }  }$ where $\chi^m =\chi_1 \dots \chi_m $ because $t_0 = e_{ s_0  }$. Thus, 
+% \begin{equation*}
+%     f_\mathcal{T} (\chi) = t_0 T_\chi t_{\infty} = e_{ s_{ n+1 }  } t_{\infty} = 1.
+% \end{equation*}
+% Now consider the case where $\chi = \chi_1\chi_2 \dots \chi_n \not \in L( \mathcal{A} )$. Then any path $\pi = \{ (s_{k}, i_k, o_k, s_{k+1} )\}^n_{k = 1}$ with $\chi = (i_1, o_1 )...(i_n, o_n)$ must fail to satisfy one of two properties. Each path $\pi$ makes an invalid transition or does not end in the final state. In both cases, $f_\mathcal{T} ( \chi ) = 0$ because either $ e_{ s_k }^T T_{ \chi } = 0 \neq e_{ s_{k+1} } $ for some $k$, or $ e_{ s_{k+1}  }^T t_{\infty} = 0 $ respectively. Thus,  $\mathcal{T}$ realizes $L( \mathcal{A} ) = L( \mathcal{A}' )$ . 
+% \end{proof}
+Lemma \ref{lemma:fst_def_equiv} shows the equivalence between a natural transition tuple that realizes $L( \mathcal{A} )$ and the FST $\mathcal{A}$ itself. If $\mathcal{T}$ is a natural transition tuple that realizes $L(\mathcal{A})$ for some FST $\mathcal{A}$ then we can easily obtain the initial and final states along with the transition relation defining $\mathcal{A}$. For example, each matrix $T_\chi$ in the nautral transition tuple provides all possible single-step transitions labeled by $\chi \in \mathbf{I} \times \mathbf{0}$. Similarly, $t_0$ provides the initial state and $t_\infty$ provides the final states for the FST $\mathcal{A}$. 
+
+\subsection{Deriving transition tuples from Hankel matrices with SVD}
+\label{subsec:SVD2tuples}
+In this subsection, we demonstrate how spectral learning transforms a set of Hankel matrices into a transition tuple $\mathcal{T}$ that represents the unknown attacker FST model $\mathcal{A}$. Each Hankel matrix in the set $H_z$ encodes information about sample attacks that involve sequences of multiple letters. In contrast, the transition tuple $\mathcal{T}$ provides a breakdown of the attacker model on a per-letter basis, assigning a transition matrix to each letter in the alphabet. Singular value decomposition (SVD) can rearrange the matrices within $H_z$ to provide information about $\mathcal{A}$ on a per-letter basis. The transition tuple $\mathcal{T}$ can then be derived from such a rearrangement. This process is formalized in Lemma \ref{lemma:factorization2trans_tuple}. 
+
+
+% Spectral learning is used to factorize $H_\Theta$ into two matrices. This factorization and each $H_\chi$ is then used to solve for the transition tuple that realizes the unknown attacker. More specifically, we will use spectral learning to develop a map between the matrices within $H_z$ and a transition tuple, $\mathcal{T}$ that realizes $L( \mathcal{A})$ where $\mathcal{A}$ is the FST model for the unknown attacker. We introduce $\mathrm{pre}$ and $\mathrm{post}$ functions to demonstrate how this transition tuple is derived from each $H_\chi$ and the factorization on $H_\Theta$. The equations listed in \eqref{eq:trans_solver} provide $\mathcal{T}$ that realizes $L( \mathcal{A})$ from $H_z$. This is proven formally in  Lemma \ref{lemma:factorization2trans_tuple}. 
+
+
+
+% how to relate svd to pre post and PS and TT and 
+% We introduce the $\mathrm{pre}$ and $\mathrm{post}$ functions to illustrate how the set of Hankel matrices $H_z$ can be rearranged through SVD to provide information about the attacker model on a per-letter basis. The map $f_\mathcal{T}$ provided by a transition tuple $\mathcal{T}$ can be decomposed as $f_\mathcal{T}(\chi_1 \chi_2 ) = \mathrm{pre} (\chi_1) \mathrm{post} (\chi_2)$ for any words $\chi_1,\chi_2$. This is analogous to SVD factoring one matrix into multiple matrices. These functions relate the SVD factorization of Hankel matrices to a transition tuple. A formal definition for the $\mathrm{pre}$ and $\mathrm{post}$ functions is given in Definition \ref{def:pre/post}.  
+
+Each transition matrix $T_\chi$ is computed using the SVD of both the basis Hankel matrix $H_\Theta$ and the Hankel matrix $H_\chi$ corresponding to letter $\chi$. Although $H_\chi$ contains essentially the same word information as $H_\Theta$, every word in $H_\chi$ includes $\chi$. This difference allows us to combine the SVD results to isolate the model information specific to $\chi$. To help clarify this extraction process, we introduce the $\mathrm{pre}$ and $\mathrm{post}$ functions, whose formal definitions are provided in Definition \ref{def:pre/post}.
+
+
+% We introduce the functions $\mathrm{pre}$ and $\mathrm{post}$ to explain how singular value decomposition (SVD) rearranges the Hankel matrix set $H_z$ to extract per-letter information about the attacker model. In our framework, the mapping $f_\mathcal{T}$ provided by a transition tuple $\mathcal{T}$ can be expressed as 
+% \begin{equation*}
+%     f_\mathcal{T}(\chi_1 \chi_2 ) = \mathrm{pre} (\chi_1) \mathrm{post} (\chi_2)
+% \end{equation*}
+% for any words $\chi_1$ and $\chi_2$ This decomposition is analogous to the way SVD factors a matrix into multiple matrices, where the $\mathrm{post}$ and $\mathrm{post}$ functions correspond to different components of the factorization. A formal definition of these functions is provided in Definition \ref{def:pre/post}.
+
+\begin{definition}
+    \label{def:pre/post}
+     Given any transition tuple $\mathcal{T} = ( t_0,  t_{\infty}, \allowbreak \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$ define  $\mathrm{pre} , \mathrm{post} : ( \mathbf{I} \times \mathbf{O} )^* \rightarrow \mathcal{R}^n$ as 
+\begin{equation}
+\label{eq:pre_post_def}
+    \mathrm{pre} ( \chi ) = t_0^T T_{\chi} \text{ and } \mathrm{post} ( \chi ) =  T_{\chi} t_{\infty}.
+\end{equation}
+When $\mathrm{pre}(\chi_1) \mathrm{post} (\chi_2) = f_\mathcal{T}( \chi )$ for any $\chi_1 \chi_2 =\chi $ within $( \mathbf{I} \times \mathbf{O} )^* $ we say $\mathrm{pre}$, $\mathrm{post}$ realize $f_\mathcal{T}$. Note that $\mathrm{pre} (\chi)$ is a row vector and $\mathrm{post} (\chi)$ is a column vector.
+\end{definition}
+% Now, we explicitly derive a transition tuple from the set of Hankel matrices using SVD and matrix algebra. Each transition matrix $T_\chi$ will be obtained from the SVD of $H_\Theta$ combined with $H_\chi$, thereby extracting the contribution of each letter to the model. 
+Consider $\chi_1, \chi_2$ and $\chi_3$ from Example \ref{ex:fst input-output} and let $\mathcal{T}$ be a transition tuple that realizes $L(\mathcal{A})$. Observe that we have 
+
+\begin{equation}
+\label{eq:pre_post_intuit}
+\begin{split}
+H_{\chi_3} (\chi_1, \chi_2 )
+& = f_\mathcal{T}( \chi_1 \chi_3 \chi_2 ) 
+\\ & = t_0 T_{\chi_1} T_{\chi_3} T_{\chi_2} t_{\infty}^T  
+\\ & = \mathrm{pre}(\chi_1) T_{\chi_3} \mathrm{post}(\chi_2)
+\end{split}
+\end{equation} 
+% \begin{equation}
+%     H_{\chi_3} (\chi_1, \chi_2 )
+% =
+%         f_\mathcal{T}( \chi_1 \chi_3 \chi_2 ) 
+% \end{equation}
+% \begin{equation}
+%     = t_0 T_{\chi_1} T_{\chi_3} T_{\chi_2} t_{\infty}^T
+% \end{equatiom}
+% \begin{equation}
+%   =  \mathrm{pre}(\chi_1) T_{\chi_3} \mathrm{post}(\chi_2)
+% \end{equation}
+where the first, second, and third equalities fall immediately from Definitions \ref{def:H_z}, \ref{def:trans_tuple}, and \ref{def:pre/post}  respectively. Furthermore, if $\mathrm{pre}(\chi_1)$ and $\mathrm{post}(\chi_2)$ were known then one could solve for $T{ \chi_3 }$ with
+\begin{equation*}
+\mathrm{pre}(\chi_1) T_{\chi_3} \mathrm{post}(\chi_2) = 1
+\end{equation*}
+because $\chi_1 \chi_3 \chi_2 \in \mathcal{D}$. To compute $\mathrm{pre}(\chi_1)$ and $\mathrm{post}(\chi_2)$,  we note that $H_\theta(\chi_1, \chi_2) =     \mathrm{pre}(\chi_1)  \mathrm{post}(\chi_2)$. This relationship extends over the entire basis $(\Psi, \Gamma)$. In other words, if we know the sets $\mathrm{pre}(\Psi)$ and $\mathrm{post} (\Gamma)$, then the relation in \eqref{eq:pre_post_intuit} allows us to determine each transition matrix $T_\chi$. Moreover, decomposing $H_\Theta$ yields the desired evaluations of $\mathrm{pre}$ and $\mathrm{post}$ over the basis. We use SVD to obtain matrices $P$ and $S$, which have full column and full row rank respectively, so that $H_\theta = PS$. If $H_\Theta = \Sigma \Omega V'$ is the SVD then by convention $P= \Sigma U$ and $S=V'$. Here, $U$and $V'$ contain the singular vectors and $\Omega$ contains the singular values. In this decomposition, $P$  and $S$ contains the evaluations of $\mathrm{pre}(\Psi)$ and $\mathrm{post} (\Gamma)$ respectively. 
+
+% In order to find $\mathrm{pre}(\chi_1)$ and $\mathrm{post}(\chi_2)$ we can look to $H_\Theta$ because $H_\theta(\chi_1, \chi_2) =     \mathrm{pre}(\chi_1)  \mathrm{post}(\chi_2)$. This concept can be generalized to hold over the entire basis $(\Psi, \Gamma)$. More precisely, If both $\mathrm{pre}(\Psi)$ and $\mathrm{post} (\Gamma)$ are known then the relation shown in \eqref{eq:pre_post_intuit} can provide each transition matrid $T_\chi$ Furthermore, a factorization on $H_\Theta$ would provide $\mathrm{pre}$ and $\mathrm{post}$ evaluated over the basis like we desire. We use SVD to obtain matrices $P,S$ that are full column and row rank respectively to factorize $H_\Theta$ with $H_\theta = PS$. Then $P$ contains $\mathrm{pre}$ evaluated over $\Psi$ and $S$ contains $\mathrm{post}$ evaluated over $\Gamma$. More precisely, 
+% \begin{equation*}
+%  P 
+%  =
+%     \begin{bmatrix}
+%         \mathrm{pre}(\epsilon) \\ 
+%         \mathrm{pre}(\chi_1) \\ 
+%         \mathrm{pre}(\chi_2)
+%     \end{bmatrix}
+% \end{equation*}
+% \begin{equation*}
+% S
+% =
+%                 \begin{bmatrix}
+%         \mathrm{post}(\epsilon), & \mathrm{post}(\chi_1), & 
+%         \mathrm{post}(\chi_2), & \mathrm{post}(\chi_3)
+%     \end{bmatrix}
+% \end{equation*}
+% Example \ref{ex:SVD} below will show how a decomposition of $H_\Theta$ provides $P$ provides $\mathrm{pre}$ evaluated over $\Psi$ and $S$ provides $\mathrm{post}$ evaluated over $\mathrm{\Gamma}$ using Example \ref{ex:hankle_basis}. 
+
+% \begin{example}
+% \label{ex:SVD}
+% The singular value decomposition of $H_\Theta$ from Example \ref{ex:hankle_basis} is 
+
+% \begin{equation*}
+%  P =
+%     \begin{bmatrix}
+%  -1.29 & 1.15 \\ 
+%  -1.29 & -0.58 \\
+%  -1.29 & -0.58
+%     \end{bmatrix}
+%     =
+%     \begin{bmatrix}
+%         \mathrm{pre}(\epsilon) \\ 
+%         \mathrm{pre}(\chi_1) \\ 
+%         \mathrm{pre}(\chi_2)
+%     \end{bmatrix}
+% \end{equation*}
+
+% \begin{equation*}
+%  S = 
+%     \begin{bmatrix}
+%  -0.78 & -0.26 & -0.26  &-0.52 \\ 
+%  0 & 0.58 & 0.58 & -0.58
+%     \end{bmatrix}
+% \end{equation*}
+% \begin{equation*}
+%     = 
+%         \begin{bmatrix}
+%         \mathrm{post}(\epsilon), & \mathrm{post}(\chi_1), & 
+%         \mathrm{post}(\chi_2), & \mathrm{post}(\chi_3)
+%     \end{bmatrix}
+% \end{equation*}
+% where $H_\Theta = PS = U \Omega V'$. Here, $U$and $V'$ contain the singular vectors and $\Omega$ contains the singular values. $P$ provides $\mathrm{pre}$ evaluated over $\Psi$ and $S$ provides $\mathrm{post}$ evaluated over $\mathrm{\Gamma}$. 
+% \end{example}
+Now, that we have $\mathrm{pre}, \mathrm{post}$ evaluated over $\Psi$ and $\Gamma$ respectively and $H_{\chi_1}, H_{\chi_2}, H_{\chi_3}$ we can solve for $T_{\chi_1}, T_{\chi_2}$ and $T_{\chi_3}$. We can extrapolate \eqref{eq:pre_post_intuit} over any $\chi$ within the attacker alphabet to obtain 
+\begin{equation*}
+    H_{\chi} = PT_{\chi}S.
+\end{equation*}
+We can then use the left and right pseudo inverses of $P$ and $S$ respectively to solve for the transition tuple $\mathcal{T}$ with
+\begin{equation}
+\label{eq:trans_solver}
+   T_{\chi} = P^L H_{\chi} S^R \text{ ,  } t_0 = P(1,:) \text{ ,  } t_{\infty} = S(:,1).
+\end{equation}
+where $P^L$ and $S^R$ denote the left and right pseudoinverse of $P, S$ respectively.  It is important to note that \eqref{eq:trans_solver} only holds if the selected mask is a basis and $P, S$ are full column and row rank respectively. Lemma \ref{lemma:factorization2trans_tuple} below formally describes how we obtain the language of the unknown FST through sufficient samples using SVD and matrix algebra on $H_z$; the language of the unknown FST is in the form of a transition tuple that realizes such a language.
+
+% This process will now be formalized with \eqref{eq:trans_solver} and Lemma \ref{lemma:factorization2trans_tuple}.  Let $\mathcal{A}$ be an arbitrary FST and $\mathcal{T}$ be a transition tuple that realizes $L (\mathcal{A})$. From Lemma \ref{lemma:fst_def_equiv} we know that such a transition tuple exists by construction. Let $\Theta = (\Psi , \Gamma)$ be a basis for $L( \mathcal{A} )$ and $H_z$ contain the subblocks defined with $H_\Theta$.  Let $H_\Theta = U \Omega V'$ be the SVD of $H_\Theta$ and set $P = U\Omega$ and $S = V'$; thus, $H_\theta = P S$. Since $P, S$ are both full column and row rank respectively, they can be represented as
+
+% \begin{equation}
+% \label{eq:P_expansion}
+%     P = 
+%     \begin{bmatrix} 
+%     t_0^T, &
+% \mathrm{pre} (\psi_1)^T, &
+% \dots &
+% \mathrm{pre} (\psi_n)^T
+%     \end{bmatrix}^T
+% \end{equation}
+% \begin{equation}
+% \label{eq:S_expansion}
+%     S =     
+%     \begin{bmatrix} 
+%     t_{ \infty }, &
+% \mathrm{post} (\chi_1), &  
+% \dots& 
+% \mathrm{post} (\chi_m) &
+%     \end{bmatrix}
+% \end{equation}
+% where each $(\psi_i,\chi_k) \in \Psi \times \Gamma$ since $H_\Theta (\psi_i,\chi_k) = \mathrm{pre}(\psi_i) \mathrm{post} (\chi_k)$.  This is because the rank of $H_{f_\mathcal{T}}$ and subsequent rank of $H_{\Theta}$ is a lower bound on the state size (number of states) in $\mathcal{A}$ \cite{carlyle_realizations_1971}. It is helpful to interpret $H_{\Theta}$ with \eqref{eq:P_expansion} because it illuminates the relationship between $\mathcal{T}$, $\mathrm{pre}$, $\mathrm{post}$ and $H_\Theta$.
+% If For example, suppose that $\chi \in \mathcal{D}$ and can be decomposed into $\chi = \psi \chi $ then $f_\mathcal{T}(\chi) = f_\mathcal{T}(\psi \chi ) = \mathrm{pre} (\psi) \mathrm{post} (\chi)$. Now, consider the word $\beta = \psi \alpha \chi \in  \mathcal{D}$ and observe that $f_\mathcal{T}( \beta )$ can be computed as 
+% \begin{equation*}
+%     f_\mathcal{T}( \beta ) = t_0 T_{\psi} T_{\alpha} T_{\chi} t_{\infty}^T = \mathrm{pre}(\psi)T_{\alpha}\mathrm{post} (\chi).
+% \end{equation*}
+% If $f_\mathcal{T}(\beta), \mathrm{pre} (\psi)$, and $\mathrm{post} (\chi)$ are known then one can easily solve for the matrix $T_{\alpha}$.  Furthermore, if the $\mathrm{pre}$ and $\mathrm{post}$ function values are known about specific words from $\mathcal{D}$ we can directly solve for all the transition matrices. The SVD factorization on $H_\Theta$ provides $\mathrm{pre}$ and $\mathrm{post}$ post evaluated over $\Theta = (\Psi, \Gamma) $.  
+
+% Matrix algebra on the factorization of $H_{\Theta}$ and each $H_\chi$ will solve for each array in the transition tuple. Observe that for any $\chi \in \mathbf{I} \times \mathbf{O}$ and $(\psi,\chi) \in \Psi \times \Gamma$, 
+
+% \begin{equation*}
+%     H_{\chi}(\psi, \chi ) = \mathrm{pre} (\psi)T_{\chi}\mathrm{post} (\chi).
+% \end{equation*}
+% This can be extrapolated to show that we have 
+% \begin{equation*}
+%     H_{\chi} = PT_{\chi}S
+% \end{equation*}
+% We can then use the left and right pseudo inverses of $P$ and $S$ respectively to solve for the transition tuple $\mathcal{T}$ with
+% \begin{equation}
+% \label{eq:trans_solver}
+%    T_{\chi} = P^L H_{\chi} S^R \text{ ,  } t_0 = P(1,:) \text{ ,  } t_{\infty} = S(:,1).
+% \end{equation}
+% where $P^L$ and $S^R$ denote the left and right pseudoinverse of $P, S$ respectively.  It is important to note that \eqref{eq:trans_solver} only holds if the selected mask is a basis and $P, S$ are full column and row rank respectively. Lemma \ref{lemma:factorization2trans_tuple} below formally describes how we obtain the language of the unknown FST through sufficient samples using SVD and matrix algebra on $H_z$; \hl{the language of the unknown FST is in the form of a transition tuple that realizes such a language.}
+
+\begin{lemma}
+    \label{lemma:factorization2trans_tuple}
+Let $\mathcal{A}$ be an FST and assume $\Theta$ is a basis for $L( \mathcal{A} )$. Given $(P, S)$ as a full rank decomposition of $H_{\Theta}$, and $H_z$ then \eqref{eq:trans_solver} provides a transition tuple $\mathcal{T}$ such that $\mathcal{T}$ realizes $L( \mathcal{A} )$. 
+\end{lemma}
+\begin{proof}
+      See in arxiv version
+\end{proof}
+% \begin{proof}
+% Let $\mathcal{A}$, $\mathcal{T}$, $\Theta$, $(P, S)$, and $H_z$ be defined as above. From Lemma \ref{lemma:fst_def_equiv} we know that such a transition tuple exists by construction. The proof follows immediately from Lemma 2 in \cite{balle_spectral_2014} where we equate the FST alphabet to a weighted finite automaton alphabet and set the weight of every possible transition to 1. 
+% \end{proof}
+
+
+\subsection{Natural Decomposition for FST Model procurememt }
+\label{subsec:tuples2FST} 
+% MAPS TUPLES TO FST MODEL BY ADJUSTING THE FACTORIZATION OF H_\THETA 
+
+% 1. EACH TRANSITION MATRIX IS COMPUTED WITH H_\THETA SVD AND H_\CHI. THUS WE CAN ADJUST H_\THETA SVD TO GUARANTEE EACH H_\CHI IS NATURAL AND PROVIDE THE FST MODEL 
+This section presents a novel process for extracting an FST model for an unknown attacker from the transition tuple derived in Section \ref{subsec:SVD2tuples}. Our innovative approach adjusts the SVD of the Hankel matrix $H_\Theta$ so that the resulting transition matrices provides the FST model structure. More precisely, since each transition matrix $T_\chi$ is computed with SVD of $H_\Theta$ and $H_\chi$ we can adjust $H_\Theta$ to ensure each $T_\chi$ is natural providing the FST model. First, we will present how adjusting the SVD of $H_\theta$ through a linear transformation will adjust the transition tuple by the same transformation. Then, we derive a linear transformation that when applied to the SVD of $H_\theta$ forces the resulting transition tuple to be natural. Such a procedure has yet to be developed until now. 
+
+
+\subsubsection{Equivalent Condition for natural transition tuple}
+\label{subsubsec:equiv_determ}
+% adjusting $H_\Theta$ by a linear transformation is the mechanism we rely on to force the transition tuples to be natural. 
+% Since it is difficult to enforce the tuples to be natural directly, we will demonstrate how the factorization of $H_\Theta$ that guarantees the tuple obtained in Section \ref{subsec:SVD2tuples} is natural. Connections between the factorization, $\mathrm{pre}$, $ \mathrm{post}$, and the tuple itself will be used to prove the existence of such a condition. These connections are based on the observation that the language of any observable FST can be represented by multiple transition tuples, as stated in the following lemma. 
+% WHAT I HAVE 
+% PS <--> PRE, POST <--> TUPLE
+% Manipulating PS affects tuple structure
+% invertible matrices map between equivalent factorizations , transition tuples, and pre, post
+% desire final tuple to be natural
+
+%1.  if we get the NTT that realizes A then we can easily get the attacker FST structure
+
+%2a. manipulating the factorization affects the form of the tuple obtained with 
+
+%3a. if the factorization is natural then the subsequent tuple is also natural
+
+%2.  The relationship between an arbitrary tuple and a natural tuple that realize the same language allows us to develop an equivalency condition for the tuple derived with \eqref{eq:trans_solver} to be natural. 
+
+%3. If factorization has a natural form then tuples will be natural. This is made evident through pre and post functions. As an immediate corollary from Lemma diff_trans, we find that invertible matrices can be used to map between pre, post functions that realize the same language.  
+% The FST model for the unknown attacker in the form of Definition \ref{def:fst} is easily obtained from the natural transition tuple that realizes the attacker's language. This is made evident through Lemma \ref{lemma:fst_def_equiv}. However, the transition tuple obtained in Section \ref{subsec:SVD2tuples} is arbitrary; thus, it may not be natural. A tuple that is not natural does not provide the FST structure with Definition \ref{def:fst}. 
+
+%2a. manipulating the factorization affects the form of the tuple obtained with trans_solver
+Adjusting the basis decomposition, $H_\Theta = PS$, affects the form of the transition tuple obtained with \eqref{eq:trans_solver}. In particular if we transform $P,S$ via linear transformation then the subsequent transition tuple is transformed by the same linear transformation. This is made evident through \eqref{eq:trans_solver}. To illustrate, let $B$ be an invertible matrix of appropriate size, $H_\Theta = PS$ be a basis decomposition of full column and row rank respectively and $H_z$ contain the subsequent Hankel matrices defined with $H_\Theta$. Then $P_{new} = PB$, and $S_{new}= B^{-1}S$ will also provide a full rank decomposition and lead to the following transition tuple $\mathcal{T}^{new} = ( t_0^B,  t_{\infty}^B, \{ T_{\chi}^B \}_{\chi \in \mathbf{I} \times \mathbf{O}})$ 
+\begin{equation*}
+   T_{\chi}^{B} = 
+   B^{-1}P^L H_{\chi} S^R B = 
+   P_{new}^L H_{\chi} S_{new}^R, 
+\end{equation*}
+\begin{equation*}
+t_0^{B} = 
+P(1,:)B =  
+P_{new}(1,:), 
+\end{equation*}
+\begin{equation*}
+    t_{\infty}^{B} = 
+    B^{-1}S(:,1) = 
+    S_{new}(:,1).
+\end{equation*}
+Although the $\mathcal{T}^{new}$ has different matrices it still realizes the same language. Thus, the decomposition of $H_\Theta$ can directly affect the transition tuples. 
+
+% This is made explicit in Lemma \ref{lemma:diff_trans_->_same_f} below. Lemma \ref{lemma:diff_trans_->_same_f} demonstrates how two tuples that realize the same language are related through a linear transformation.  
+
+% \begin{lemma}
+% \label{lemma:diff_trans_->_same_f} 
+% For any transition tuple, $\mathcal{T}$, and invertible matrix $\mathcal{B}$ of proper size, then $\mathcal{T}^{new} = (t_0^B, t_{\infty}^B, \{ T_{\chi}^B \}_{\chi \in \mathbf{I} \times \mathbf{O} } )$ where 
+% \begin{equation}
+% \label{eq:B2new_tuple}
+%     T_{\chi}^{B} = B^{-1} T_{\chi} B \text{, }t_0^{B}= t_0 B \text{, and }
+%     t_{\infty}^{B}= B^{-1} t_{\infty}
+% \end{equation}
+% satisfies $f_\mathcal{T}$ = $f_{ \mathcal{T}^{ new } }$.
+% \end{lemma} 
+
+% \begin{proof}
+%     Let $f_\mathcal{T}$ be represented with $\mathrm{pre}, \mathrm{post}$ where $(t_0, t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O} } )$ were used to define such functions. Let $B$ be an invertible matrix of appropriate size and $\mathcal{T}^{new}$ be defined with \eqref{eq:B2new_tuple}. Clearly, we have that for any $\chi \in ( \mathbf{I} \times \mathbf{O} )^*$
+% \begin{equation*}
+%     f_\mathcal{T}(\chi) = t_0 T_{\chi} t_{\infty} = t_0 B B^{-1} T_{\chi} B B^{-1} t_{\infty} = f_{ \mathcal{T}^{ new } }( \chi ). 
+% \end{equation*}
+% Thus, the transition tuple defining $f_\mathcal{T}$ is not unique and $f_\mathcal{T}$ = $f_{ \mathcal{T}^{ new } }$.
+% \end{proof}
+%3a. if the factorization is natural then the subsequent tuple is also natural
+If the basis decomposition satisfies a condition we call \textit{natural}, then the transition tuple obtained via \eqref{eq:trans_solver} will also be natural. In other words, when the decomposition consists primarily of basis vectors, the resulting matrix compositions yield binary matrices, leading to a natural transition tuple. We now provide a formal definition of a natural decomposition. 
+\begin{definition}
+\label{def:natural_fact}
+A decomposition $(P, S)$ is \emph{natural} if each row in $P$ is $e_i$ for some $i \in \mathbf{N}$ or the zero vector, and $S$ is binary. 
+\end{definition}
+Now, Lemma \ref{lemma:equiv_binary} demonstrates how enforcing a natural decomposition guarantees that the transition tuple will be natural.  We accomplish this by exploiting the interdependence between the $\mathrm{pre}$, $\mathrm{post}$ functions and basis decomposition shown in \eqref{eq:pre_post_intuit}.  
+
+\begin{lemma}
+\label{lemma:equiv_binary}
+Let $\mathcal{A}$ be an FST. Given a basis $\Theta$ for $L( \mathcal{A} )$ and ($P, S$) a full rank decomposition on $H_\Theta$. The transition tuple $\mathcal{T} = (t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O} })$ derived from the above decomposition with \eqref{eq:trans_solver} is natural if and only if the pair $(P, S)$ induces a natural decomposition on $H_{\Theta}$. 
+\end{lemma}
+\begin{proof}
+      See in arxiv version.
+\end{proof}
+% \begin{proof}
+% % Both directions of this proof will use the fact that deterministic matrix composition is still deterministic and the correspondence between Hankel decomposition, $\mathrm{pre}, \mathrm{post}$ functions, and Transition Matrices. Left to right because the outputs of $\mathrm{pre}, \mathrm{post} $ will be deterministic since they are defined with transition matrix composition. This leads $P$ to be deterministic and $S$ to be binary as they are simply a concatenation of $\mathrm{pre} , \mathrm{post} $ function evaluations respectively. Right to left is proven with contradiction. 
+% ($\Longrightarrow$) Let $\mathcal{A}$, $\mathcal{T}$, and $\Theta$ be as defined above and $\mathcal{A}'$ be observable while realizing the same language as $\mathcal{A}$. Assume $\mathcal{T}$ is natural. Hence, for any $\chi \in (\mathbf{I} \times \mathbf{O})^* $ we have that $\mathrm{pre} (\chi)$ will be a natural vector and $\mathrm{post} (\chi)$ will be binary because these functions are all compositions of the matrices above. Therefore, $(P, S)$ is natural because it is simply the concatenation of $\mathrm{pre}, \mathrm{post} $ over $\Theta \subset ( \mathbf{I} \times \mathbf{O} )^* \times ( \mathbf{I} \times \mathbf{O} )^*$. (see \eqref{eq:pre_post_intuit}). Furthermore, such a decomposition exists because Lemma \ref{lemma:fst_def_equiv} showed that any FST can be realized by some natural transition tuple.
+
+% ($\Longleftarrow$) Now, suppose $(P, S)$ is a natural decomposition on $H_\Theta$. We will proceed using contradiction. If $t_0 \neq e_j$ for some $j \in \mathbf{N}$ then the first row of $P$ will not be natural. Similarly, if $t_{\infty}$ is not binary then the first column of $S$ will not be binary. Thus, in either case, the decomposition $(P, S)$ is not natural. 
+
+% Lastly, assume that there exist $\chi \in \mathbf{I} \times \mathbf{O} $ and $j \in \mathbf{N}$ such that the j-th row of $T_{\chi}$ is not natural and that $\chi \in \Phi$. The last assumption simply requires that we have observed $\chi$ while sampling the FST. Let $\chi_n$ and $j$ be as such. Let $\chi_1 \dots \chi_k \chi_n \in L( \mathcal{A}')$ where each $T_{\chi_s}$ with $1 \leq s \leq k$ is natural. In other words, $\chi_n$ is the first reachable letter in $\mathcal{A}'$ with a matrix that is not natural. Such a word exists by assumption.
+
+% Observe that if $\chi_1 \dots \chi_k \chi_n \in L(\mathcal{A})$ then $\mathrm{pre} (\chi_1 \dots \chi_k) = e_j$. This is because their transition matrices and $t_0$ (1st row of P) are natural. Thus, the row of $P$ given by $ \mathrm{pre}( \chi_1 \dots \chi_k \chi_n) =\mathrm{pre} (\chi_1 \dots \chi_k)T_{\chi_{n}}$  will be unnatural because it is simply the $j$th row of $T_{\chi_{n}}$. This violates our natural decomposition assumption. Therefore, the transition tuple must be natural.  
+% \end{proof}
+
+\subsubsection{FST Procurement}
+\label{subsubsec:fst_procurement}
+%We will now show how to obtain a natural decomposition on the basis. H_theta 
+
+We now demonstrate how to derive a natural decomposition of the basis matrix $H_\Theta$ that ultimately yields a natural transition tuple. First, we show that the linearly independent rows obtained from the SVD-based decomposition link the SVD with the natural decomposition. Then, we use a linear transformation based on these independent rows to convert the original decomposition into a natural one. Once we show how to obtain a natural decomposition we combine these results into Theorem \ref{theorem:summary} to summarize how attacker data samples can be mapped to a representative FST model.
+
+To analytically enforce a natural decomposition on $H_z$, we show that such a decomposition can be achieved through a linear transformation. First, we prove that any two full-rank decompositions are related by a linear transformation. This establishes that the natural decomposition and the SVD-based decomposition are algebraically connected via a linear transformation. Exploiting this connection, enables the direct computation of this transformation. The rows of this transformation matrix are already present in the original decomposition because the left matrix in the natural decomposition matrix consists of basis vectors. These results are formalized in Lemma \ref{lemma:natural_fact}.
+\begin{lemma}
+    \label{lemma:natural_fact}
+    If $\Theta$ be a basis for an FST $\mathcal{A}$ and $H_\Theta = 
+    PS$ is a full rank decomposition then there exists a transformation $B$ such that $P_{new} = PB^{-1} \text{ ,  } S_{new} = BS$ define a natural decomposition on $H_\theta$. The transformation $B$ is found by extracting linearly independent rows, $p_i$, of $P$. Then vertically concatenating the row vectors into a square matrix, $B$. In other words, set 
+\begin{equation}
+\label{eq:b_construct}
+    B = 
+    \begin{bmatrix}
+        p_1^T &  
+        p_2^T &  
+        \dots &  
+        p_r^T
+    \end{bmatrix}^T
+\end{equation}
+where $r$ is the rank of $H_{\Theta}$. 
+\end{lemma}
+%  \begin{proof}
+%           Let $\Theta$ and $\mathcal{A}$ be as such. By Lemma \ref{lemma:fst_def_equiv} there exists a NTT that realizes $L( \mathcal{A} )$. Lemma \ref{lemma:factorization2trans_tuple} showed that a decomposition on $H_\Theta$ derived from an NTT will also be natural. Hence, such a decomposition exists. 
+%      Let $ (P, S)$ and $(P_{new}, S_{new})$ be full rank decompositions on $H_\Theta$. First, we will show $P_{new} = PA$ and $S_{1} = BS $ for some $B, A$ because $P, P_{new}$ span the same subspace of $\mathbf{R}^n$. Then, $AB=I$ will be derived from the algebra below. By definition, we have 
+% \begin{equation}
+% \label{eq:factor}
+% H_\Theta = P_{new} S_{new} = PS.
+% \end{equation}
+% Since the columns in $P, P_{new}$ form bases for the column space of $H_\Theta$ and share the same rank, we have that $P, P_{new}$ generate the column space of $H_\Theta$.  Hence, each column in $P_{new}$ can be expressed as a linear combination of the columns in $P$ and vice-versa. This combination is unique because $P, P_{new}$ are both full column ranks. Therefore, there exists a unique matrix $A$ such that $P_{new} = PA$. An identical argument with the row space of $H_\Theta$ shows the unique existence of $B$ with $S_{1} = BS $. Now, \eqref{eq:factor} can be rewritten as $H_\Theta = P_{new} S_{new} = P AB S = PS$. This implies that $AB=I$, $A = B^{-1}$, and uniqueness immediately follows. This is easily extended to the special case where $(P_{new}, S_{new})$.is a natural decomposition. 
+
+% Now let $B$ be such that $H_\Theta = P_{new} S_{new} = P B^{-1}B S$. Observe that each row in $P_{new}$ is a standard basis vector, $e_i$. Hence, each row in $P$ is one of the $r$ rows in $B$ because $P_{new} B = P$. Thus, the matrix $P$ is entirely comprised of the rows in $B$ and vice-versa. Moreover, there are only $r$ different rows in $P$. The rest are repeats. We have now proved that \eqref{eq:b_construct} yields a natural decomposition. This completes the proof. 
+%  \end{proof}
+Now, we continue the running example to show how the natural decomposition is found and the subsequent transition tuple from \eqref{eq:trans_solver} is natural.
+\begin{example}
+\label{ex:COB_matrix}
+Returning to our running example introduced in Example \ref{ex:fst_sup_control_example_w_attack}, the transformation, $B$, used to enforce determinism on $(P, S)$ is obtained with the rows of $P$ as 
+\begin{equation*}
+B = 
+    \begin{bmatrix}
+         -1.29 & 1.15 \\ 
+         -1.29 & -0.58 
+    \end{bmatrix}.
+\end{equation*}
+This transformation provides the following new decomposition;
+\begin{equation*}
+ P_{new} = PB^{-1} = 
+    \begin{bmatrix}
+ 1 & 0 \\ 
+ 0 & 1 \\
+ 0 & 1
+    \end{bmatrix}
+\end{equation*}
+
+\begin{equation*}
+ S_{new} = BS = 
+\begin{bmatrix}
+1 & 1 & 1  & 0 \\ 
+1 & 0 & 0 & 1
+\end{bmatrix}.
+\end{equation*}
+Finally, we can apply \eqref{eq:trans_solver} to determine the transition tuple for every $\chi \in \mathbf{I} \times \mathbf{O} $. The transition tuple defining the actuator attacker is found to be 
+\begin{equation*}
+ T_{\chi_1 } = T_{\chi_2 } = P_{new}^L H_{\chi_{1,2}} S_{new}^R 
+ =
+    \begin{bmatrix}
+ 0 & 1 \\ 
+ 0 & 0 
+    \end{bmatrix},
+\end{equation*}
+\begin{equation*}
+T_{\chi_3 } = P_{new}^L H_{\chi_{3}} S_{new}^R 
+=
+    \begin{bmatrix}
+ 0 & 0 \\ 
+ 1 & 0 
+    \end{bmatrix}
+    ,
+\end{equation*}
+\begin{equation*}
+    t_0 =   
+    \begin{bmatrix}
+             1 & 0 
+    \end{bmatrix}
+     \text{ ,  }   
+     t_{\infty} =   
+    \begin{bmatrix}
+             1 \\ 
+             1 
+    \end{bmatrix}
+\end{equation*}
+The attacker FST structure shown in Figure \ref{fig:ex_fst_attack} is identical to the FST obtained from the tuples above with the construction process given in Lemma \ref{lemma:fst_def_equiv}. This would not be possible without the change of basis transformation, $B$. Note that some state labels can be "reshuffled" during this process, but the FST structure will not change.
+\end{example}
+
+We finish by combining these findings with the encompassing theorem that presents a technique for deriving attacker FST models from a sufficient set of matrices $H_z$.
+\begin{formaltheorem}
+    \label{theorem:summary}
+Let $\mathcal{A}$ be an FST. Assume $\mathcal{A}$ has been sufficiently sampled to obtain $H_z$ that represents $\mathcal{A}$. then Equations \eqref{eq:trans_solver} transformed by the change of basis matrix in Lemma \ref{lemma:natural_fact} provide an FST $\mathcal{A}'$ that is equivalent to $\mathcal{A}$.
+\end{formaltheorem}
+\begin{proof}
+      See in arxiv version
+\end{proof}
+% \begin{proof}
+
+% Let $\mathcal{A}$ and $H_z$ be as above. Let $(P, S)$ be a full rank decomposition of $H_\Theta$ from SVD. Adujst $(P,S)$ with \eqref{eq:b_construct} to obtain a natural decomposition $(P_{new}, S_{new})$. In Lemma \ref{lemma:natural_fact} we showed that the transition tuple $\mathcal{T}$ obtained with \eqref{eq:trans_solver} will be a natural transition tuple that realizes $L(\mathcal{A})$. Finally, Lemma \ref{lemma:fst_def_equiv} proved that the FST model $\mathcal{A}'$ constructed from $\mathcal{T}$ is equivalent to $\mathcal{A}$. 
+% \end{proof}
+
+% \begin{algorithm}[b]
+% \caption{Spectral learning for finite state transducers (SLFST)}
+% \label{algorithm:SPSC}
+% \begin{algorithmic}[1]
+% \Require{ A basis $\Theta = \Psi \times \Gamma $ and corresponding $H_z$ from  $\mathcal{D} \subset L( \mathcal{A} )$.}
+% \State{Obtain decomposition $(P, S)$ from SVD where $P = U \Omega$ and $S = V$.}
+% \State{Extract linearly independent rows, $p_i$, from $P$ and build the matrix  
+%     \begin{equation*}
+%     B = 
+%     \begin{bmatrix}
+%         p_1^T &  
+%         p_2^T &  
+%         \dots &  
+%         p_r^T
+%     \end{bmatrix}^T
+%     \end{equation*}
+%     }
+% \State{Solve for natural decomposition $(P, S)$ with $P_{new} = PB^{-1} \text{ , and } S_{new} = BS$.}
+% \State{Solve for NTT that realizes $L(\mathcal{A})$ with $T_{\chi} = P_{new}^L H_{\chi} S_{new}^R \text{ , for all $\chi \in \mathbf{I} \times \mathbf{O} $,  } t_0 = P_{new}(1,:) \text{ , and } t_{\infty} = S_{new}(:,1)$.}
+% \State{Use NTT to obtain $\mathcal{A}'$ that is equivalent to $\mathcal{A}$ with procedure outlined in Lemma \ref{lemma:fst_def_equiv}.}
+% \end{algorithmic}
+% \end{algorithm}
+
+% \begin{algorithm}[b]
+% \caption{Spectral learning for finite state transducers (SLFST)}
+% \label{algorithm:SPSC}
+% \begin{algorithmic}[1]
+% \Require{A basis $\Theta = (\Psi , \Gamma)$ and corresponding $H_z$ from $\mathcal{D} \subset L(\mathcal{A})$.}
+% \Ensure{An FST model $\mathcal{A}'$ that is equivalent to $\mathcal{A}$.}
+% \State{Obtain decomposition $(P, S)$ from SVD where $P = U \Omega$ and $S = V$.}
+% \State{Extract linearly independent rows, $p_i$, from $P$ and build the matrix  
+%     \begin{equation*}
+%     B = 
+%     \begin{bmatrix}
+%         p_1^T &  
+%         p_2^T &  
+%         \dots &  
+%         p_r^T
+%     \end{bmatrix}^T
+%     \end{equation*}
+%     }
+% \State{Solve for natural decomposition $(P, S)$ with $P_{new} = PB^{-1}$ and $S_{new} = BS$.}
+% \State{Solve for NTT that realizes $L(\mathcal{A})$ with 
+% $$T_{\chi} = P_{new}^L H_{\chi} S_{new}^R \quad \text{for all } \chi \in \mathbf{I} \times \mathbf{O},$$ 
+% $$t_0 = P_{new}(1,:) \quad \text{and} \quad t_{\infty} = S_{new}(:,1).$$}
+% \State{Use NTT to obtain $\mathcal{A}'$ that is equivalent to $\mathcal{A}$ with the procedure outlined in Lemma \ref{lemma:fst_def_equiv}.}
+% \end{algorithmic}
+% \end{algorithm}
+
+Finally, we outline how our spectral learning method can be paired with
+Equation~\eqref{eq:sup_candidate}. This shows how a resilient supervisor can be constructed from sufficiently many samples generated by unknown attacker FSTs. The resulting guarantee is formalized in the following Corollary.
+
+\begin{corollary}
+\label{theorem:resilient_sup}
+Assume unknown unknown actuator and sensor attackers $\mathcal{A}_a$, and $\mathcal{A}_s$ have been sufficiently sampled to curate $H_z^a$ and $H_z^b$ respectively. Then we can obtain $\mathcal{A'}_a$, and $\mathcal{A'}_s$ that are equivalent to $\mathcal{A}_a$,and $\mathcal{A}_s$ respectively with Lemma \ref{lemma:natural_fact} and \eqref{eq:trans_solver}. For a given plant $\mathcal{P}$ and desired prefix-closed regular language $\mathcal{K} \subseteq L(\mathcal{P})$, the FST given by 
+
+\begin{equation}
+\label{eq:theorem:resilient_sup-1}
+\mathcal{S} = \mathcal{A'}_s^{-1} \circ \mathcal{M}_\mathcal{K}^{-1} \circ \mathcal{A'}_a^{-1}
+\end{equation}  
+is a resilient supervisor if and only if
+\begin{equation}
+\label{eq:thm-both-attack-2}
+L(\mathcal{A'}_a^{-1} \circ \mathcal{A'}_a \circ \mathcal{M}_\mathcal{K} \circ \mathcal{A'}_s \circ \mathcal{A'}_s^{-1}) \cap L(\mathcal{P}) = \mathcal{K}.
+\end{equation}  
+Furthermore, if Equation \eqref{eq:sup_req} does not hold then a resilient supervisor does not exist. 
+\end{corollary}
+\begin{proof}
+  See arxiv version. 
+\end{proof}
+
+

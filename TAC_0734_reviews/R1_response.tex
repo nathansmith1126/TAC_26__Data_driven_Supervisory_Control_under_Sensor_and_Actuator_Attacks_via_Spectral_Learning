@@ -1,0 +1,72 @@
+\section{Detailed response for reviewer 1}
+
+\rev{Paper contribution: This paper addresses the problem unknown, broad-spectrum attacks on CPS by attempting to reconstruct attack model as FST from historical data.
+The problem of designing supervisory control systems that are resilient
+to unknown attacks is significant, especially for safety and mission-critical applications. The paper also states that the proposed algorithm can handle unknown attacks on both the sensors and actuators of the system.}
+
+Thank you for taking the time to carefully read the revised manuscript. 
+
+\rev{Major comments: The paper addresses cyber attacks whose models are unknown to the system. However, in pg. 2, second paragraph, it states that CPS go through extensive testing phases allowing for the collection of sample attacks The reviewer's interpretation of this is that the proposed approach is limited to only the class of unknown attacks that have been previously observed and collected in the past (e.g., during testing phases). In other words, supervisors designed using this approach may be still vulnerable to unknown attacks whose behavior has not been learned by the supervisor.}
+
+Thank you for carefully picking up on this detail regarding samples recorded during testing. 
+
+To our understanding, this comment expresses concern for the self-perceived idea that we can only handle attacks observed during testing phases. More specifically, it implies an assumption that our method can only handle attacks that have been previously collected in the past. Furthermore, such an assumption poses a great weakness in the practicality of our method. 
+
+This comment is unsuitable because it incorrectly assumes our method can only handle attacks observed directly in the dataset $\mathcal{D}$ via direct memorization. Our method does not merely memorize previously observed attack instances. Instead, learning an FST allows extrapolation to previously unseen attack behaviors consistent with the underlying regular relation defining the unknown attacker model. This is emphasized with Example 3 in the manuscript. Observe that with only collecting 8 individual sample attacks we are able to learn the entire behavior of the unknown FST attacker from Figure 2. The FST attacker defines a regular language producing infinitely many possible attack forms that are all accounted for from our learning method to the 8 samples.  Thus, our method can handle many attacks that have yet to be observed, as long as they are from the same FST model. 
+
+Thank you for the comment. We have added the above explanation to Section IV: Data Requirements (Previously Section V) for clarity. 
+
+\rev{Providing a proper characterization of the type of attacks being addressed is crucial. As such, the reviewer strongly recommends that a better characterization of the attacks be provided in the paper. Specifically, it should be always clear that the attacks being addressed are unknown yet previously observed.}
+
+To our understanding, this comment suggests there is not a sufficient characterization of the possible attacks we consider and that we do not clearly emphasize the fact that attacks are unknown yet previously observed.  
+
+Significant discussion in the manuscript is spent discussing how we consider unknown yet previously observed attackers. It is emphasized throughout the introduction. For example, we wrote 
+
+\textit{"Our general technical method for handling unknown attackers is based on constructing FST models of the attackers by performing spectral analysis on collected sequences of their input and output symbols."} 
+It is also mentioned throughout Section III (Problem formulation) and Section IV (Summary of technical results). A thorough explanation was also provided in the previous response letter. 
+
+We do not spend excessive text clarifying our use of FST for attack modeling because the rationale for using FST models for attacks has been fully articulated in our previous journal paper [1]. Therefore, we only briefly summarize it in Section II.B. The importance of studying FST-based attack models is well accepted in the community, with the combined journal and conference versions receiving approximately 100 citations. For the sake of space, we refer the reviewer to those published works and our prior response letter for additional details.
+
+\rev{It is not clear to the reviewer whether the proposed approach can learn
+multiple attack models (presumably offline from historical data) and then be able to identify which attack model is currently being applied to the system.}
+
+To our understanding, this comment expresses concern for the range of attack models our method can handle and if our method can produce different attacker models from the same sample data. 
+
+In the manuscript, we explicitly define an attack model as an FST and note in Section II (Preliminaries) that a single FST can capture a wide range of attack patterns. These attack patterns can include replacement and revision attacks or those defined by an LTL expression. Thus, a single FST can represent behaviors far more complex than a fixed rule such as “replace message aaa with symbol ccc.”  
+
+The guarantee provided by Theorem 1 (Page 9) is that, given sufficiently many samples, all learned attacker models are equivalent in the sense that they represent the same regular relation (or FST). Consequently, any of these learned models yields the same supervisor design. Here, “sufficient” does not mean exhaust all possible attack behaviors, but sufficiently cover the moves the attacker can make. Mathematically, this means the Hankel matrix has a rank equal to the number of states in the FST model for the unknown attacker. Lastly, our method can handle any attack model captured by an FST as long as we have a sample set meeting the Hankel matrix rank requirements. 
+
+% This comment could be interpretted in two ways. The first expresses concern for if our method can produce multiple models from the same data. The suggests a misunderstanding regarding how our method can learn multiple attack models and differentiate between them in real time. 
+
+% Regarding the first interpretation, it is indeed possible we learn different attack models from the same data. Our guarantees from Theorem 1 on Page 9 is that if we have sufficiently many samples, all the learned attack models will be equivalent as they represent the same regular relation or FST, thus make no difference in supervisor design. Here, “sufficient” does not mean exhaust all possible attack behaviors, but sufficiently cover the moves the attacker can make. Mathematically, this means the Hankel matrix has a rank equal to the number of states in the FST model for the unknown attacker.
+
+% The second interpretation implies a problem formulation that while very interesting is beyond the scope of this manuscript. It is made very clear that the attacker does not "switch" between different FST models throughout Sections II, III, and IV. Such a problem would require much more complicated modeling as the attacker would have a system with a time component to capture switching FST attackers. However, if such a switching pattern is captured by a regular relation then our method can indeed learn an accurate model. 
+
+\rev{In pg. 12, Section IX.B, the first four paragraphs provide unnecessarily detailed information about the traffic light systems itself, which the reviewer finds excessive. Also, the last paragraph mentions that the a random replacement attack every n steps. There are two concerns here.}
+
+For length restrictions, we have removed this section. 
+
+\rev{First, the attack model seems trivial and does not clarify whether the attack is on the sensors or actuators. This is problematic as it does not provide enough evidence to support the contributions described in Section I.}
+
+The case study in Section IX.B is adapted (with additional complexity) from a paper published in a well-recognized formal methods journal [2]. As in [2], we consider sensor attacks, which is clearly stated in the final paragraph of Section IX.B on Page 12 as 
+
+\textit{"The traffic light supervisory control system will be subject to sensor attacks; these attacks will be history-dependent periodic attackers. The sensor attacker As will intercept the sensor messages from the traffic light system to the supervisor and implement a random replacement attack every ns timesteps."}
+
+\rev{Second, it is not clear how the supervisor is reacting to the attack. The paper attributes using only one example with no discussion to the complexity of the attack/supervisor models. The reviewer finds this reasoning insufficient to justify the lack of insights or variety of examples.}
+
+To our understanding, this comment suggests the interaction between the attacker and the supervisor is unclear. 
+
+We find this comment about supervisor and attacker interaction  because the interaction between supervisor and attacker is thoroughly articulated in our previous journal paper [1]. This is emphasized throughout Section I (Introudction) and Section II.B (Supervisory control with FSTs). We refer the reviewer to our previous journal paper as it is a complete work justifying the use of FST supervisory control and provides considerable examples.
+
+% Regarding the final sentence, it is unclear to us what exactly what kind of "insights" our manuscript is "lacking". If the reviewer is concerned with the minimal examples of FST attackers used in our manuscript, we strongly recommend them [1] as there are many different types of FST attackers.
+
+\subsection*{Bibliography}
+\begin{enumerate}
+    \item Y. Wang, A. K. Bozkurt, N. Smith, and M. Pajic, “Attack-Resilient Su-
+pervisory Control of Discrete-Event Systems: A Finite-State Transducer
+Approach,” IEEE Open Journal of Control Systems, vol. 2, pp. 208–220,
+2023. 
+\item B. Könighofer, M. Alshiekh, R. Bloem, L. Humphrey, R. Könighofer,
+U. Topcu, and C. Wang, “Shield synthesis,” Formal Methods in System
+Design, vol. 51, no. 2, pp. 332–361, Nov. 2017
+\end{enumerate}

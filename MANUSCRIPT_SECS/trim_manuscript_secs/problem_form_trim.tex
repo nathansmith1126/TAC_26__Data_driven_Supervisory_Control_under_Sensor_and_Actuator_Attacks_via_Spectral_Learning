@@ -1,0 +1,61 @@
+\vspace{-5pt}
+\section{Problem Formulation}
+\label{sec:problem_form}
+% Our problem formulation studies the resilient supervisor synthesis problem in the FST framework when the attacker models $\mathcal{A}_a$ and $\mathcal{A}_s$ are \emph{unknown, but previously observed}. We assume that both the sensing and actuation channels are subject to attacks. \textcolor{red}{Additionally, we assume that there exist FST models $\mathcal{A}_a$ and $\mathcal{A}_s$ that accurately model these attackers and such models are fixed in time.} Our goal is to use recorded attacks from $\mathcal{A}_a$ and $\mathcal{A}_s$ to design a resilient supervisor. 
+% Our problem formulation studies the resilient supervisor synthesis problem in the FST framework when the attacker models $\mathcal{A}_a$ and $\mathcal{A}_s$ are \emph{unknown}. We assume that both the sensing and actuation channels are subject to attacks. Additionally, we assume that there exist FST models $\mathcal{A}_a$ and $\mathcal{A}_s$ that accurately model these attackers and such models are fixed in time. Our goal is to use recorded attacks from $\mathcal{A}_a$ and $\mathcal{A}_s$ to design a resilient supervisor. 
+% Our problem formulation studies the resilient supervisor synthesis problem in the FST framework when the sensor and actuator communication channels are exposed to unknown non-deterministic attackers. 
+Our problem formulation studies the resilient supervisor synthesis problem in the FST framework when the sensor and actuator communication channels are exposed to unknown non-deterministic attackers that are modeled by two unknown FSTs $\mathcal{A}_a$ and $\mathcal{A}_s$. While $\mathcal{A}_a$ and $\mathcal{A}_s$ are unknown, we assume to have access to samples of their input and output words, respectively. Our goal is to use recorded these attacks from $\mathcal{A}_a$ and $\mathcal{A}_s$ to design a resilient supervisor. 
+
+Following the developments in \cite{wang2023attackresilient}, if adequate models of the unknown attackers can be obtained, then these models can be used to construct a resilient supervisor. This is done by composing the desired language of the plant with the inverse of the attacker FST models to reverse their effects with \begin{equation}
+\label{eq:sup_candidate}
+    \mathcal{S} = \mathcal{A}_s^{-1} \circ \mathcal{M_K}^{-1} \circ  \mathcal{A}_a^{-1}
+\end{equation} 
+where $\mathcal{K}  = L( \mathcal{M_K})$.  Equation \eqref{eq:sup_candidate} provides a resilient supervisor from the attacker models when such models are available. If after computing $\mathcal{S}$ with \eqref{eq:sup_candidate} we find that 
+\begin{equation}
+\label{eq:sup_req}
+L(\mathcal{P} | \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a)= \mathcal{K}
+\end{equation} then $\mathcal{S}$ is resilient. However, if we find that $L(\mathcal{P} | \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a) \neq \mathcal{K}$ then no such supervisor exists.
+
+We know a resilient supervisor can be built once sufficiently accurate FST models of the attackers are available, so the core problem is learning these models from recorded attack histories.  More specifically, we aim to construct FSTs $\mathcal{A}_a'$ and $\mathcal{A}_s'$ from $\mathcal{D}_a \subseteq L( \mathcal{A}_a )$ and $\mathcal{D}_s \subseteq L( \mathcal{A}_s )$ such that $L( \mathcal{A}_a') = L( \mathcal{A}_a)$ and $L( \mathcal{A}_s') = L( \mathcal{A}_s)$. This process of learning the FST model $\mathcal{A}$ from sample recordings $\mathcal{D} \subseteq L( \mathcal{A} )$ does not depend on whether the samples are collected from the sensor channel or actuation channel. Consequently, our problem reduces to finding a model $\mathcal{A'}$ from $\mathcal{D} \subseteq L( \mathcal{A} )$ such that $L( \mathcal{A}') = L( \mathcal{A})$. This problem is challenging because it requires learning an FST model that can produce potentially infinite combination of attack sequences from a finite sample as shown with Figure \ref{fig:subsets}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/subsets.png}
+    \caption{Relationship between collected sample attack sequences and all possible attack behavior. The finite set of collected attack samples is given by $\mathcal{D} = \{ \chi_1, \chi_2, \chi_3, \chi_4\}$. All possible attack sequences accepted by the FST $\mathcal{A}$ is $L(\mathcal{A})$. The Kleene star of the alphabet is $(\mathbf{I} \times \mathbf{O})^*$.}
+    \label{fig:subsets}
+\end{figure}
+
+% Our problem formulation studies the resilient supervisor synthesis problem  in the FST framework when the attack models $\mathcal{A}_a$ and $\mathcal{A}_s$ are \emph{unknown}. 
+% \begin{enumerate}
+%     \item Our problem formulation studies the resilient supervisor synthesis problem  in the FST framework when the attack models $\mathcal{A}_a$ and $\mathcal{A}_s$ are \emph{unknown}. 
+%     \begin{enumerate}
+%         \item We assume sensor/actuation channels are subject to attacks. 
+%         \item We assume that there exist FST models $\mathcal{A}_a$ and $\mathcal{A}_s$ that accurately model these attackers. 
+%         \item Our goal is to use recorded attacks from $\mathcal{A}_a$ and $\mathcal{A}_s$ to design a resilient supervisor. 
+%     \end{enumerate}
+%     \item If adequate models for the unknown attackers can be obtained then a resilient supervisor can be constructed from such models. 
+%     \begin{enumerate}
+%         \item This is done by composing the desired language of the plant with the inverse of the attacker FST models to reverse their effects with \begin{equation}
+% \label{eq:sup_candidate}
+%     \mathcal{S} = \mathcal{A}_s^{-1} \circ \mathcal{M_K}^{-1} \circ  \mathcal{A}_a^{-1}
+% \end{equation} where $\mathcal{K}  = L( \mathcal{M_K})$.
+%         \item Equation \eqref{eq:sup_candidate} allows us to construct a resilient supervisor from the attacker models if such a supervisor exists. 
+%         \item If after computing $\mathcal{S}$ with \eqref{eq:sup_candidate} we find that \begin{equation}
+% \label{eq:sup_req}
+% L(\mathcal{P} | \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a)= \mathcal{K}
+% \end{equation} then $\mathcal{S}$ is resilient. 
+% \item However, if we find that $L(\mathcal{P} | \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a) \neq \mathcal{K}$ then no such supervisor exists. 
+%     \end{enumerate}
+%     \item Since a resilient supervisor can be constructed from sufficient FST models of the attackers we focus on the specific problem of learning a model from a history of recorded attacks. 
+%     \begin{enumerate}
+%         \item  More specifically, we aim to construct FSTs $\mathcal{A}_a'$ and $\mathcal{A}_s'$ from $\mathcal{D}_a \subseteq L( \mathcal{A}_a )$ and $\mathcal{D}_s \subseteq L( \mathcal{A}_s )$ such that $L( \mathcal{A}_a') = L( \mathcal{A}_a)$ and $L( \mathcal{A}_s') = L( \mathcal{A}_s)$. 
+%         \item This process of learning the FST model $\mathcal{A}$ from sample recordings $\mathcal{D} \subseteq L( \mathcal{A} )$ is indepenent of communication channel (sensor and actuation).
+%         \item Consequently, our problem reduces to finding a model $\mathcal{A'}$ from $\mathcal{D} \subseteq L( \mathcal{A} )$ such that $L( \mathcal{A}') = L( \mathcal{A})$. 
+%     \end{enumerate}
+% \end{enumerate}
+
+% Our problem formulation studies the resilient supervisor synthesis problem in the FST framework when the attack models $\mathcal{A}_a$ and $\mathcal{A}_s$ are \emph{unknown}. Suppose that the sensor and actuation communication channels of the supervisory control loop are subject to attacks as shown in Figure \ref{fig:composite_fst_control}. Additionally, suppose there exists FST models $\mathcal{A}_a$ and $\mathcal{A}_s$ that accurately model these attackers. In our problem formulation, we only assume that recorded sample attacks are available from  $\mathcal{A}_a$ and $\mathcal{A}_s$ rather than the FST models themselves. From these recorded sample attacks from $\mathcal{A}_a$ and $\mathcal{A}_s$ we aim to design a resilient supervisor. 
+
+% More specifically, given $\mathcal{D}_a \subseteq L( \mathcal{A}_a)$ and $\mathcal{D}_s \subseteq L( \mathcal{A}_s )$ as samples from the attackers obtain a supervisor $\mathcal{S}$, that satisfies $L(\mathcal{P} \mid \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a) = \mathcal{K}$ if such a supervisor exists. Here, $\mathcal{P}$ is the plant FST model, $\mathcal{K}$ is the desired language of the plant, $\mathcal{A}_a$, and $\mathcal{A}_s$ are the (unknown) FST models for the attackers. The plant mdoel $\mathcal{P}$ and its desired language $\mathcal{K}$ are assumed to be known apriori. We approach this problem by developing a process to construct FSTs $\mathcal{A}_a'$ and $\mathcal{A}_s'$ from $\mathcal{D}_a \subseteq L( \mathcal{A}_a )$ and $\mathcal{D}_s \subseteq L( \mathcal{A}_s )$ such that $L( \mathcal{A}_a') = L( \mathcal{A}_a)$ and $L( \mathcal{A}_s') = L( \mathcal{A}_s)$. We will use the same procedure for both the sensor and actuator attackers. After construction $\mathcal{A}_a'$ and $\mathcal{A}_s'$  are used to design a resilient supervisor
+
+

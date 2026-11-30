@@ -1,0 +1,37 @@
+\section{Numerical validation}
+\label{sec:simulation_results} 
+This section describes the numerical experiment used to test our spectral learning algorithm. More precisely, this experiment demonstrates the mathematical correctness, scalability, and computational efficiency of the SLFST algorithm. To conduct such an experiment, random FSTs representing attackers were generated and sampled. Then, the SLFST Algorithm learned an FST model from these samples that is equivalent to the original FST. Details regarding the implementation of the simulation are provided in \ref{subsec:sim_imp}. A presentation and discussion of the results are provided in \ref{subsec:sim_results}
+
+% The results are presented in Table \ref{table:sim_results}. Quadrupling the FST size only increased the run time by roughly 30 percent. Over 60 percent of the run time was occupied by SVD. All other individual portions of the code required less than five percent of the run time. 
+
+\subsection{Implementation}
+\label{subsec:sim_imp}
+The algorithm was implemented on randomized FST with various sizes shown in Table \ref{table:sim_results}. In all cases the mask, $\Psi$ and $\Gamma$ were set to be every possible word of length 2; such a mask was of sufficient size to be a basis. This was confirmed by showing that the subsequent Hankel basis matrix had a rank equal to the number of states in the FST. To evaluate scalability, the same basis was used across all experiments, while other variables were held constant to isolate the impact of FST size on performance. Accuracy was verified by comparing the language of the original unknown FST to that of the learned FST using the OpenFST library  \cite{allauzen_openfst_2007}.
+
+\subsection{Results}
+\label{subsec:sim_results}
+To compare the unknown FST $\mathcal{A}$ and the FST derived from the SLFST algorithm $\mathcal{A'}$ we used the built-in methods from \cite{allauzen_openfst_2007} to test equivalency. In all cases, it was shown that $\mathcal{A}$ and $\mathcal{A}'$ were equivalent (i.e. $L( \mathcal{A} ) = L( \mathcal{A}' )$). This confirms the mathematical correctness of the SLFST algorithm. The results on runtime are presented in Table \ref{table:sim_results}. Quadrupling the FST size only increased the run time by roughly 30 percent. Over 60 percent of the run time was occupied by SVD in all cases. All other individual portions of the algorithm required less than five percent of the run time. This is expected since the only other operations were sparse matrix multiplication. 
+
+\begin{table}[t]
+\vspace{2mm}
+\centering
+\begin{tabular}{ | c | c | c | c | } 
+  \hline
+  $|\mathbf{S}|$ & $|\mathbf{I} \times \mathbf{O}|$ & Average Run Time (seconds) & Standard Deviation \\ 
+   \hline 
+    16 & 8 & 0.085 & 0.0083 \\
+  \hline
+     8 & 16 & 0.092 & 0.0081\\
+  \hline
+    12 & 8 & 0.084 & 0.0077 \\
+  \hline
+     8 & 12 & 0.087 & 0.0075\\
+  \hline
+     4 & 8 & 0.063 & 0.0035\\
+  \hline
+     8 & 4 & 0.065 & 0.0042\\
+  \hline
+\end{tabular}
+\caption{\small Spectral Learning algorithm results for various FST sizes completed on a 2.2 GHz Intel Core i7. For each FST size, the algorithm learned 10 random FSTs, and the average run time is given above.\label{table:sim_results} }
+\end{table} 
+

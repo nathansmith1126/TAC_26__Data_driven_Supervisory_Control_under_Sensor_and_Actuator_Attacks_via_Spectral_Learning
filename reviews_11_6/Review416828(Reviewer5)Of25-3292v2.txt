@@ -1,0 +1,55 @@
+The revised manuscript has improved, and the authors have reasonably
+addressed the previous concerns regarding unknown attackers and
+sampling limitations. However, several issues remain.
+
+Major Comments:
+1. The manuscript assumes that rank(H_Theta) equals the number of
+states of the minimal FST representing the attacker. However, for
+general nondeterministic finite automata or transducers, the dimension
+of a minimal linear representation is not necessarily equal to the
+number of states in a minimal nondeterministic realization.
+The authors should justify this equality for the particular FST class
+considered in the manuscript. If it does not hold generally, the
+required structural assumptions should be stated explicitly, and the
+subsequent reconstruction results should be revised accordingly. This
+issue is fundamental because the sampling condition and the dimension
+of the recovered transition tuple depend on this relationship.
+2. The proposed change-of-basis procedure is presented as the key step
+for converting a spectral representation into an FST. However, it is
+not sufficiently established why selecting linearly independent rows of
+P necessarily produces a natural decomposition satisfying Definition 6.
+In particular, a general binary Hankel matrix need not admit a
+rank-dimensional decomposition whose left factor consists only of
+standard basis rows or zero rows. The authors should provide a rigorous
+justification for the existence of the required decomposition and
+clarify whether the construction applies to arbitrary nondeterministic
+FSTs or only to a restricted class. The consistency of the
+transformations involving B and its inverse should also be checked.
+3.  Please clarify that the supervisor's resilience guarantee depends
+on exact reconstruction of the attacker models under the
+sufficient-sampling assumptions.
+
+Minor Comments&#65306;
+1. In Definition 1, the descriptions of the input and output alphabets
+as containing non-empty symbols are inconsistent with the requirement
+that they contain the empty symbol epsilon.
+2. In Section III, the statement that no resilient supervisor exists
+when the candidate supervisor constructed by Equation (1) fails
+Equation (2) requires justification or an explicit reference to the
+relevant existence result.
+3. In Section IV, the binary Hankel matrices assign zero to unobserved
+words. The authors should emphasize that an unobserved word is not
+necessarily an impossible word, and that treating these zeros as
+correct depends on the sufficient-sampling assumption.
+4. The SVD notation in Section V-B should be checked and standardized.
+The factorization and the definitions of P and S are currently
+difficult to follow.
+5. The notation and direction of the change-of-basis transformations in
+Section V-C, including Lemma 4 and Example 5, should be made
+consistent.
+6. The final sentence of Corollary 1, "A resilient supervisor does not
+exist," appears incomplete and should specify the condition under which
+this conclusion follows.
+7. Several grammatical and typographical errors remain, including
+"sesired specifications," "superivisor," "nautral," and "unknown
+unknown attackers." A careful proofreading is recommended.

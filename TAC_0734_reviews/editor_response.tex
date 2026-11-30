@@ -1,0 +1,134 @@
+\section{Response to editor}
+
+\rev{The reviews indicate that your manuscript is not publishable in its present form, but it may be publishable after a substantial revision and re-review as a Technical Note. Such a revised version has to address all the points raised in the reviews, within the page limitations of a Technical Note. We have received four reviewer reports on your paper. Unfortunately not all reviews are detailed enough, but it is clear from the reports by reviewers 1 and 4 that your results are not publishable as a Full Paper.}
+
+Thank you for the Technical Note revision opportunity. We have decided to proceed in this direction. For the Technical Note resubmission, we have made several revisions to address the reviewer's comments within the space constraints and restructured the manuscript to meet the aforementioned page limitations. More specifically, we have removed the Summary of technical results, Data-driven supervisor design, Simulation, and Case study sections (formerly Sections IV, VII, VIII, and IX). The technical contents and analogous explanations within the aforementioned sections have been dispersed through the revised manuscript accordingly. Additionally, the proofs of each Lemma and Theorem have been removed. However, the proofs are available via arXiv [3]. 
+
+% Thank you for providing concise summaries of the feedback from each reviewer. First, we will provide a brief general response to each reviewer. Then we will provide detailed feedback to address each point you (the associate editor) made in your summary provided via email. 
+
+% \subsection{General Response}
+% \subsubsection{High-level response to reviewer 1}
+% To our understanding, Reviewer 1 poses concerns regarding the types of attacks our method can handle. More specifically, they comment that our method can only handle attacks that have been previously seen in the recorded sample attacks, and the models for such unknown attackers are not well characterized. 
+
+% Our method can indeed handle attack sequences that are previously unseen in the sample dataset. Our method takes in the observed dataset and extrapolates such data to a more general model. If the collected dataset satisfies specific finite sufficiency conditions, then we can handle infinitely many types of attack sequences from the attacker model. Significant discussion is allocated to characterizing the attackers in Section II (Preliminaries). Moreover, throughout the manuscript, our previous journal paper [1] is referenced where a thorough description of the FST attacker model is given. This journal paper is well received as it has over 100 citations.
+
+% \subsubsection{High-level response to Reviewer 4}
+% To our understanding, Reviewer 4 argues that the basic setup of the paper is unrealistic. They assert that learning must be performed online as part of the control loop in order to design a resilient supervisor against unknown attacks.
+
+% The claim is overly strong and overlooks the relevance of offline methods. While online approaches offer clear advantages, offline methods like our own remain widely used and often form the foundation for successful online algorithms. Moreover, when computation is inexpensive, our offline method can be repeatedly rerun as new data becomes available. 
+
+% \subsection{Detailed Comments}
+
+% \subsubsection{Detailed response to Reviewer 1}
+
+\rev{Reviewer 2 complains that although it is claimed that cyber attacks with unknown models are considered, they seem limited to the class of unknown attacks that have been previously observed and collected in the past. This reviewer strongly recommends that a better characterization of the considered attacks should be provided in the paper. It should be made clear that the considered attacks are unknown but previously observed.}
+
+% better characterization of attacks is needed
+% it should be made more clear that the attacks are unknown but previously observed. 
+
+% The reviewer thinks that we do not characterize the type of attacks our method should handle, nor do we frequently mention that attacks are unknown yet previously observed. 
+
+% We articulate often that our method handles unknown yet previously observed attackers in manuscript
+
+% attack model characterization
+We believe that you are referring to Reviewer 1 here. We would like to kindly remind the reviewer that Section II.B (Preliminaries) formally characterizes the attack models. Specifically, we consider attacks that revise sequences of input/output symbols according to a regular relation and can therefore be modeled by finite-state transducers (FSTs). Figure 3 on Page 3 illustrates that we consider simultaneous sensor and actuator attacks. As mentioned in Section II, both the supervisory control formulation and the FST attack model directly derive from our previous journal paper [1]. The rationale for using FST models for attacks has been fully articulated in our previous journal paper [1]. Therefore, we only briefly summarize it in Section II.B. The importance of studying FST-based attack models is well accepted in the community, with the combined journal and conference versions receiving approximately 100 citations. For the sake of space, we refer the reviewer to those published works and our prior response letter for additional details.
+
+% Distinction of unknown yet previously observed
+The key distinction between the present work and [1] is that [1] assumes the attack FSTs are known, whereas here we aim to learn these models from scratch. Thus, our notion of “unknown” attacks refers to those belonging to the class representable by FSTs, while their exact structure is unknown. This is explained explicitly at the beginning of Section III (Problem Formulation) and discussed in Section I (Introduction). Under this formulation, our method does not merely memorize previously observed attack instances. Instead, learning an FST allows extrapolation to previously unseen attack behaviors consistent with the underlying regular relation. This enables our method to handle specific attack sequences that have yet to be observed, For example, if observations show the attacker can (1) swap a and b, and (2) swap b and c, the learned model will infer the possibility of swapping a, b, and c, even if the exact a and c swap was not directly observed. This illustrates the strength of learning FST models: they not only compactly encode observed behaviors but also extrapolate new, structurally consistent attack behaviors. This idea is precisely what we intended to convey through the examples and the traffic-light case study. 
+
+\rev{It is also not clear to the reviewer whether the proposed approach can learn multiple attack models and then currently applied attacks can be identified.}
+
+It is possible we learn different attack models. In the manuscript, we explicitly state that an attack model is defined by an FST, and a singular FST is capable of performing different attack patterns in Section II (Preliminaries). Thus, a single FST can represent behaviors far more complex than a fixed rule such as “replace message aaa with symbol ccc.”  Furthermore, our guarantee from Theorem 1 on Page 9 is that if we have sufficiently many samples, all the learned attack models will be equivalent as they represent the same regular relation, thus making no difference in supervisor design. Here, “sufficient” does not mean exhaust all possible attack behaviors, but sufficiently cover the moves the attacker can make. Mathematically, this means the Hankel matrix is full rank.
+
+\rev{The reviewer also has major issues with attacks described on page 12, Section IX.B, because although it seems trivial, it does not clarify whether the attack is on the sensors or actuators. There are also other issues stated by this reviewer.}
+
+The case study in Section IX.B is adapted (with additional complexity) from a paper published in a well-recognized formal methods journal [2]. As in [2], we consider sensor attacks, which is clearly stated in the final paragraph of Section IX.B on Page 12. A trivial attacker was chosen on purpose for readability.
+
+\rev{Reviewer 4 argues that the basic setup of the paper is unrealistic, asserting that learning must be performed online as part of the control loop in order to design a resilient supervisor against unknown attacks.}
+
+We feel this claim is overly strong and may appear somewhat biased. While online methods indeed have advantages, this does not imply that offline methods should never be studied or used (there are many previous works using offline methods). In fact, many successful online approaches originate from offline formulations. Moreover, when computation is inexpensive, one can continuously gather new data and rerun the offline algorithm. As discussed in the Introduction, consider the scenario of remotely controlling a plant (e.g., the traffic-light case study) over a shared network that undergoes routine maintenance. If anomalous communication patterns are observed due to attacks, our proposed method allows updating the database and reconfiguring the supervisor accordingly, even if online reconfiguration of the shared network itself is not possible.
+
+\rev{Reviewer 4 also states that the main spectral-learning framework follows Balle et al. [39], and that the only learning-related technical contribution is the natural transition tuple (NTT), which is why the work is not suitable for a Full Paper.}
+
+We are sorry that the reviewer perceives the natural transition tuple (NTT) as the only technical contribution. The central goal of this paper is to address an important question: given the significance of FST-based attack models in supervisory control, how can we handle such attacks when their models are unknown? To address this problem, we leverage the spectral learning framework of Balle et al., which is itself a variant of singular value decomposition (SVD), rather than reinventing the underlying machinery. However, adapting spectral learning/SVD to our setting is not a simple plug-and-play. We require a principled way to translate arbitrary SVD outputs into valid FST structures. This work not only establishes the mathematical correctness of this mapping, but also demonstrates its computational feasibility through examples, case studies, and open-source implementations. Thus, the contribution is not merely a mathematical trick regarding Natural Transition Tuples, it provides a complete and practical solution to a meaningful control engineering problem. Lastly, Natural transition tuples are merely an auxiliary definition for an FST needed for mathematical completeness, as stated throughout Sections V.A and V.C.
+
+\rev{Reviewer 5 has only a comment on handling the model mismatch and real-world noise and he/she comments on grammatical and spelling errors throughout the paper. }
+
+These are worthy extensions to our current paper. Uncertainty in plant modeling and handling sporadic communication losses are very practical problems related to CPS. Traditionally, such problems are handled by designing a supervisor that is overly conservative using estimates of plant and attack models. Our work focuses on supervisor synthesis for attackers that are unknown but previously observed. Extending the framework to include the aforementioned ideas is beyond the scope of this paper.
+
+\rev{If you decide to resubmit, please submit the revised manuscript, along with an "author's response" document that describes the changes, and explains how individual comments and suggestions of the reviewers were incorporated into the manuscript.  }
+
+To address the concerns raised by Reviewer 1 regarding the attacker, we have added text to Section IV (Data Requirements) explaining how our method extrapolates to previously unseen attack behavior. Reviewer 4's concerns about the online version of the problem were addressed in Section VI (Conclusion). Similarly, Reviewer 5's concerns about noisy data and model mismatch are also addressed in the conclusion. All the typos diligently noticed by the reviewer's have also been addressed. 
+
+% The main technical contribution is a method to connect the spectral learning algorithms to a full FST model rather than a natural transition tuple in isolation. We are able to accomplish this through a simple change of basis transformation.  Spectral learning in isolation does not provide the graphical structure of the FST model because it provides transition matrices that are invariant under full rank linear transformation (more details below). Since our method provides the FST model itself directly, we are able to proceed with supervisor design. Supervisor design would not be possible with standard spectral learning. We emphasize the change of basis as our main technical contribution in the first paragraph of Section V. Spectral learning for FSTs with 
+
+% \textit{"Finally, we develop a new method that maps these transition tuples to the FST model of the attacker in Section V-C. The key innovation in our approach is the use of a linear transformation to convert the SVD into a decomposition consisting of basis vectors we denote as natural.".}
+
+% Natural transition tuples are merely an auxiliary definition for an FST needed for mathematical completeness, as stated throughout Section V-A and V-C e.g. 
+
+% \textit{" A natural transition tuple provides the FST structure directly."}
+
+
+ 
+
+% \rev{Reviewer 4 thinks that the basic setup of the paper is not realistic, because to design a resilient supervisor under unknown attacks with learning as part of the supervisor design, learning must be done online as part of the control loop. Moreover, the main spectral learning framework follows the one in Balle et al.[39]. }
+
+% \rev{The technical contribution in learning appears only to be the concept of a natural transition tuple that leads to an FST model. This is why the results are not suitable for a Full Paper category. }
+
+% \rev{Reviewer 5 has only a comment on handling the model mismatch and real-world noise and he/she comments on grammatical and spelling errors throughout the paper.}
+
+% % If you decide to resubmit, please submit the revised manuscript, along with an "author's response" document that describes the changes, and explains how individual comments and suggestions of the reviewers were incorporated into the manuscript.  In your letter of transmittal please also indicate the current paper number. 
+
+% Thank you for the opportunity to resubmit the full-length paper as a technical note. We have decided to resubmit as a technical note. To fit the page limit we have removed the simulation, case study, and summary sections along with the proofs. In order to address the comments made by the reviewers regarding the need to observe "every possible" attacks we have added the following discussion to Section IV Data Requirements. 
+
+% \textit{"Observe that $\mathcal{D}$ and $H_\Theta$ can satisfy this rank condition from a relatively small sample size allowing us to eventually learn the FST model from a small sample of possible attack behaviors. This allows our method to account for samples not directly observed in $\mathcal{D}$. An example basis will now be given in the context of the running example from Figure 4. This will illustrate how one curates $H_\Theta$ from the sample attack set $\mathcal{D}$. "}
+
+% \rev{Moreover, the main spectral learning framework follows the one in Balle et al.[39]. The technical contribution in learning appears only to be the concept of a natural transition tuple that leads to an FST model. This is why the results are not suitable for a Full Paper category. }
+
+% Spectral learning has been used for Markovian systems well before Balle et al [2]. They have been used in hidden Markov models, weighted automata, and linear system identification [1].
+
+% The main technical contribution is a method to connect the spectral learning algorithms to a full FST model rather than a natural transition tuple in isolation. We are able to accomplish this through a simple change of basis transformation.  Spectral learning in isolation does not provide the graphical structure of the FST model because it provides transition matrices that are invariant under full rank linear transformation (more details below). Since our method provides the FST model itself directly, we are able to proceed with supervisor design. Supervisor design would not be possible with standard spectral learning. We emphasize the change of basis as our main technical contribution in the first paragraph of Section V. Spectral learning for FSTs with 
+
+% \textit{"Finally, we develop a new method that maps these transition tuples to the FST model of the attacker in Section V-C. The key innovation in our approach is the use of a linear transformation to convert the SVD into a decomposition consisting of basis vectors we denote as natural.".}
+
+% Natural transition tuples are merely an auxiliary definition for an FST needed for mathematical completeness, as stated throughout Section V-A and V-C e.g. 
+
+% \textit{" A natural transition tuple provides the FST structure directly."}
+
+% \subsection{Invariance under linear transformation}
+% Adjusting the basis decomposition, $H_\Theta = PS$, affects the form of the transition tuple obtained with Equation (5). In particular, if we transform $P,S$ via linear transformation then the subsequent transition tuple is transformed by the same linear transformation. This is made evident through Equation (5). To illustrate, let $B$ be an invertible matrix of appropriate size, $H_\Theta = PS$ be a basis decomposition of full column and row rank respectively and $H_z$ contain the subsequent Hankel matrices defined with $H_\Theta$. Then $P_{new} = PB$, and $S_{new}= B^{-1}S$ will also provide a full rank decomposition and lead to the following transition tuple $\mathcal{T}^{new} = ( t_0^B,  t_{\infty}^B, \{ T_{\chi}^B \}_{\chi \in \mathbf{I} \times \mathbf{O}})$ 
+% \begin{equation*}
+%    T_{\chi}^{B} = 
+%    B^{-1}P^L H_{\chi} S^R B = 
+%    P_{new}^L H_{\chi} S_{new}^R, 
+% \end{equation*}
+% \begin{equation*}
+% t_0^{B} = 
+% P(1,:)B =  
+% P_{new}(1,:), 
+% \end{equation*}
+% \begin{equation*}
+%     t_{\infty}^{B} = 
+%     B^{-1}S(:,1) = 
+%     S_{new}(:,1).
+% \end{equation*}
+% Although the $\mathcal{T}^{new}$ has different matrices it still realizes the same language. Thus, the decomposition of $H_\Theta$ can directly affect the transition tuples. 
+
+\subsection*{Bibliography}
+\begin{enumerate}
+    \item Y. Wang, A. K. Bozkurt, N. Smith, and M. Pajic, “Attack-Resilient Supervisory Control of Discrete-Event Systems: A Finite-State Transducer Approach,” IEEE Open Journal of Control Systems, vol. 2, pp. 208–220, 2023. 
+    \item B. Könighofer, M. Alshiekh, R. Bloem, L. Humphrey, R. Könighofer, U. Topcu, and C. Wang, “Shield synthesis,” Formal Methods in System Design, vol. 51, no. 2, pp. 332–361, Nov. 2017.
+\item Smith, N., \& Wang, Y. (2025). Data-driven Supervisory Control under Attacks via Spectral Learning. \textit{ArXiv}. https://arxiv.org/abs/2512.12833 
+\end{enumerate}
+
+% \begin{enumerate}
+%     \item Y. Wang, A. K. Bozkurt, N. Smith, and M. Pajic, “Attack-Resilient Su-
+% pervisory Control of Discrete-Event Systems: A Finite-State Transducer
+% Approach,” IEEE Open Journal of Control Systems, vol. 2, pp. 208–220,
+% 2023. 
+%     \item Kearns, Michael, et al. "On the learnability of discrete distributions." \textit{Proceedings of the twenty-sixth annual ACM symposium on Theory of computing}. 1994. 
+%     \item Balle, Borja, and Mehryar Mohri. "Learning weighted automata." \textit{International Conference on Algebraic Informatics}. Cham: Springer International Publishing, 2015. 
+%     \item B. Könighofer, M. Alshiekh, R. Bloem, L. Humphrey, R. Könighofer,
+% U. Topcu, and C. Wang, “Shield synthesis,” Formal Methods in System
+% Design, vol. 51, no. 2, pp. 332–361, Nov. 2017.
+% \end{enumerate}

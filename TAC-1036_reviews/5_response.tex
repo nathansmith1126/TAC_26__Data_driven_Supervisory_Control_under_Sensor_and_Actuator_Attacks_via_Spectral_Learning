@@ -1,0 +1,163 @@
+\section{Detailed response for Reviewer 5}
+% REVIEWER MAIN CONCERN IS WITH ONLINE PREMISE OF PROBLEM FORMULATION. 
+% THEY BELIEVE THAT IT IS UNREASONABLE TO ASSUME SUFFICIENT SAMPLES CAN BE COLLECTED OFFLINE. 
+% WE FIND THIS ASSUMPTION NOT ONLY REASONABLE BUT ALSO ESSENTIAL.
+% IT IS IMPOSSIBLE TO LEARN A MODEL TO REPRESENT THE UNKNOWN ATTACKER WITHOUT COLLECTING SAMPLES. 
+% FURTHERMORE, THE NUMBER OF SAMPLES NEEDED IS BASED ON THE COMPLEXItY OF THE ATTACKER 
+% In summary, this reviewer believes that the offline approach taken in our solution strategy is unrealistic. We claim it is not only realistic, but also necessary because the data is required to understand the attacker's behavior when minimal assumptions are made about the attacker. The offline learning of the attacker model and the subsequent supervisor are a necessary precursor to an online approach. Although real-time learning of the attacker’s FST during an attack would be ideal, the offline method allows a supervisor to be designed based on the attack data collected so far and can later be adapted to the online scenario.   
+
+\rev{
+This paper describes an algorithm to construct, based on an attacker’s inputs and outputs, a finite state transducer (FST) that represents the attacker. The FSTs representing the actuator and sensor attackers are then used to construct a supervisor that defends against actuator and sensor attacks.  
+}
+
+Thank you for taking the time to read the manuscript and provide valuable feedback.
+
+\subsection{General comments}
+\rev{
+1. The premise that sufficient samples can be gathered about the attacker’s behaviour to enable construction of an FST that accurately represents the actual attacker is highly unrealistic and problematic. This is especially so in safety-critical situations where the attacker’s objective is to cause damage to the system. If the supervisor does not take any action to mitigate attacks, merely waiting for the an FST model of the attacker to be obtained, the attacker can easily cause undesirable system behaviour before “sufficient samples” about the attacker’s behaviour can be gathered. 
+}
+
+% COMMENT 1 - CURATION OF SUFFICIENT SAMPLES IS UNREALISTIC
+
+% COUNTER ARGS
+% 1 - SUFFICIENT SAMPLES NEED NOT BE LARGE
+% 2 - SAMPLES CAN BE COLLECTED DURING REGULAR MAINTENANCE AND TESTING PHASES
+
+% COMMENT 2 - ATTACK WILL DAMAGE SAFETY CRITICAL SYSTEMS BEFORE RESILIENT SUPERVISOR IS IMPLEMENTED
+
+% COUNTER ARGS 
+% 1 - SAFETY CRITICAL SYSTEMS IS AN ILL DEFINED TERM. A WIDE RANGE OF SYSTEMS ARE SAFETY CRITICAL. MOST WHEN ASKED WOULD SAY YES
+
+% 2 - ATTACKS ARE RARELY IMMEDIATELY DAMAGING. ESPECIALLY IF A SUPERVISOR IS AROUND IN CPS.
+% ADD SOURCES DESCRIBING VARIETY IN CPS SYSTEMS
+% ADD EXAMPLE FST ATTACK EXPLAINING HOW SUPERVISOR CAN PREVENT ATTACKS
+
+Thank you for the comment. To our understanding, this comment is raising two concerns with the manuscript. The first is that it is unrealistic to assume that a sufficient set of samples can be collected. The second concern is that an attack will damage safety critical systems before a resilient supervisor can be implemented using our methods. 
+
+We find the collection of a sufficient sample attack set to indeed be realistic since the sample set need not be large and there are many opportunities for collection. The number of samples necessary to learn the attacker model is proportional to the state size of the unknown attacker FST representation. These samples can be collected during both testing phases, and maintenance phases [Raghupatruni et al., 2019; He et al., 2019]. During such phases, the CPS is not vulnerable to damages from attacks and allows for supervisor implementation. 
+
+The number of samples necessary to learn an attacker model need not be large since the sample size is proportional to the state size of the unknown attacker FST representation. We will demonstrate this concept with the running example from our manuscript. Figure \ref{fig:ex_fst_attack_resp_letter} illustrates an FST actuator attacke. The model itself is assumed to be unknown in our problem formulation, but we provide it for reference. We desire to learn the model given in Figure \ref{fig:ex_fst_attack_resp_letter} from a sample set $\mathcal{D}$. Notice that the actuator attacker has actuation symbols for both input and output symbols. 
+\begin{figure}[h]
+\vspace{9 pt}
+\centering
+\includegraphics[width=0.25\linewidth]{figures/fst_attack_iso.png}
+\caption{\small Example of FST actuator attacker $\mathcal{A}_a$. \label{fig:ex_fst_attack_resp_letter} }
+% \vspace{-20 pt}
+\end{figure}
+
+Consider the following set of recorded words from the actuator attacker FST $\mathcal{A}_a$ depicted in Figure \ref{fig:ex_fst_attack_resp_letter}. In the context of our problem formulation, we only have access to $\mathcal{D}$ below and not the model of the attacker itself discussed in Figure \ref{fig:ex_fst_attack_resp_letter}.
+\begin{equation*} 
+\mathcal{D} = 
+    \begin{Bmatrix}
+    \chi_1, &
+    \chi_1 \chi_3,  &
+    \chi_1 \chi_3 \chi_1,  &
+    \chi_2,  \\ 
+    \chi_2 \chi_3,  &
+    \chi_2 \chi_3 \chi_2,  &
+    \chi_1 \chi_3 \chi_2,  &
+    \chi_2 \chi_3 \chi_1 
+    \end{Bmatrix}.
+\end{equation*}
+From these samples, we construct a basis $(\Psi , \Gamma  = \Theta)$ where $\Psi = \{ \varepsilon, \chi_1, \chi_2 \}$ and $\Gamma = \{ \varepsilon, \chi_1, \chi_2, \chi_3 \}$. The Hankel basis matrix $H_\Theta$ is given below. 
+% \begin{center}
+% \renewcommand{\kbldelim}{(}% Left delimiter
+% \renewcommand{\kbrdelim}{)}% Right delimiter
+\[
+  H_\Theta = \kbordermatrix{
+    & \varepsilon & \chi_1 & \chi_2 & \chi_3 \\
+    \varepsilon & 1 & 1 & 1 & 0 \\
+    \chi_1 & 1 & 0 & 0 & 1 \\
+    \chi_2 & 1 & 0 & 0 & 1 \\
+  }
+\]
+
+The Hankel matrices derived from the basis used in Example 3 are provided below. All matrices are contained in the set $H_z$. The reader is reminded that each entry in the Hankel matrices is a 1 if the word is recorded in the sample set and 0 otherwise.
+\[
+ H_{\chi_1} = H_{\chi_2} = \kbordermatrix{
+    & \varepsilon & \chi_1 & \chi_2 & \chi_3 \\
+    \varepsilon & 1 & 0 & 0 & 1 \\
+    \chi_1 & 0 & 0 & 0 & 0 \\
+    \chi_2 & 0 & 0 & 0 & 0 \\
+  }
+\]
+\[
+ H_{\chi_3} =  \kbordermatrix{
+    & \varepsilon & \chi_1 & \chi_2 & \chi_3 \\
+    \varepsilon & 0 & 0 & 0 & 0 \\
+    \chi_1 & 1 & 1 & 1 & 0 \\
+    \chi_2 & 1 & 1 & 1 & 0 \\
+  }
+\]
+\begin{equation*}
+    H_z = \{H_\Theta,  H_{\chi_1}, H_{\chi_2},  H_{\chi_4} \} 
+\end{equation*}
+Observe that from only eight sample attacks we can curate Hankel basis matrix of sufficient rank, $\mathrm{rank}(H_\Theta = 2)$ and the remaining matrices in $H_z$. Such matrices provide the FST model for the unknown attacker using the SLFST algorithm. As the state and alphabet size of the unknown attacker increase the number of samples necessary to curate a sufficient $H_z$ increases. However, many common attacks such as replay or denial-of-service can be modeled with an FST one to three states [Wang et al., 2023]. \textbf{This discussion can be found in Examples 3 and 4 of Section V.}
+
+In response to the comment about delayed supervisor implementation, the sample attack set $\mathcal{D}$ can be collected during both testing phases and maintenance phases when the CPS is not vulnerable to attacks. CPS undergo extensive testing phases allowing for the collection of sample attacks. Attacks can occur during software-in-the-loop testing with a real adversary [Raghupatruni et al., 2019; He et al., 2019]  or with penetration testing [Li et al., 2022]. Software in the loop testing has shown significant utility for the automotive production industry. Penetration testing exposes the CPS to a diverse set of cyber attacks to find what may be the most hazardous in a controlled environment. This allows the attack behavior to be learned in a low-risk environment preventing harmful effects from the attacker. In the context of our own work, a resilient supervisor can also be designed with the D2S2 Algorithm during these phases while the CPS is not fully operational. \textbf{This discussion is presented in paragraph 5 of the Introduction (Section 1).}
+% THEY ARE DESCRIBING AN ONLINE REAL TIME LEARNING AND SUPERVISOR SYNTHESIS
+% WE FOCUS ON OFFLINE APPROACH, 
+% OFFLINE APPROACH IS USUALLY NEEDED BEFORE ONLINE APPROACH 
+
+% The premise of this work allows for unknown arbitrarily complex temporal attackers to disrupt the supervisory control loop. Since we consider such general attackers, we must assume access to sample attacks. Otherwise, we would require a supervisor that is resilient to all FST attackers; which is impossible and an unreasonable problem. 
+
+% We agree that care should be taken to defend against attacks in safety-critical systems. Supervisors designed without knowledge of impending attacks can still mitigate their effects. Consequently, most attacks would not instantly cause significant damage to the plant in the presence of a standard supervisor. A supervisor will adjust its control strategy based on the actuation symbols it receives to protect the plant. Supervisors can also be designed even if insufficient samples have been collected. Such a supervisor will be resilient against all attack patterns shown in the sample set. 
+
+% It is worth noting that the size of a sufficient sample is directly proportional to the attacker structure complexity. Hence, simple attacks require fewer samples to be collected. This allows for an adequate supervisor to be designed from very few samples. For instance a one state attacker would require no more samples than the number of input and output symbol pairs samples to be learned. 
+
+% Learning an attacker model and designing the subsequent supervisor in real time describes an online problem.  This is a valid problem and worth investigating, but our work focuses on the offline version of this problem. The offline version of this problem is still a novel contribution and can pave the way for a future contribution to the online program. 
+
+\rev{
+2. The learning part of the supervisor design appears to be done off-line. It is not shown as part of the supervisor. The supervsior design incorporates the FST models of the sensor attacker and actuator attacker and essentially invert them to undo the attacks. If learning the attacker’s FST is to be part of the control design, it has to be done online while attacks are taking place.
+} 
+
+% COMMENT 1 - LEARNING ATTACKERS NEED TO BE IMPLEMENTED ONLINE 
+
+% COUNTER ARGS 
+% 1. OFFLINE PROBLEM IS NATURAL PRECURSOR FOR ONLINE PROBLEM AND IS ALSO NOVEL
+
+% 2. OUR OFFLINE SOLUTION CAN BE EXTENDED TO ONLINE CASE WHERE SUPERVISORS ARE DESIGNED INCREMENTALLY
+
+Thank you for your comment. To our understanding, this comment states that both learning the attacker model and supervisor design must be completed online. 
+
+We find that the offline approach taken by our work is novel and practical as it can be extended to the online problem. Furthermore, the offline approach is a natural precursor for the online problem mentioned in this comment. Until now, there have been no developments (to our knowledge) to map attack data samples to a resilient supervisor in both the online and offline case. We focus on the offline case because it is a necessary prerequisite to the online problem. However, our solution can be mapped to the online case. This is a natural extension of the novelties introduced in the manuscript. A supervisor can always be designed based on the attacks recorded so far in the sample set. Newly recorded attacks can update the set of matrices. Once $H_z$ is updated one can use the SLFST Algorithm to update the supervisor. Hence, this supervisor will be resilient against attacks with behavior represented by the data collected thus far. This is a high-level outline for how the SLFST algorithm can be extended to the online case and is not meant to be rigorous; the discussion was meant to illustrate how the SLFST Algorithm can be extended to the online problem.  
+
+\subsection{Detailed comments}
+
+\begin{enumerate}
+    \item \rev{p.3, Example 2: The supervisor designed is to send the plant $\{ \alpha_3 \alpha_1\}^*$ , but $\alpha_3$ does not seem to be an input accepted by the plant. }
+
+You are correct $\alpha_3$ is not accepted by the plant. The attacker receives $\alpha_3$ and replaces it with $\alpha_1$. The supervisor is aware of this attack behavior and sends $\alpha_3$ to the plant in anticipation of the attacker's behavior.
+    
+    \item  \rev{p.4, 2nd column, d.2: f should be replaced by fL.}
+   
+Thank you for noticing the typo.
+
+    \item \rev{p.4, 2nd column, Example 3: D is a set. The text makes it look like a two dimensional array. Its elements should just be listed in one line.}
+
+    The text has been edited to clarify that $\mathcal{D}$ is a set. Example 3 is made to be multiple rows. Otherwise, it will not fit in two-column format. 
+
+    \item \rev{p.8, 1st column, u.3: Delete the second “realizes”.}
+
+    Thank you for noticing the typo. We updated the manuscript.
+
+    \item \rev{p.10, 2nd column, u.2: The description about the meaning of the output letter µ = rg is wrong. }
+
+    We thank you for noticing the typo. We updated the manuscript.
+
+    \item \rev{ p.11, Section VIII.C: The results only provide computational details about the SLFST algorithm for the example. There is no information about what the supervisor does or the closed loop behaviour. These important parts of the example are missing.}
+
+In Table IIII, the runtime for both supervisor design and SLFST steps of the D2S2 algorithm are provided. The supervisor has a structure that is too complex to be shown. However, the supervisor composed with the attacker has the same form as $\mathcal{M}_{TL}$ in Figure 6 and follows the rules listed below. 
+\begin{itemize}
+        \item Both traffic lights will be red when an emergency vehicle is present,
+        \item Both traffic lights will never show green simultaneously,
+        \item The lights must always pass through red-red before switching from red-green to green-red,
+        \item If all present vehicles are traveling along the same road, then these vehicles will have to wait at most two timesteps to resume travel. 
+\end{itemize}
+\end{enumerate}
+\begin{enumerate}
+    \item Raghupatruni, Indrasen, et al. "Empirical testing of automotive cyber-physical systems with credible software-in-the-loop environments." \textit{2019 IEEE International Conference on Connected Vehicles and Expo (ICCVE)}. IEEE, 2019. 
+    \item He, Zhijian, et al. "A system identification based oracle for control-cps software fault localization." \textit{2019 IEEE/ACM 41st International Conference on Software Engineering (ICSE)}. IEEE, 2019. 
+    \item Wang, Yu, et al. "Attack-resilient supervisory control of discrete-event systems: A finite-state transducer approach." \textit{IEEE Open Journal of Control Systems} 2 (2023): 208-220. 
+    \item He, Zhijian, et al. "A system identification based oracle for control-cps software fault localization." \textit{2019 IEEE/ACM 41st International Conference on Software Engineering (ICSE)}. IEEE, 2019. 
+\end{enumerate}

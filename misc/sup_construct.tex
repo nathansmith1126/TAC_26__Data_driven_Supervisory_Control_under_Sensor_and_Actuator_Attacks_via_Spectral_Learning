@@ -1,0 +1,140 @@
+\section{Data-driven Supervisor Design}
+\label{sec:sup_construction}
+
+This section will briefly describe how supervisor synthesis techniques from \cite{wang2023attackresilient} and the SLFST algorithm can be jointly used to design resilient supervisors from sufficient bases. First, the FST supervisory control goal will be defined. Then the supervisor synthesis techniques to accomplish this goal with attackers present will be discussed. Finally, the combination of these techniques with the SLFST algorithm will lead to the data-driving supervisor synthesis (D2S2) algorithm presented in Algorithm \ref{algorithm:Sup_syns_w_attack}. 
+
+The formal supervisory control goal is as follows. We wish to construct a resilient supervisor, $\mathcal{S}$ whose communications with the plant $\mathcal{P}$ enforce the plant to the desired language $\mathcal{K}$ despite the presence of sensor and actuator attackers $\mathcal{A}_s, \mathcal{A}_a$. A supervisor is said to be resilient when
+\begin{equation}
+    \label{eq:control_goal_fst}
+    L( \mathcal{P} \vert \mathcal{A}_s \circ \mathcal{S} \circ \mathcal{A}_a ) = \mathcal{K}.
+\end{equation}
+If \eqref{eq:control_goal_fst} is satisfied then the supervisor can successfully restrict the plant to the desired set of paths despite attacks. Here, $\circ$ denotes FST serial composition and $\vert$ denotes loop composition. FST serial composition is an end-to-end style composition and loop composition is a lock-step style composition. More details can be found in \cite{wang2023attackresilient}. 
+
+If a resilient supervisor exists, it will be provided by the serial composition of $\mathcal{A}_s^{-1}$, $\mathcal{M_K}^{-1}$, and $\mathcal{A}_a^{-1}$. The inverse of an FST swaps the input and output symbols in each transition and $L( \mathcal{M_K} ) = \mathcal{K}$. Suppose for a given plant $P$ and desired regular prefix closed language $\mathcal{K}$ we have obtained accurate FST models for the sensor and actuator attackers as $\mathcal{A}_s$ and $\mathcal{A}_a$. It was shown in \cite{wang2023attackresilient} that 
+\begin{equation}
+\label{eq:sup_candidate}
+    \mathcal{S} = \mathcal{A}_s^{-1} \circ \mathcal{M_K}^{-1} \circ  \mathcal{A}_a^{-1}
+\end{equation}
+provides a resilient supervisor if such a supervisor exists. 
+
+Finally, We describe how the SLFST algorithm can be implemented with \eqref{eq:sup_candidate} to demonstrate how a resilient supervisor can be designed from sufficient samples from unknown attacker FSTs with the following Corollary and Algorithm. 
+\begin{corollary}
+\label{theorem:resilient_sup}
+For unknown actuator and sensor attackers $\mathcal{A}_a$, $\mathcal{A}_s$, let $\mathcal{D}_a \subseteq L( \mathcal{A}_a )$ and $\mathcal{D}_s \subseteq L( \mathcal{A}_s )$. If $\mathcal{D}_a$ and $\mathcal{D}_s$ provide bases $\Theta_a$ and $\Theta_s$, then we can obtain $\mathcal{A'}_a$, $\mathcal{A'}_s$ that are equivalent to $\mathcal{A}_a$, $\mathcal{A}_s$ respectively with Algorithm 1. For a given plant $\mathcal{P}$ and desired prefix-closed regular language $\mathcal{K} \subseteq L(\mathcal{P})$, the FST given by 
+
+\begin{equation}
+\label{eq:theorem:resilient_sup-1}
+\mathcal{S} = \mathcal{A'}_s^{-1} \circ \mathcal{M}_\mathcal{K}^{-1} \circ \mathcal{A'}_a^{-1}
+\end{equation}  
+is a resilient supervisor if and only if
+\begin{equation}
+\label{eq:thm-both-attack-2}
+L(\mathcal{A'}_a^{-1} \circ \mathcal{A'}_a \circ \mathcal{M}_\mathcal{K} \circ \mathcal{A'}_s \circ \mathcal{A'}_s^{-1}) \cap L(\mathcal{P}) = \mathcal{K}.
+\end{equation}  
+Furthermore, if \eqref{eq:thm-both-attack-2} does not hold then a resilient supervisor does not exist. 
+\end{corollary}
+\begin{proof}
+    The proof follows immediately from combining Theorem \ref{theorem:summary} and Theorem 3 from \cite{wang2023attackresilient}.
+\end{proof}
+
+Theorem \ref{theorem:summary} provides a method for learning models for attackers from a sufficient basis. Corollary \ref{theorem:resilient_sup} and Algorithm \ref{algorithm:Sup_syns_w_attack} are built upon Theorem \ref{theorem:summary} and encompasses the theoretical novelty of this work: a procedure to design a resilient supervisor against unknown sensor and actuator attacks from a sufficient sample of attacks. Such theoretical developments are invaluable, yet their utility ultimately depends on empirical validation and rigorous testing. 
+
+% The mathematical correctness of Theorem \ref{theorem:summary} alongside the accuracy of Algorithm \ref{algorithm:SPSC} is tested via simulation next in Section \ref{sec:simulation_results}.
+
+\begin{algorithm}[b]
+\caption{Data-driving supervisor synthesis (D2S2)}
+\label{algorithm:Sup_syns_w_attack}
+\begin{algorithmic}[1]
+\Require{ Desired language $\mathcal{K} \subset L(\mathcal{P})$, bases $\Theta_a$, $\Theta_s$ and corresponding $H_z^a$, $H_z^s$ from  $\mathcal{D}_a \subset L( \mathcal{A}_a )$, $\mathcal{D}_s \subset L( \mathcal{A}_s )$  respectively.}
+\Ensure{$\mathcal{S}$, or infeasible }
+\State{Obtain $\mathcal{A}_a'$, and $\mathcal{A}_s'$ that are equivalent to $\mathcal{A}_a$, $\mathcal{A}_s$, respectively from SLFST algorithm.}
+\State{Build an FST $\mathcal{M}_\mathcal{K}$ realizing $\mathcal{K}$.}
+\State{Compute inverse $\mathcal{A}_a^{-1}$, $\mathcal{M}_\mathcal{K}^{-1}$ and $\mathcal{A}_s^{-1}$.}
+\State{Compute composition $\mathcal{S} = \mathcal{A}_s^{-1} \circ \mathcal{M}_\mathcal{K}^{-1} \circ \mathcal{A}_a^{-1}$.}
+\If{$L((\mathcal{A}_s \circ \mathcal{S} \circ \mathcal{A}_a)^{-1}) \cap L(\mathcal{P}) = \mathcal{K}$}
+\State \Return $\mathcal{S}$
+\Else
+\State \Return Infeasible
+\EndIf
+
+\end{algorithmic}
+\end{algorithm}
+
+
+% \begin{theorem}
+% \label{theorem:resilient_sup}
+% For any plant $\mathcal{P}$ and desired prefix-closed regular language $\mathcal{K} \subseteq L(\mathcal{P})$, the FST given by 
+% \begin{equation}
+% \label{eq:theorem:resilient_sup-1}
+% \mathcal{S} = \mathcal{A}_s^{-1} \circ \mathcal{M}_\mathcal{K}^{-1} \circ \mathcal{A}_a^{-1}
+% \end{equation}  
+% is a candidate resilient supervisor. It is a resilient supervisor iff 
+% \begin{equation}
+% \label{eq:thm-both-attack-2}
+% L(\mathcal{A}_a^{-1} \circ \mathcal{A}_a \circ \mathcal{M}_\mathcal{K} \circ \mathcal{A}_s \circ \mathcal{A}_s^{-1}) \cap L(\mathcal{P}) = \mathcal{K}.
+% \end{equation}  
+% \end{theorem}
+
+
+
+
+% Suppose, we have been able to adequately sample both sensor and actuator attacks on a CPS to allow for the learning of sensor and actuator attack FST models using the Spectral learning algorithm. Also, assume that the desired plant behavior given by $\mathcal{K}$ is known. Lastly, let $\mathcal{M_K}$ be an FST that has language $\mathcal{K}$. Moreover, $L( \mathcal{M_K} ) = \mathcal{K}$. We can combine $\mathcal{M_K}$ with $\mathcal{A}_s$ and $\mathcal{A}_a$ with FST inverse and composition operations. These operations are defined in section \ref{subsec:inv_comp_fst}.
+
+% \subsection{FST Inverse and Composition}
+% \label{subsec:inv_comp_fst}
+% % Let $\mathcal{F}_1 = (\mathbf{S_1}, \mathbf{s_{01} }, \mathbf{I}, \mathbf{O}, \mathbf{Trans_1}, \allowbreak \mathbf{S_{ F1 } })$ and $\mathcal{F}_2 = (\mathbf{S_2}, \mathbf{s_{02} }, \mathbf{O}, \mathbf{O_2}, \mathbf{Trans_2}, \allowbreak \mathbf{ S_{F2} })$ be FSTs. The composed FST, $\mathcal{F}_1 \circ \mathcal{F}_2$, is given by the tuple $(\mathbf{S_1} \times \mathbf{S_2} ,\mathbf{s_{01} } \times \mathbf{s_{02} }, \mathbf{I}, \mathbf{O_2}, \mathbf{Trans_{1 \circ 2} }, \allowbreak \mathbf{ S_{F1} } \times \mathbf{ S_{F2} })$. The set $\mathbf{Trans_{1 \circ 2} }$ is given by: 
+% % \begin{equation*}
+% %     \mathbf{Trans_{1 \circ 2}} \subset ( \mathbf{S_1} \times \mathbf{S_2} ) \times \mathbf{I} \times \mathbf{O_2} \times ( \mathbf{S_1} \times \mathbf{S_2} )
+% % \end{equation*}
+% % where $\left( (s_1, s_2), i,o',(s_1', s_2')  \right) \in \mathbf{Trans_{1 \circ 2}} $ if there exists a $o \in \mathbf{ O } $ such that 
+% % \begin{itemize}
+% %     \item $(s_1, i , o,s_1') \in \mathbf{Trans_1}$
+% %     \item $(s_2, o , o',s_2') \in \mathbf{Trans_2}$.
+% % \end{itemize}
+
+% % The FST inverse, $\mathcal{F}_1^{-1}$ is simply defined by switching the input and output symbols in $\mathbf{Trans_1}$. More precisely, the transition $(s_1, o, i, s_2) \in \mathbf{Trans_{-1}}$ if $(s_1, i, o, s_2) \in \mathbf{Trans_1}$. In section \ref{subsec:sup_feasibility} we will use these operations to construct a resilient supervisor if one exists. 
+
+% \subsection{Supervisor Feasibiity}
+% \label{subsec:sup_feasibility}
+
+% If a resilient supervisor exists it will be provided with the FST composition as 
+% \begin{equation}
+% \label{eq:sup_candidate}
+%     \mathcal{S} = \mathcal{A}_s^{-1} \circ \mathcal{M_K}^{-1} \circ  \mathcal{A}_a^{-1}
+% \end{equation}
+% Now, \eqref{eq:sup_candidate} provides what is known as the candidate supervisor.Finally, $ \mathcal{S} $ will restrict $\mathcal{P}$ to $\mathcal{K}$ if we have equality in 
+% \begin{equation}
+% \label{eq:feasible_req}
+%      L\ ( ( \mathcal{A}_s \circ \mathcal{S} \circ \mathcal{A}_a )^{-1} )  \cap  L ( \mathcal{P} )= \mathcal{K}.
+% \end{equation}
+% The FST operations shown in \eqref{eq:sup_candidate} and \eqref{eq:feasible_req} can be implemented using OpenFST. 
+
+% In order to properly define a resilient supervisor and its construction process we must first introduce FST inverse and various forms of composition. 
+% \begin{definition}
+% Let $\mathcal{F}_1 = (\mathbf{S_1}, s_{01} , \mathbf{I_1}, \mathbf{O_1}, \mathbf{Trans_1}, \allowbreak \mathbf{S_{ F1 } })$ and $\mathcal{F}_2 = (\mathbf{S_2}, s_{02} , \mathbf{I_2}, \mathbf{O_2}, \mathbf{Trans_2}, \allowbreak \mathbf{ S_{F2} })$ be FSTs. The composed FST, $\mathcal{F}_1 \circ \mathcal{F}_2$, is given by the tuple $(\mathbf{S_1} \times \mathbf{S_2} ,\mathbf{s_{01} } \times \mathbf{s_{02} }, \mathbf{I}, \mathbf{O_2}, \mathbf{Trans_{1 \circ 2} }, \allowbreak \mathbf{ S_{F1} } \times \mathbf{ S_{F2} })$. The set $\mathbf{Trans_{1 \circ 2} }$ is given by: 
+% \begin{equation*}
+%     \mathbf{Trans_{1 \circ 2}} \subset ( \mathbf{S_1} \times \mathbf{S_2} ) \times \mathbf{I} \times \mathbf{O_2} \times ( \mathbf{S_1} \times \mathbf{S_2} )
+% \end{equation*}
+% where $\left( (s_1, s_2), i,o',(s_1', s_2')  \right) \in \mathbf{Trans_{1 \circ 2}} $ if there exists a $o \in \mathbf{ O } $ such that 
+% \begin{itemize}
+%     \item $(s_1, i , o,s_1') \in \mathbf{Trans_1}$
+%     \item $(s_2, o , o',s_2') \in \mathbf{Trans_2}$.
+% \end{itemize}
+% \end{definition}
+% \todo{make neat?}
+% \begin{definition}
+%     For $\mathcal{F}_1$ and $\mathcal{F}_2$ defined as above their loop composition is denoted as 
+%     \begin{equation*}
+%     \mathcal{F}_1 \vert \mathcal{F}_2 = 
+%     (\mathbf{S_1} \times \mathbf{S_2}, (s_{01}, s_{02}) , \mathbf{I_1} \cap \mathbf{O_2}, \mathbf{O_1} \cap \mathbf{I_2}, \mathbf{Trans_{loop}}, \allowbreak \mathbf{S_{ F1 } } \times \mathbf{S_{ F2 } })
+%     \end{equation*}
+%     where $\left( (s_1, s_2), i,o ,(s_1', s_2')  \right) \in \mathbf{ Trans_{loop} }$ if 
+%     \begin{itemize}
+%         \item $(s_1, i , o,s_1') \in \mathbf{Trans_1}$
+%         \item $(s_2, o , i,s_2') \in \mathbf{Trans_2}$.
+%     \end{itemize}
+% \end{definition}
+
+% \begin{definition}
+% The FST inverse, $\mathcal{F}_1^{-1}$ is simply defined by switching the input and output symbols in $\mathbf{Trans_1}$. More precisely, the transition $(s_1, o, i, s_2) \in \mathbf{Trans_{-1}}$ if $(s_1, i, o, s_2) \in \mathbf{Trans_1}$. 
+% \end{definition}

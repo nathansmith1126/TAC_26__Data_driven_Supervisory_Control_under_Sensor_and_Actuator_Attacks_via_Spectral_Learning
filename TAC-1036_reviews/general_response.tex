@@ -1,0 +1,53 @@
+\section{General Response}
+\label{sec:resp_letter_gen_resp}
+% 2. ADD GENERAL COMMENTS
+%   a. new summary section 
+%   b. reduced theorems, lemmas, and definitions
+%   c. Attacks are not immediately damaging
+%   d. restructure for readability
+We would like to begin by addressing the concerns raised by multiple reviewers. Most reviewers expressed concerns about the manuscript's clarity, so we have completely rewritten it in response to their thoughtful comments. Several reviewers were specifically confused by the definition and use of transition tuples. To address this, we revised the discussion to present transition tuples both at a high level and in greater technical detail, ensuring that the concept is clear and accessible.
+
+\subsection{Refinements for enhanced clarity}
+\label{subsec:resp_letter_clarity}
+To improve the manuscript’s clarity, we have completely rewritten it in response to the thoughtful reviewers' comments. Specifically, we adopted a top-down approach in the technical sections to enhance readability. We also added a technical summary in Section IV that provides a high-level overview of our contributions and explains how they were achieved without delving into mathematical details. In addition, we removed unnecessary technical content, thus reducing the number of lemmas, theorems, and definitions.
+
+The technical sections were rewritten to provide a top-down overview that allows readers to grasp our developments without needing to engage with every technical detail. Before introducing any new lemma, theorem, or definition, we now include a high-level explanation of the concept and its significance without relying on explicit mathematics. Similar explanations were added to all figures and examples used throughout the manuscript.
+
+We also removed extraneous definitions, such as "observable FST", to streamline Sections V and VI. As a result, the manuscript has been simplified from 4 theorems, 5 lemmas, and 9 definitions to 1 theorem, 4 lemmas, and 6 definitions. Recognizing that the significance of Section V, Data Requirements (formerly Section IV), was not previously clear, we now conclude that section with an informal statement of our main result, Theorem 1. This revision emphasizes the importance of organizing the sample data into Hankel matrices.
+
+\subsection{Transition tuple}
+\label{subsec:resp_letter_trans_tuple}
+
+The transition tuple $\mathcal{T} = ( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$ has an intuitive interpretation if $\mathcal{T}$ is natural. If $\mathcal{T}$ is indeed natural then the vectors $t_0$ and $t_\infty$ and each transition matrix $T_\chi$ clearly represent different aspects of an FST model because they are all binary. More specifically, $t_0$ and $t_\infty$ specify the initial and final states respectively. The transition matrix $T_\chi$ provides all possible transitions in the FST labeled with the letter $\chi$. If the transition tuple is not natural, these relationships break down because the transition matrices will not be binary. In the following paragraph, we provide a more in-depth explanation of how this natural structure of 
+$\mathcal{T}$ maps directly to the components of the FST model. \textbf{Subsection VI-A has since been updated to reflect this explanation.} 
+
+In the context of Definition 4 (previously Definition 6) for an FST alphabet $\mathbf{I} \times \mathbf{O}$, we say $( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$ is a transition tuple $\mathcal{T}$, if
+\begin{itemize}
+    \item  $t_\infty, t_0  \in \mathbb{R}^n$ ;
+    \item  $T_\chi \in \mathbb{R}^{n \times n}$ for all $\chi \in \mathbf{I} \times \mathbf{O} $;
+    \item The mapping  defined by $f_\mathcal{T}( \chi_1\chi_2...\chi_n ) = t_0^T T_{\chi_1} T_{\chi_2} \dots T_{\chi_n} t_{ \infty } \in \{0,1\}$ for any sequence in $(\mathbf{I} \times \mathbf{O})^*$. 
+\end{itemize}
+With a slight abuse of notation for any $ \chi_1 \chi_2 \dots \chi_n = \chi \in ( \mathbf{I} \times \mathbf{O} )^* $ we define $T_\chi = T_{\chi_1} T_{\chi_2} \dots T_{\chi_n}$. We say a transition tuple $\mathcal{T}$ realizes an FST language $L$ when $f_\mathcal{T}( \chi ) = 1$ if and only if $\chi \in L$. A matrix $T$ is \emph{natural} if each row in $T$ is $e_i$ for some $i \in \mathbf{N}$ or the zero vector. A transition tuple $\mathcal{T}$ is \emph{natural} if $t_0$, and each $T_\chi$ are natural while $t_{\infty}$ is binary. 
+
+Lemma 1 shows how the matrices in a transition tuple can be used to represent the structure of an FST. If a transition tuple, $\mathcal{T}= ( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$, is natural then the matrices encode the starting state, final states, and transition relation of an FST $\mathcal{A}$. Suppose each $T_\chi \in \mathbb{R}^n$ and $t_0, t_\infty \in \mathbb{R}^{n \times n}$ then $\mathcal{A} = (\mathbf{S}, \mathbf{s_0}, \mathbf{I}, \mathbf{O}, \mathbf{Trans}, \allowbreak \mathbf{S_f})$ will can be defined as the following: 
+\begin{itemize}
+\item $\mathbf{S} = \{\mathbf{s}_1, \ldots, \mathbf{s}_n\}$.
+\item $\mathbf{s_0} = s_k$ if and only if $t_0(k) = 1$, i.e., the $k$ entry of $t_0$ being $1$. It is unique since $t_0$ is natural. Thus, $t_0$ represents the initial state of the FST realized by transition tuple $T$.
+\item For each $(i, o) \in  \mathbf{I} \times \mathbf{O}$,
+$(s_p, i, o, s_q) \in \mathbf{Trans}$ if and only if $T_{(i, o)} (p, q) = 1$, i.e., the $(p,q)$ entry of $T_{(i, o)}$ being $1$. All transitions of the FST realization of $T$ defined by $(i,o)$ are represented by $T_{(i,o)}$.
+\item $s_k \in \mathbf{S_f}$ if and only if $t_\infty(k) = 1$. It is well-defined since $t_\infty$ is binary. Thus, $t_\infty$ represents the final state of the FST realized by transition tuple $\mathcal{T}$.
+\end{itemize}
+By construction, the transition tuple $\mathcal{T}$ realizes the same language as the FST $\mathcal{A}$. More explicitly, for any $\chi \in (\mathbf{I} \times \mathbf{O})^*$ we have that $f_T (\chi ) = t_0 ^T T_\chi t_\infty = 1$ if and only if $\chi \in L(\mathcal{A})$. Otherwise $f_T (\chi ) = 0$.  
+% \subsection{Supervisory control with FST's}
+% From several of the reviewers' comments, it seems the original manuscript miscommunicated several concepts regarding how an FST supervises the plant. Our manuscript misled several reviewers to think that attacks are immediately damaging to the plant. 
+
+% Even without pre-existing knowledge of potential attacks, an FST supervisor can still prevent or at least slow down potentially malicious attacks. 
+
+% For reference, we have provided a description of the FST based control loop below. 
+% \begin{enumerate}
+%     \item The supervisor (modeled by an FST) chooses an output symbol $\alpha$, which will be sent to the plant, based on an eligible transition that has this symbol as its output.  
+% \item The actuator attacker $\mathcal{A}_a$ receives $\alpha$ and makes a transition whose input symbol matches $\alpha$. There may be many such transitions and the attacker can choose any one non-deterministically. This transition will generate another symbol $\alpha_c$ which will be sent to the plant.
+% \item The plant receives $\alpha_c$ and non-deterministically makes a transition whose input symbol matches it. This transition will generate an output symbol $\sigma$.
+% \item The sensor attacker $\mathcal{A}_s$ receives $\sigma$ and non-deterministically makes a transition whose input symbol matches it. This transition will generate an output symbol $\sigma_c$, which will be sent to the supervisor.
+% \item Upon receiving $\sigma_c$, the supervisor completes this iteration by executing the transition labeled by $(\sigma_c, \alpha)$. Otherwise, when there is no such transition, the supervisor will stop the control loop and raise an alarm. This completes a singular timestep.
+% \end{enumerate}

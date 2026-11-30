@@ -1,0 +1,145 @@
+\section{Preliminaries}
+\label{sec:prelim}
+
+We introduce finite-state transducers (FSTs), which are used to model broad-spectrum attackers. They are also used to model the plant and supervisor to provide a more general supervisory control loop than the classic automata based supervisory control loop. FST's are carefully defined in \ref{subsec:prelim_FST} and their use within the supervisory control loop is presented in \ref{subsec:prelim_SCL}.
+
+\subsection{Finite state transducers}
+\label{subsec:prelim_FST}
+\begin{definition}
+\label{def:fst}
+A finite-state transducer (FST) is a tuple $(\mathbf{S}, \mathbf{s_0}, \mathbf{I}, \mathbf{O}, \mathbf{Trans}, \allowbreak \mathbf{S_f})$ where
+\begin{itemize}
+  \item $\mathbf{S}$ is a finite set of states;
+  \item $s_0 \in \mathbf{S}$ is the initial state;
+  \item $\mathbf{I}$ is a finite set of non-empty input symbols that contains the empty symbol $\varepsilon$;
+  \item $\mathbf{O}$ is a finite set of non-empty output symbols that contains $\varepsilon$;
+  \item $\mathbf{Trans} \subseteq \mathbf{S} \times \mathbf{I} \times\mathbf{O} \times \mathbf{S}$ is a transition relation;
+  \item $(s, \epsilon, \epsilon, s) \in \mathbf{Trans}$ for all $s \in \mathbf{S}$;
+  \item $\mathbf{S_f} \subseteq \mathbf{S}$ is a set of final states.
+\end{itemize}
+\end{definition}  
+
+We call $\mathbf{I} \times \mathbf{O}$ the \emph{alphabet} of the FST. The Kleene Star of an alphabet $\mathbf{I} \times \mathbf{O}$ is defined as $(\mathbf{I} \times \mathbf{O})^* = \{\chi_1 \ldots \chi_n \mid \chi_1, \ldots, \chi_n \in \mathbf{I} \times \mathbf{O}, n \in \mathbb{N} \}$; by convention, $(\varepsilon, \varepsilon) \in (\mathbf{I} \times \mathbf{O})^*$. A \emph{path} of an FST is defined as a sequence of transitions $\{(s_{k}, i_k, o_k, s_{k+1} )\}^n_{k = 1}$ where $(s_{k}, i_k, o_k, s_{k+1}) \in \mathbf{Trans}$ for all $1 \leq k \leq n$ and $s_{1} = \mathbf{s_0}$. An FST path is \emph{accepted} if $s_{{n+1}} \in \mathbf{S_f}$
+This accepted path defines an accepted \emph{word} of the FST with the concatenation of input/output pairs, $\chi_1 \chi_2 ... \chi_n$ where $\chi_k = (i_k, o_k)$ for $k = 1, \ldots, n$. The language of an FST is the set of all words accepted by the FST, denoted by $L( \mathcal{A} )$. The FST language describes what combination of input and outputs are accepted by the FST and is used to differentiate one FST from another. Two FSTs, $\mathcal{A}$ and $\mathcal{A'}$, are equivalent if $L(\mathcal{A}) = L(\mathcal{A'})$.  The minimum state equivalent of an FST $\mathcal{A}$ is an FST $\mathcal{A'}$ equivalent to $\mathcal{A}$ with the fewest possible states. Unless explicitly stated otherwise we will only consider the minimum state equivalent of FSTs.
+
+We also call $i_1 i_2 \dots i_n$ an input word and $o_1 o_2 \dots o_n$ an output word. The set of allowed input words is the \emph{input language} and denoted by $L_{in}(\mathcal{A})$. Similarly, the set of allowed output words is the \emph{output language} and denoted as $L_{out}(\mathcal{A})$. For an accepted input word, the FST nondeterministically generates a path and gives an output word accordingly, as shown in Example~\ref{ex:fst input-output}. 
+
+\begin{example} \label{ex:fst input-output}
+In Figure \ref{fig:observable_fst}, the FST receives $i_1 i_2$ as an input word and can output either $o_1 o_3$ or $o_1 o_2$  as an output word. State 0 is the initial state and state 1 is the final state.
+% \todo{change Fig 2}
+% \todo{Maybe rephrase for more clarity? "The FST receives i2i1 as an input word and can output either o3o1 or o2o1 as an output word."}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.3\linewidth]{figures/nondeterm_FST.jpg}
+  \caption{\small An Example FST.}
+  \label{fig:observable_fst} 
+\end{figure}
+\end{example}
+
+
+\subsection{Supervisory control with FSTs}
+\label{subsec:prelim_SCL}
+Since we use FSTs to capture broad-spectrum attacks, we adopt the FST-based supervisory control framework proposed in~\cite{wang2023attackresilient}. This supervisory control framework can handle any attack defined by a regular language since every regular language over a two-dimensional alphabet is realized by some FST over the same alphabet \cite{holcombe2004algebraic}. As shown in Figure~\ref{fig:composite_fst_control}, the supervisory control loop is described as follows:
+\begin{figure}[!t]
+\vspace{8 pt}
+\centering
+\begin{tikzpicture}
+\node (center) {};
+\node [draw, right of=center, node distance=1.5cm]  (ai) {Attacker $\mathcal{A}_a$};
+\node [draw, below of=center, node distance=1cm]  (p) {Plant $\mathcal{P}$};
+\node [draw, left of=center, node distance=1.5cm] (ao) {Attacker $\mathcal{A}_s$};
+\node [draw, above of=center, node distance=1cm] (s) {Supervisor $\mathcal{S}$};
+
+\draw [->] (ai) |- node [below,right] {$\alpha_{c}$} (p);
+\draw [->] (p) -| node [below,left] {$\sigma$} (ao);
+\draw [->] (ao) |- node [above,left] {$\sigma_{c} $} (s);
+\draw [->] (s) -| node [above,right] {$\alpha$}  (ai);
+\vspace{-50 pt}
+\end{tikzpicture}
+
+\caption{Supervisory control loop under sensor and actuator attacks. Sensor attacker manipulates messages from plant to supervisor. Actuator attacker manipulates messages from supervisor to plant}
+\label{fig:composite_fst_control}
+\end{figure}
+\begin{enumerate}
+\item The supervisor (modeled by an FST) chooses an output symbol $\alpha$, which will be sent to the plant, based on an eligible transition that has this symbol as its output.  
+\item The actuator attacker $\mathcal{A}_a$ receives $\alpha$ and makes a transition whose input symbol matches $\alpha$. There may be many such transitions and the attacker can choose any one non-deterministically. This transition will generate another symbol $\alpha_c$ which will be sent to the plant.
+\item The plant receives $\alpha_c$ and non-deterministically makes a transition whose input symbol matches it. This transition will generate an output symbol $\sigma$.
+\item The sensor attacker $\mathcal{A}_s$ receives $\sigma$ and non-deterministically makes a transition whose input symbol matches it. This transition will generate an output symbol $\sigma_c$, which will be sent to the supervisor.
+\item Upon receiving $\sigma_c$, the supervisor completes this iteration by executing the transition labeled by $(\sigma_c, \alpha)$. Otherwise, when there is no such transition, the supervisor will stop the control loop and raise an alarm. This completes a singular time step. 
+\end{enumerate}
+Due to the clocked nature of the FST control loop, the empty symbol $\varepsilon$ represents the empty message and is recorded as such. It has been shown in~\cite{wang2023attackresilient} that the language of the supervised plant (i.e., the set of plant's possible words in the control loop) is given by 
+$L(\mathcal{P} | \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a) = L(\mathcal{A}_s \circ \mathcal{S} \circ \mathcal{A}_a) \cap L(\mathcal{P})$, 
+where $\circ$ stands for the standard FST composition. Example \ref{ex:fst_sup_control_example_w_attack} provides an example supervisory control loop with an actuator attack present. A running example throughout the manuscript will be presented that is based on Example \ref{ex:fst_sup_control_example_w_attack}. 
+
+The desired language $\mathcal{K}$ contains all admissible paths rather than just specific paths. Some admissible paths may meet certain objective criterion better than other admissible paths. Suppose it is desired for the plant to follow a specific path defined by $\chi_1 \in (\mathbf{I} \times \mathbf{O} )^*$, but the attackers have instead forced the plant to follow $\chi_2$. If both $\chi_1$, $\chi_2 \in \mathcal{K}$ the supervisor will not shut down the plant. However, if $\chi_2$ does not fall within $\mathcal{K}$, then the supervisor will terminate the process.  
+
+We desire the plant FST to be capable of stopping at any instant regardless of current state. Consequently, all states for each FST in the control loop are assumed final. This ensures each prefix of an allowed word is also allowed within the control loop. This concept is formalized with the prefix closure of a language. The prefix closure $\overline{L}$ of a language $L$ is defined by including all prefixes of all $\chi \in L$. We say $L$ is prefix closed if $L = \overline{L}$. Each FST in the supervisory control loop is assumed to have a prefix closed language.
+
+% In the supervisory control loop, the plant and supervisor will each send one input letter and receive one output letter during a timestep. This allows for control over input and output word lengths while sampling the attacker. Thus, every state in $\mathcal{A}$ should be final. This enforces $L( \mathcal{A} )$ to be prefix closed.
+% \begin{figure}[!t]
+% \vspace{8 pt}
+% \centering
+% \begin{tikzpicture}
+% \node (center) {};
+% \node [draw, right of=center, node distance=1.5cm]  (ai) {Attacker $\mathcal{A}_a$};
+% \node [draw, below of=center, node distance=1cm]  (p) {Plant $\mathcal{P}$};
+% \node [draw, left of=center, node distance=1.5cm] (ao) {Attacker $\mathcal{A}_s$};
+% \node [draw, above of=center, node distance=1cm] (s) {Supervisor $\mathcal{S}$};
+
+% \draw [->] (ai) |- node [below,right] {$\alpha_{c}$} (p);
+% \draw [->] (p) -| node [below,left] {$\sigma$} (ao);
+% \draw [->] (ao) |- node [above,left] {$\sigma_{c} $} (s);
+% \draw [->] (s) -| node [above,right] {$\alpha$}  (ai);
+% \vspace{-50 pt}
+% \end{tikzpicture}
+
+% \caption{Supervisory control loop under sensor and actuator attacks. Sensor attacker manipulates messages from plant to supervisor. Actuator attacker manipulates messages from supervisor to plant}
+% \label{fig:composite_fst_control}
+% \end{figure}
+
+% Our problem formulation studies the supervisor control in this framework when the attack models $\mathcal{A}_a$ and $\mathcal{A}_s$ are unknown. Specifically, given 1) a desired prefix-closed regular language $\mathcal{K} \subseteq \mathcal{P}$ of the plant and 2) collections of words $D_a \subseteq \mathcal{A}_a$ and $D_s \subseteq \mathcal{A}_s$ (not necessarily regular languages) generated by attackers, find a sufficient condition for $\mathcal{K}$, $D_a$, and $D_s$, and algorithms to design a supervisor $\mathcal{S}$, such that
+% $L(\mathcal{P} \mid \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a) = \mathcal{K}$.
+
+% \todo{include prefix closure}
+
+\begin{example}
+\label{ex:fst_sup_control_example_w_attack}
+Figure~\ref{fig:ex_fst_attack} illustrates the supervisory control of an FST plant with an actuator attacker. Pairs of input-output symbols for the attacker, plant and superivisor are labeled with $\chi, \beta,$ and $\tau$ respectively. The plant is modeled with the bottom FST. It has one state $0$ and two transitions $\beta_1$ and $\beta_2$ with input/output symbols $(\alpha_1, \sigma_2)$ and $(\alpha_2, \sigma_2)$, respectively. The goal is to restrict the plant to message sequences given by $ \mathcal{K} = \{\beta_1 \beta_2\}^* = \{ (\alpha_1, \sigma_2)(\alpha_2, \sigma_2) \}^*$. The attacker is on the right; it replaces $\alpha_3$ with $\alpha_1$ and vice-versa while in state 0, and $\alpha_3$ with $\alpha_2$ while in state 1. Notice that the actuator attacker has actuation symbols for both input and output symbols. In order for the supervisor to successfully restrict the plant to $\mathcal{K}$, the supervisor must now send the plant $(\alpha_3 \alpha_1)^*$ ($\alpha_3$ followed by $\alpha_1$) to account for the actuator attacker.
+\begin{figure}[h]
+\vspace{9 pt}
+\centering
+\includegraphics[width=0.6\linewidth]{figures/fst_w_.jpg}
+\caption{\small Example of supervisory control loop with an actuator attacker $\mathcal{A}_a$. \label{fig:ex_fst_attack} }
+% \vspace{-20 pt}
+\end{figure}
+
+\end{example}
+
+
+
+
+
+
+
+% Similar to Automata, FSTs only accept regular languages. 
+% \begin{lemma}     \label{lemma:FST_regularity}
+% An FST language is regular and every regular language over $\mathbf{I} \times \mathbf{O}$ is realized by some FST with alphabet $\mathbf{I} \times \mathbf{O}$ \cite{holcombe2004algebraic}. 
+% \end{lemma}
+
+
+% This work focuses on observable FSTs, in which each word (i.e., a pair of input and output words) accepted by the FST has a unique path associated with it. 
+% \begin{definition}
+% \label{def:observable_fst}
+% An FST is said to be observable if each word it accepts has a unique path. More precisely, $\mathbf{Trans}$ defines a partial function from $\mathbf{S} \times \mathbf{I} \times \mathbf{O}$ into $\mathbf{S}$.
+% \end{definition}
+
+% Two equivalent FSTs are shown in Example~\ref{ex:observable_fst}. In both FSTs, all states are final and $0$ marks the initial state. Observe that despite being observable the FST on the right still exhibits nondeterminism. More precisely, for an input word $i_1 i_2$, both $o_1 o_2$ and $o_1 o_3$ are accepted output words. 
+
+% In the rest of this paper, we analyze observable FSTs because every unobservable FST can be reduced to an observable FST that accepts the same language \cite{wang2023attackresilient}. 
+% \todo{We can remove observable here?}
+% The set of all possible finite words of an alphabet is specified with the Kleene Star \todo{sentence seems useless}. 
+% \todo{Why do you need this? Can we just say $\chi \in (\mathbf{I} \times \mathbf{O})^*$ when needed?}
+% The set of desired paths for the plant in supervisory control is a subset of $(\mathbf{I} \times \mathbf{O})^*$ and denoted by $\mathcal{K}$. They represent paths that satisfy safety properties.
+% \todo{What are ``desired paths''?}
+% The specific choice of $\mathcal{K} \subset (\mathbf{I} \times \mathbf{O})^*$ depends on the CPS under consideration. 
+%\todo{You have already mentioned language in the previous paragraph!} 

@@ -1,0 +1,226 @@
+\section{Detailed response for Reviewer 19}
+
+% Reviewer does not understand high level goal. 
+
+\rev{The authors suggest a framework for control of unknown attacks, both attacking the sensors and actuators. The framework is based on the use of finite transducers. Although the paper may contain potentially publishable material, I am not able to evaluate it based on the current write up. Unfortunately I had to stop reading on page 6 because the presentation is unclear and too vague to understand the thoughts of the authors. The authors are kindly ask to carefully rewrite the manuscript and precisely define and explain all the technical terms.}
+
+Thank you for taking the time to carefully read the manuscript and provide comments that improved the manuscript. 
+
+\rev{I will provide some comments on the first parts I was able to follow.}
+
+\rev{First of all the problem sounds as if the supervisor should block the system as soon as a problem is detected. This is not how the supervisor should be designed or is designed in the literature. There the point of the supervisor is to keep the system as much alive as possible, perhaps restricting its behavior but not terminate the whole process -- which may, in fact, be the goal of the attacker.}
+
+% COMMENT 1 - SUP SHOULD NOT TERMINATE PLANT AS SOON AS K IS LEFT
+
+% COUNTER ARGS 
+% 1. SUPERVISOR GUIDES PLANT WITHIN K AND WILL ONLY TERMINATE IF PLANT LEAVES K. SHUT DOWN IS A LAST RESORT IF TRUE DANGER IS NEAR. 
+
+% 2. THIS IS VERY CONTEXT DEPENDENT. IN SOME CPS SHUTDOWN IS A VIABLE OPTION. PROVIDE SOME EXAMPLES.
+
+% 3. SUPERVISOR CAN EASILY BE ADJUSTED TO INCLUDE SOME PREPOGRAMMED "DANGER CLOSE" BEHAVIOR
+
+% 4. NOT IMMEDIATELY RELEVANT TO OUR NOVELTY DEVELOPMENTS AND IS MORE OF A CRITIQUE WITH PREVIOUS JOURNAL PAPER
+
+Thank you for the thoughtful comment. To our understanding, this comment raises concerns with how the FST-based supervisory control loop operates. More specifically, this comment seems to claim that the supervisor should not terminate the system once a problem is detected because this may be the attacker's intention all along. 
+
+We do not find this claim well justified, as it seems to stem from a misunderstanding of the FST supervisory control loop. In many CPS, termination is used only as a last resort; the FST supervisor is designed to keep the system operational for as long as possible. This is consistent with the classical approach described in the literature [Cassandras et al., 2008]. Moreover, this claim is unrelated to our technical developments in supervisor design based on attacker samples. 
+
+The FST supervisor restricts the plant to the desired language and will only terminate the plant as a last resort. Here, we describe in detail how the supervisor operates within the context of the FST-based supervisory control loop. 
+\begin{enumerate}
+\item The supervisor (modeled by an FST) chooses an output symbol $\alpha$, which will be sent to the plant, based on an eligible transition that has this symbol as its output.  The symbol $\alpha$ is chosen so that the plant path remains within the desired language. 
+\item The actuator attacker $\mathcal{A}_a$ receives $\alpha$ and makes a transition whose input symbol matches $\alpha$. There may be many such transitions, and the attacker can choose any one non-deterministically. This transition will generate another symbol $\alpha_c$ which will be sent to the plant.
+\item The plant receives $\alpha_c$ and non-deterministically makes a transition whose input symbol matches it. This transition will generate an output symbol $\sigma$.
+\item The sensor attacker $\mathcal{A}_s$ receives $\sigma$ and non-deterministically makes a transition whose input symbol matches it. This transition will generate an output symbol $\sigma_c$, which will be sent to the supervisor.
+\item Upon receiving $\sigma_c$, the supervisor completes this iteration by executing the transition labeled by $(\sigma_c, \alpha)$. Otherwise, when there is no such transition, the plant appears to be following a path outside the desired language $\mathcal{K}$. As a result the supervisor will stop the control loop and raise an alarm. This completes a singular time step. 
+\end{enumerate}
+
+The desired language $\mathcal{K}$ contains all admissible paths rather than just specific paths. Some admissible paths may meet certain objective criteria better than other admissible paths. Suppose it is desired for the plant to follow a specific path defined by $\chi_1 \in (\mathbf{I} \times \mathbf{O} )^*$, but the attackers have instead forced the plant to follow $\chi_2$. If both $\chi_1$, $\chi_2 \in \mathcal{K}$ the supervisor will not shut down the plant. However, if $\chi_2$ does not fall within $\mathcal{K}$, then the supervisor will terminate the process.  \textbf{Section II has been rewritten to reflect this discussion and prevent similar misunderstandings.}
+
+There are many CPS where termination is a very safe and low risk protocol under specific circumstances. For example, we will reference our traffic light case study from Section 9. The supervisor designed will shut down the traffic light system if it believes both lights are green at the intersection. This is because such a path could cause catastrophic damage. Conversely, the supervisor will not shut down the traffic light if double red lights are shown for too many time steps because such a path is not as catastrophic.  
+
+We find this claim unrelated to our manuscript's focus, which is on designing a resilient supervisor when attacker models are unavailable. Our work does not address the protocols for scenarios where a resilient supervisor cannot be obtained. More specifically, given $\mathcal{D}_a \subseteq L( \mathcal{A}_a)$ and $\mathcal{D}_s \subseteq L( \mathcal{A}_s )$
+as samples from the attackers, we obtain a supervisor $\mathcal{S}$ that satisfies $L(\mathcal{P} \mid \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a) = \mathcal{K}$ if such a supervisor exists. Here, $\mathcal{P}$ is the plant FST model, $\mathcal{K}$ is the desired language of the plant, $\mathcal{A}_a$, and $\mathcal{A}_s$ are the (unknown) FST models for the attackers. The plant model $\mathcal{P}$ and its desired language $\mathcal{K}$ are assumed to be known a priori. Thus, we focus on conditions for the existence of a resilient supervisor. If a resilient supervisor exists, then such a supervisor will successfully restrict the plant to $\mathcal{K}$.  Under these circumstances, the supervisor $\mathcal{S}$ will prevent the plant operation from being terminated because $L(\mathcal{P} \mid \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a) = \mathcal{K}$. Our manuscript makes no claims regarding proper protocols if the plant's path departs from $\mathcal{K}$.  \textbf{Explicit details regarding this discussion are provided in Section III.}
+
+% Yes, we agree that the supervisor should not “block” as soon as a problem is detected. In our problem formulation the supervisor aims to ensure the plant follows a path within the desired regular language. The supervisor only shuts down the plant when it believes the plant ventures outside the desired language as a worst-case scenario. For example, in our case study the supervisor will shut down the traffic light system if it believes both lights are green at the intersection. Conversely, it will not shut down the traffic light if rouble red lights are shown too long. 
+
+\rev{The authors define transducers but basically used them as automata over an alphabet $\mathbf{I} \times\mathbf{O}$. It seems that except for the composition of the events in the definition of a language of the closed loop, the real power of transducers is never used and they are used/seen as classical automata. I would like to see the point justifying the use of transducers rather than automata over the alphabet $\mathbf{I} \times\mathbf{O}$.} 
+
+% COMMENT 1 - WHY BOTHER OVERCOMPLICATING WITH TRANSDUCERS WHEN YOU USE THEM AS AUTOMATA?
+
+% COUNTER ARGS
+% 1 - WE FOCUS ON FST BECAUSE IT IS MORE GENERAL THAN AUTOMATA FURTHERMORE WE SHOW HOW THIS TECHNIQUE INTEGRATES WITH SUPERVISOR DESIGN IN SUPERVISORY CONTROL LOOP
+
+% 2 - FSTs OFFER SPECIAL EXPRESSIVE CAPABILITIES
+
+We thank you for your comment. To our understanding, this comment questions the motivation behind our decision to use FSTs compared to traditional automata. Moreover, that the expressiveness of FSTs is not utilized since they are basically used as automata over the alphabet $\mathbf{I} \times\mathbf{O}$.
+
+We argue that the expressiveness of FSTs is indeed used. The use of FSTs' expressiveness is made apparent when the SLFST Algorithm is joined with supervisor design principles to create the D2S2 Algorithm. If the SLFST Algorithm developed in Sections V and VI were only developed for automata, then it would be unable to integrate with supervisor design techniques for the FST based supervisory control loop. Thus, we would not have been able to present a method to map sample attacks to a resilient FST supervisor with the D2S2 Algorithm.  The D2S2 Algorithm is provided below for reference. 
+
+\begin{algorithm}[H]
+\caption{Data-driving supervisor synthesis (D2S2)}
+\label{algorithm:Sup_syns_w_attack}
+\begin{algorithmic}[1]
+\Require{ Desired language $\mathcal{K} \subset L(\mathcal{P})$, bases $\Theta_a$, $\Theta_s$ and corresponding $H_z^a$, $H_z^s$ from  $\mathcal{D}_a \subset L( \mathcal{A}_a )$, $\mathcal{D}_s \subset L( \mathcal{A}_s )$  respectively.}
+\Ensure{$\mathcal{S}$, or infeasible }
+\State{Obtain $\mathcal{A}_a'$, and $\mathcal{A}_s'$ that are equivalent to $\mathcal{A}_a$, $\mathcal{A}_s$, respectively from SLFST algorithm.}
+\State{Build an FST $\mathcal{M}_\mathcal{K}$ realizing $\mathcal{K}$.}
+\State{Compute inverse $\mathcal{A}_a^{-1}$, $\mathcal{M}_\mathcal{K}^{-1}$ and $\mathcal{A}_s^{-1}$.}
+\State{Compute composition $\mathcal{S} = \mathcal{A}_s^{-1} \circ \mathcal{M}_\mathcal{K}^{-1} \circ \mathcal{A}_a^{-1}$.}
+\If{$L((\mathcal{A}_s \circ \mathcal{S} \circ \mathcal{A}_a)^{-1}) \cap L(\mathcal{P}) = \mathcal{K}$}
+\State \Return $\mathcal{S}$
+\Else
+\State \Return Infeasible
+\EndIf
+
+\end{algorithmic}
+\end{algorithm}
+
+% We provide SLFST in the context of FSTs rather than the less descriptive automata because it allows SLFST to be applied in conjuction with the FST supervisory control loop. As seen in CITE the FST supervisory control loop has several advantages over the classical automata-based control loop. Including but not limited to more descriptive attackers
+
+\rev{Also, you repeat twice that the empty transition is possible in every state. }
+
+Thank you for noticing; the second repetition is removed in the manuscript.
+
+\rev{In Definition 2 the notion of observable transducer is defined. In terms of automata and transducers the notion of determinism is more suitable in this context. An observable automata usually means that there are no unobservable events in the action set.} 
+
+The discussion about observable FSTs has been updated to prevent such confusion in the manuscript.
+
+\rev{What is "$f$" in Definition 3 and below it? Do you mean "$f_L$"?}
+
+Thank you for noticing the typo.
+
+\rev{What is SVD? The abbreviation is undefined.}
+
+SVD is the abbreviation for singular value decomposition
+
+\rev{In Definition 6 what is $T_\chi$ and how is it defined. It later seems to be a kind of matrix but this has to be made clear and precise in the definition.} 
+
+The transition matrix $T_\chi \in \mathbb{R}^{n \times n}$ provides all possible transitions in the FST labeled with the letter $\chi$. If the transition tuple is not natural, this relationship breaks down because the transition matrices will not be binary. In the following paragraph, we provide a more in-depth explanation of how this natural structure of 
+$\mathcal{T}_\chi$ maps directly possible transitions labeled with $\chi$ in the FST. \textbf{Subsection VI-A has since been updated to reflect this explanation.} 
+
+In the context of Definition 4 (previously Definition 6) for an FST alphabet $\mathbf{I} \times \mathbf{O}$, we say $( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$ is a transition tuple $\mathcal{T}$, if
+\begin{itemize}
+    \item  $t_\infty, t_0  \in \mathbb{R}^n$ ;
+    \item  $T_\chi \in \mathbb{R}^{n \times n}$ for all $\chi \in \mathbf{I} \times \mathbf{O} $;
+    \item The mapping  defined by $f_\mathcal{T}( \chi_1\chi_2...\chi_n ) = t_0^T T_{\chi_1} T_{\chi_2} \dots T_{\chi_n} t_{ \infty } \in \{0,1\}$ for any sequence in $(\mathbf{I} \times \mathbf{O})^*$. 
+\end{itemize}
+With a slight abuse of notation for any $ \chi_1 \chi_2 \dots \chi_n = \chi \in ( \mathbf{I} \times \mathbf{O} )^* $ we define $T_\chi = T_{\chi_1} T_{\chi_2} \dots T_{\chi_n}$. We say a transition tuple $\mathcal{T}$ realizes an FST language $L$ when $f_\mathcal{T}( \chi ) = 1$ if and only if $\chi \in L$. A matrix $T$ is \emph{natural} if each row in $T$ is $e_i$ for some $i \in \mathbf{N}$ or the zero vector. A transition tuple $\mathcal{T}$ is \emph{natural} if $t_0$ and each $T_\chi$ are natural while $t_{\infty}$ is binary. 
+
+Lemma 1 shows how the matrices in a transition tuple can be used to represent the structure of an FST. If a transition tuple, $\mathcal{T}= ( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$, is natural then the matrices encode the starting state, final states, and transition relation of an FST $\mathcal{A}$. Suppose each $T_\chi \in \mathbb{R}^{n \times n}$ and $t_0, t_\infty \in \mathbb{R}^{n}$ then $\mathcal{A} = (\mathbf{S}, \mathbf{s_0}, \mathbf{I}, \mathbf{O}, \mathbf{Trans}, \allowbreak \mathbf{S_f})$ can be defined as the following: 
+\begin{itemize}
+\item $\mathbf{S} = \{\mathbf{s}_1, \ldots, \mathbf{s}_n\}$.
+\item $\mathbf{s_0} = s_k$ if and only if $t_0(k) = 1$, i.e., the $k$ entry of $t_0$ being $1$. It is unique since $t_0$ is natural. Thus, $t_0$ represents the initial state of the FST realized by transition tuple $T$.
+\item For each $(i, o) \in  \mathbf{I} \times \mathbf{O}$,
+$(s_p, i, o, s_q) \in \mathbf{Trans}$ if and only if $T_{(i, o)} (p, q) = 1$, i.e., the $(p,q)$ entry of $T_{(i, o)}$ being $1$. All transitions of the FST realization of $T$ defined by $(i,o)$ are represented by $T_{(i,o)}$
+\item $s_k \in \mathbf{S_f}$ if and only if $t_\infty(k) = 1$. It is well-defined since $t_\infty$ is binary. Thus, $t_\infty$ represents the final state of the FST realized by transition tuple $T$.
+\end{itemize}
+By construction, the transition tuple $\mathcal{T}$ realizes the same language as the FST $\mathcal{A}$. More explicitly, for any $\chi \in (\mathbf{I} \times \mathbf{O})^*$ we have that $f_\mathcal{T} (\chi ) = t_0 ^T T_\chi t_\infty = 1$ if and only if $\chi \in L(\mathcal{A})$. Otherwise $f_\mathcal{T} (\chi ) = 0$. 
+
+\rev{Lemma 2 is kind of obvious once you remind the reader that you consider only observable/deterministic models. You may also simplify the notation by the assumption that the set of states S consists of states $\{1, \dots, n \}$, removing the unnecessary bijection N that only confuses the proof. }
+
+Thank you for the insight, we adjusted the proof accordingly using your recommendation. Lemma 2 is now relabeled as Lemma 1
+
+\rev{Because of undefined notions of $T_\chi$ Definition 8 is too vague to be understood. Example 5 is not helpful in its current form at all (the definitions of the particular pre and post are missing, as well as the initial and accepting states). Considering that all the involved matrices and vectors are (supposed to be) binary, how can one obtain something like the matrices of Example 5?} 
+
+We thank you for your comment. We interpret it as raising two concerns: (1) that the relation between $T_\chi$ and $\mathrm{pre}$, $\mathrm{post}$ is not well defined, and (2) that in Example 5 the decomposition is not binary, even though it should be.
+
+To address the first concern, we have revised Subsection VI-B to clarify how the functions $\mathrm{pre}$ and $\mathrm{post}$ are defined within the context of transition matrices $T_\chi$. For the second concern, we acknowledge that the singular value decomposition (SVD) does not naturally yield the desired binary matrices. To resolve this, we adjust the SVD via a linear transformation in Subsection VI-C to force the transition matrices into a binary, or \textit{natural}, form. The precise definitions of $\mathrm{pre}$ and $\mathrm{post}$ are provided below for reference. 
+
+\begin{definition}
+     Given any transition tuple $\mathcal{T}=( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} )$ define $\mathrm{pre} , \mathrm{post} : ( \mathbf{I} \times \mathbf{O} )^* \rightarrow \mathbb{R}^n$ as 
+\begin{equation}
+\label{eq:pre_post_def}
+    \mathrm{pre} ( \chi ) = t_0^T T_{\chi} \text{ and } \mathrm{post} ( \chi ) =  T_{\chi} t_{\infty}.
+\end{equation}
+When $\mathrm{pre}(\chi) \mathrm{post} (\chi) = f_\mathcal{T}( \chi )$ for any $\chi \in  ( \mathbf{I} \times \mathbf{O} )^* $ we say $\mathrm{pre}$, $\mathrm{post}$ realize $f_\mathcal{T}$. Note that $\mathrm{pre} (\chi)$ is a row vector and $\mathrm{post} (\chi)$ is a column vector.
+\end{definition}
+
+In addition, we have integrated the running example into Subsection VI-B to eliminate ambiguities between the SVD, $\mathrm{pre}$, $\mathrm{post}$, and transition matrices. For instance, in Example 5 the matrices obtained from the SVD of $H_\Theta$ are given by
+
+\begin{equation*}
+ P = U \Omega =
+    \begin{bmatrix}
+ -1.29 & 1.15 \\ 
+ -1.29 & -0.58 \\
+ -1.29 & -0.58
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        \mathrm{pre}(\epsilon) \\ 
+        \mathrm{pre}(\gamma_1) \\ 
+        \mathrm{pre}(\gamma_2)
+    \end{bmatrix}
+\end{equation*}
+
+\begin{equation*}
+ S = 
+    \begin{bmatrix}
+ -0.78 & -0.26 & -0.26  &-0.52 \\ 
+ 0 & 0.58 & 0.58 & -0.58
+    \end{bmatrix}
+\end{equation*}
+\begin{equation*}
+    = 
+        \begin{bmatrix}
+        \mathrm{post}(\epsilon)^T, & \mathrm{post}(\gamma_1)^T, & 
+        \mathrm{post}(\gamma_2)^T, & \mathrm{post}(\gamma_3)^T
+    \end{bmatrix}
+\end{equation*}
+
+Here, $H_\Theta = PS = U \Omega V'$ and $H_\Theta = PS = U \Omega V'$ is the SVD on $H_\Theta$. The matrix $P$ provides $\mathrm{pre}$ evaluated over the set $\Psi$ and $S$ provides $\mathrm{post}$ evaluated over the set $\mathrm{\Gamma}$. These values hint at the structure of the transition matrices. For example, we know $\mathrm{pre}(\gamma_1) = t_0 T_{\gamma_1}$ from SVD even though $t_0$ and $T_{\gamma_1}$ are unknown at this point in the analysis.
+
+There is no inherent reason for the SVD of a binary Hankel matrix to yield a binary decomposition; we refer to the desired binary decomposition as \textit{natural}. Subsection VI-C is devoted to adjusting $P$ and $S$ by a linear transformation so that the transition tuple obtained with 
+(3) becomes natural. This adjustment enables us to map the transition tuple directly to an FST in the form given by Definition 1.
+
+% Thank you for the comment. To our understanding, this comment expresses two concerns. The first concern is that the notions of $T_\chi$ are not well defined. The second is that in Example 5 the decomposition is not binary, when in reality it should be. 
+
+% To address the first concern, the manuscript has been rewritten so $T_\chi$'s relation to $\mathrm{pre}$ and $\mathrm{post}$ is more clear in Section \ref{subsec:SVD2tuples}. Regarding the second concern, the singular value decomposition is indeed not binary, but we adjust this decomposition to be binary in \ref{subsec:tuples2FST}
+% .
+% In Section \ref{subsec:SVD2tuples} we have integrated the running example into the technical analysis to clarify ambiguities in the original manuscript. In Example \ref{ex:SVD} the matrices obtained from singular value decomposition (SVD) on $H_\Theta$ are provided as  
+% is 
+
+% \begin{equation*}
+%  P = U \Omega =
+%     \begin{bmatrix}
+%  -1.29 & 1.15 \\ 
+%  -1.29 & -0.58 \\
+%  -1.29 & -0.58
+%     \end{bmatrix}
+%     =
+%     \begin{bmatrix}
+%         \mathrm{pre}(\epsilon) \\ 
+%         \mathrm{pre}(\gamma_1) \\ 
+%         \mathrm{pre}(\gamma_2)
+%     \end{bmatrix}
+% \end{equation*}
+
+% \begin{equation*}
+%  S = 
+%     \begin{bmatrix}
+%  -0.78 & -0.26 & -0.26  &-0.52 \\ 
+%  0 & 0.58 & 0.58 & -0.58
+%     \end{bmatrix}
+% \end{equation*}
+% \begin{equation*}
+%     = 
+%         \begin{bmatrix}
+%         \mathrm{post}(\epsilon)^T, & \mathrm{post}(\gamma_1)^T, & 
+%         \mathrm{post}(\gamma_2)^T, & \mathrm{post}(\gamma_3)^T
+%     \end{bmatrix}
+% \end{equation*}
+% where $H_\Theta = PS = U \Omega V'$ and $H_\Theta = PS = U \Omega V'$ is the SVD on $H_\Theta$ .  $P$ provides $\mathrm{pre}$ evaluated over $\Psi$ and $S$ provides $\mathrm{post}$ evaluated over $\mathrm{\Gamma}$.  Each $\mathrm{pre}$ and $\mathrm{post}$ value provides a clue about the transition matrices. For example, we know $\mathrm{pre}(\gamma_1) = t_0 T_{\gamma_1}$ even though $t_0$ and $t_\infty$ are unknown at this point in the analysis.
+
+% There is no reason for SVD to provide the transition tuple matrices in the binary form to which you are referring. We denote this binary form as \emph{natural}. As a result, Section \ref{subsec:tuples2FST} is dedicated to adjusting $P,S$ so that the "involved matrices and vectors" can be binary. More precisely, the original singular value decomposition is adjusted by a linear transformation that ensures the transition tuple obtained with \ref{eq:trans_solver} is natural. This allows for us to map such a tuple to an FST in the form of Definition \ref{def:fst}.
+ 
+
+\rev{In addition, $P = U\Omega$ and $S=V^T$ does not make sense because there are no notions of U, $\Omega$, and $V'$ defined in the paper. This part is too unclear to me and I had to give up reading here. }
+
+Thank you for pointing out this unclear narration. \textbf{The manuscript has been updated to reflect this shortcoming in paragraph 3 of Subection VI-B.}  The matrices U, $\Omega$, and $V^T$ are used for the singular value decomposition (SVD) on $H_\Theta$. Specifically, $H_\Theta = P \Omega V'$ where $P$, and $V$ are the left, and right singular matrices respectively, and $\Omega$ is the matrix containing singular values.   
+
+\rev{In my opinion, the paper has to be carefully revised and clearly presented before the content may be evaluated for possible publication.}
+
+Thank you for your thoughtful suggestions and insightful comments. We have carefully revised the manuscript to improve the readability. 
+
+\begin{enumerate}
+    \item Cassandras, Christos G., and Stéphane Lafortune, eds. \textit{Introduction to discrete event systems}. Boston, MA: Springer US, 2008. 
+\end{enumerate}

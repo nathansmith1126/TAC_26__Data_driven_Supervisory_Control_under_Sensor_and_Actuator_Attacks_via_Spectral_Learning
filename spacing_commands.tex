@@ -1,0 +1,32 @@
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*} % global
+
+% --- global vertical spacing around floats ---
+\setlength{\textfloatsep}{3pt plus 1pt minus 2pt}   % between top/bottom floats and text
+\setlength{\floatsep}{3pt plus 1pt minus 2pt}       % between adjacent floats
+\setlength{\intextsep}{3pt plus 1pt minus 2pt}      % in-text float <-> text
+\setlength{\dbltextfloatsep}{3pt plus 1pt minus 2pt}% two-column floats
+
+% --- caption spacing (IEEE uses caption.sty internally; caption pkg ok if used carefully) ---
+\usepackage[font=footnotesize,labelfont=bf]{caption}
+\captionsetup{skip=4pt}                             % space between figure/table and its caption
+
+% --- paragraph spacing ---
+\setlength{\parskip}{0pt}                           % no extra blank lines between paragraphs
+
+% --- list environments (compact itemize/enumerate) ---
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}                        % removes top/bottom/list-item extra space
+
+% --- equations (be conservative) ---
+\makeatletter
+\g@addto@macro\normalsize{%
+  \setlength{\abovedisplayskip}{4pt}%
+  \setlength{\belowdisplayskip}{6pt}%
+  \setlength{\abovedisplayshortskip}{4pt}%
+  \setlength{\belowdisplayshortskip}{6pt}%
+}
+\makeatother
+
+% --- avoid stretched vertical whitespace on pages ---
+\raggedbottom

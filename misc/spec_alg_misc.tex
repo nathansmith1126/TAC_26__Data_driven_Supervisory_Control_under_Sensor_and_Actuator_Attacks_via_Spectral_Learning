@@ -1,0 +1,344 @@
+% At this point, if we were to directly solve for the transition tuple from the SVD decomposition it would not be natural: the FST representation can only be derived from a natural transition tuple. In Section \ref{subsec:intuition} it was shown that for any invertible matrix, there exists different $\mathrm{pre}, \mathrm{post}$ function pairs that represent a fixed $f_\mathcal{T}$. Analogously, \eqref{eq:P_expansion} and \eqref{eq:S_expansion} showed that the $\mathrm{pre}, \mathrm{post} $ pair defines a different Hankel Factorization and vice-versa. Therefore each $T_{\chi}$ depends on the selected $H_{\Theta}$ factorization. A novel technical contribution of this work is using a change of basis on $P, S$ to ensure the transition tuple representing $f_\mathcal{T}$ is natural.
+
+% Once $H_{\Theta}$ is constructed, it will be factorized into its SVD. This enables us to control the rank of each matrix in the factorization and ensure they are full row and column rank respectively. By convention set $P = U\Omega$ and $S = V'$. The rank of $H_{f_\mathcal{T}}$ and subsequent rank of $H_{\Theta}$ is a lower bound on the state size (number of states) in the observable FST \cite{carlyleRealizationsStochasticFinite1971}. 
+
+% A reduced rank decomposition may be used when 
+
+% \begin{enumerate}
+%     \item $P, S$ are not full row and column rank respectively. 
+%     \item the attacker FST state size is already known;
+%     \item computation complexity is a concern. 
+% \end{enumerate}
+
+
+
+% \subsection{Intuition} 
+% \label{subsec:intuition}
+% The general intuition behind our method to learn the transition tuple that represents the unknown attacker FST relies on a clever factorization of $H_{\Theta}$, that allows us to algebraically solve for each $\mathcal{T}_{\chi}$. First, we will look at an alternate representation of $f_\mathcal{T}$ from a transition tuple $\mathcal{T}$.
+% Consider the following functions $\mathrm{pre} , \mathrm{post} : ( \mathbf{I} \times \mathbf{O} )^* \rightarrow \mathcal{R}^n$ as 
+% \begin{equation}
+% \label{eq:pre_post_def}
+%     \mathrm{pre} ( \chi ) = t_0^T T_{\chi} \text{ and } \mathrm{post} ( \chi ) =  T_{\chi} t_{\infty}.
+% \end{equation}
+% Note that $\mathrm{pre} (\chi)$ is a row vector and $\mathrm{post} (\chi)$ is a column vector. These functions will be very useful when developing the SLSC algorithm because they provide an alternate way to compute $f_\mathcal{T}$. For example, suppose $\chi$ can be decomposed into $\chi = \psi \gamma $ then $f_\mathcal{T}(\chi) = f_\mathcal{T}(\psi \gamma ) = \mathrm{pre} (\psi) \mathrm{post} (\gamma)$. Now, consider the word $\beta = \psi \alpha \gamma$ and observe that $f_\mathcal{T}( \beta )$ can be computed as 
+% \begin{equation*}
+%     f_\mathcal{T}( \beta ) = t_0 T_{\psi} T_{\alpha} T_{\gamma} t_{\infty}^T = \mathrm{pre}(\psi)T_{\alpha}\mathrm{post} (\gamma).
+% \end{equation*}
+% If $f_\mathcal{T}(\beta), \mathrm{pre} (\psi)$, and $\mathrm{post} (\gamma)$ are known then one can easily solve for the matrix $T_{\alpha}$. 
+
+% The trouble is that for any $f_\mathcal{T}$ the $\mathrm{pre}, \mathrm{post} $ functions are not unique. Similarly, many transition tuples $\mathcal{T}$ can define the same $f_\mathcal{T}$. Consequently, for a given FST $\mathcal{A}$, a transition tuple need not be natural to realize $L(\mathcal{A})$. This is very significant for our problem and it is clarified in Lemma \ref{lemma:diff_trans_->_same_f}. 
+
+% \begin{lemma}
+% \label{lemma:diff_trans_->_same_f} 
+% For any transition tuple, $\mathcal{T}$, and invertible matrix $\mathcal{B}$ of proper size, then $\mathcal{T}^{new} = (t_0^B, t_{\infty}^B, \{ T_{\chi}^B \}_{\chi \in \mathbf{I} \times \mathbf{O} } )$ where 
+% \begin{equation}
+% \label{eq:B2new_tuple}
+%     T_{\chi}^{B} = B^{-1} T_{\chi} B \text{, }t_0^{B}= t_0 B \text{, and }t_{\infty}^{B}= B^{-1} t_{\infty}
+% \end{equation}
+% satisfies $f_\mathcal{T}$ = $f_{ \mathcal{T}^{ new } }$.
+% \end{lemma} 
+
+% \begin{proof}
+%     Let $f_\mathcal{T}$ be represented with $\mathrm{pre}, \mathrm{post}$ where $(t_0, t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O} } )$ were used to define such functions. Let $B$ be an invertible matrix of appropriate size and $\mathcal{T}^{new}$ be defined with \eqref{eq:B2new_tuple}. Clearly, we have that for any $\chi \in ( \mathbf{I} \times \mathbf{O} )^*$
+% \begin{equation*}
+%     f_\mathcal{T}(\chi) = t_0 T_{\chi} t_{\infty} = t_0 B B^{-1} T_{\chi} B B^{-1} t_{\infty} = f_{ \mathcal{T}^{ new } }( \chi ). 
+% \end{equation*}
+% Thus, the transition tuple defining $f_\mathcal{T}$ is not unique and $f_\mathcal{T}$ = $f_{ \mathcal{T}^{ new } }$.
+% \end{proof}
+
+% Also, notice that any invertible matrix can also define different $\mathrm{pre}$, $\mathrm{post}$ functions for the same $f_\mathcal{T}$ with the equations below
+
+% \begin{equation}
+% \label{eq:pre_transform}
+%     \mathrm{pre}^{B} (\chi) = \mathrm{pre} (\chi)B = t_0 T_{\chi} B = t_0^{B} T_{\chi}^{B},
+% \end{equation}
+% \begin{equation}
+% \label{eq:post_transform}
+%     \mathrm{post}^{B} (\chi) = B^{-1}\mathrm{post} (\chi) = B^{-1} T_{\chi} t_{\infty} =  T_{\chi}^{B} t_{\infty}^{B}.
+% \end{equation}
+% Thus, fixing $\mathcal{T}$ also fixes the $\mathrm{pre}, \mathrm{post}$ functions and vice versa.
+
+
+% \subsection{Factorization}
+% \label{subsec:factorization}
+% We now demonstrate how factorizing $H_\Theta$ allows us to solve for a transition tuple, $\mathcal{T}$ that realizes $L( \mathcal{A} )$. Let $\mathcal{A}$ be an FST and $\mathcal{T}$ be a transition tuple that realizes $L (\mathcal{A})$. From Lemma \ref{lemma:fst_def_equiv} we know that such a transition tuple exists by construction. Let $\Theta = \Psi \times \Gamma$ be a basis for $H_{ f_\mathcal{T} }$ and $H_z$ contain the subblocks defined with $H_\Theta$. Any full row rank $P$ and full column rank $S$ that satisfy $H_\Theta = PS$ can be represented as
+
+% \begin{equation}
+% \label{eq:P_expansion}
+%     P = 
+%     \begin{bmatrix} 
+%     t_0^T, &
+% \mathrm{pre} (\psi_1)^T, &
+% \dots &
+% \mathrm{pre} (\psi_n)^T
+%     \end{bmatrix}^T
+% \end{equation}
+% \begin{equation}
+% \label{eq:S_expansion}
+%     S =     
+%     \begin{bmatrix} 
+%     t_{ \infty }, &
+% \mathrm{post} (\gamma_1), &  
+% \dots& 
+% \mathrm{post} (\gamma_m) &
+%     \end{bmatrix}
+% \end{equation}
+% where each $(\psi_i,\gamma_k) \in \Psi \times \Gamma$. It is helpful to interpret $H_{\Theta}$ in this way because it illuminates the relationship between $\mathcal{T}$, $\mathrm{pre}$, $\mathrm{post}$ and $H_\Theta$ Observe that \eqref{eq:pre_transform}, through \eqref{eq:S_expansion} show that a factorization fixes $ \mathrm{pre}, \mathrm{post}$ along with the matrices defining $f_\mathcal{T}$. 
+ 
+%  We can then use this factorization of $H_{\Theta}$ and the $H_\chi$ subblocks to solve for each array in the transition tuple. Observe that for any $\chi \in \mathbf{I} \times \mathbf{O}$ and $(\psi,\gamma) \in \Psi \times \Gamma$, 
+
+% \begin{equation*}
+%     H_{\chi}(\psi, \gamma ) = \mathrm{pre} (\psi)T_{\chi}\mathrm{post} (\gamma).
+% \end{equation*}
+% This can be extrapolated to show that we have 
+% \begin{equation*}
+%     H_{\chi} = PT_{\chi}S
+% \end{equation*}
+% We can then use the left and right pseudo inverses of $P$ and $S$ respectively to solve for the transition tuple $\mathcal{T}$ with
+% \begin{equation}
+% \label{eq:trans_solver}
+%    T_{\chi} = P^L H_{\chi} S^R \text{ ,  } t_0 = P(1,:) \text{ ,  } t_{\infty} = S(:,1).
+% \end{equation}
+% where $P^L$ and $S^R$ denote the left and right pseudoinverse of $P, S$ respectively. It is important to note that \eqref{eq:trans_solver} only holds if the selected mask is a basis and $P, S$ are full column and row rank respectively. We will factorize $H_\Theta$ with SVD to ensure both $P, S$ are full rank. By convention set $P = U\Omega$ and $S = V'$. The rank of $H_{f_\mathcal{T}}$ and subsequent rank of $H_{\Theta}$ is a lower bound on the state size (number of states) in the observable FST \cite{carlyleRealizationsStochasticFinite1971}. This process is formalized with the following theorem. 
+
+% \begin{theorem}
+%     \label{theorem:factorization2trans_tuple}
+%     Let $\mathcal{A}$ be an FST and $\mathcal{T}$ be a transition tuple that realizes $L (\mathcal{A})$. Assume $\Theta$ is a basis for $H_{ f_\mathcal{T} }$. Given any full rank factorization of $H_{\Theta}$,  $(P, S)$, and $H_z$ then \eqref{eq:trans_solver} provides a transition tuple $\mathcal{T}'$ such that $f_\mathcal{T'} = f_\mathcal{T}$. 
+% \end{theorem}
+
+% \begin{proof}
+% Let $\mathcal{A}$, $\mathcal{T}$, $\Theta$, $(P, S)$, and $H_z$ be defined as above. From Lemma \ref{lemma:fst_def_equiv} we know that such a transition tuple exists by construction. The proof follows immediately from Lemma 2 in \cite{balleSpectralLearningWeighted2014} where we equate the FST alphabet to a weighted finite automaton alphabet and set the weight of every possible transition to 1. 
+% \end{proof}
+
+
+% At this point, if we were to directly solve for the transition tuple from the SVD decomposition it would not be natural: the FST representation can only be derived from a natural transition tuple. In Section \ref{subsec:intuition} it was shown that for any invertible matrix, there exists different $\mathrm{pre}, \mathrm{post}$ function pairs that represent a fixed $f_\mathcal{T}$. Analogously, \eqref{eq:P_expansion} and \eqref{eq:S_expansion} showed that the $\mathrm{pre}, \mathrm{post} $ pair defines a different Hankel Factorization and vice-versa. Therefore each $T_{\chi}$ depends on the selected $H_{\Theta}$ factorization. A novel technical contribution of this work is using a change of basis on $P, S$ to ensure the transition tuple representing $f_\mathcal{T}$ is natural.
+
+% % Once $H_{\Theta}$ is constructed, it will be factorized into its SVD. This enables us to control the rank of each matrix in the factorization and ensure they are full row and column rank respectively. By convention set $P = U\Omega$ and $S = V'$. The rank of $H_{f_\mathcal{T}}$ and subsequent rank of $H_{\Theta}$ is a lower bound on the state size (number of states) in the observable FST \cite{carlyleRealizationsStochasticFinite1971}. 
+
+% % A reduced rank decomposition may be used when 
+
+% % \begin{enumerate}
+% %     \item $P, S$ are not full row and column rank respectively. 
+% %     \item the attacker FST state size is already known;
+% %     \item computation complexity is a concern. 
+% % \end{enumerate}
+
+% \begin{example}
+% The SVD factorization of $H_\Theta$ for the example in Example \ref{ex:hankle_basis} is 
+
+% \begin{equation*}
+%  P = U \Omega =
+%     \begin{bmatrix}
+%  -1.29 & 1.15 \\ 
+%  -1.29 & -0.58 \\
+%  -1.29 & -0.58
+%     \end{bmatrix}
+% \end{equation*}
+
+% \begin{equation*}
+%  S = V' =
+%     \begin{bmatrix}
+%  -0.78 & -0.26 & -0.26  &-0.52 \\ 
+%  0 & 0.58 & 0.58 & -0.58
+%     \end{bmatrix}
+%     .
+% \end{equation*}
+% \end{example}
+% \subsection{natural Factorization}
+% \label{subsec:determ_fact}
+% After $H_{\Theta}$ is decomposed into $P,S$ with SVD we will derive a matrix $B$ to obtain 
+% \begin{equation*}
+%     P_{new} = PB^{-1} \text{ ,  } S_{new} = BS.
+% \end{equation*}
+% This new factorization will force the matrices in \eqref{eq:trans_solver} to be natural and illuminate the FST structure.
+
+% \begin{definition}
+% \label{def:natural_fact}
+% A factorization $(P, S)$ is \emph{natural} if $P$ is natural and $S$ is binary. 
+% \end{definition}
+
+% The derivation of $B$ will be completed in several steps. First, we will show that a natural $H_{\Theta}$ factorization is an equivalent condition for a NTTin Section \ref{subsubsec:equiv_determ}. If the matrices are not natural, we cannot easily identify the FST structure. By Lemma \ref{lemma:fst_def_equiv}, we know that a NTTmust exist representing the attacker FST and its language. Then, in Section \ref{subsubsec:factor_adj}, the existence of a natural Factorization $(P, S)$ will be proved and $B$ will be derived using the original SVD factorization.
+
+% \subsubsection{Equivalent Condition for natural transition tuple}
+% \label{subsubsec:equiv_determ}
+% When learning the attacker FST, it is difficult to directly enforce the learned transition tuple to be natural. This led us to develop an equivalent condition for natural transition matrices that is easier to obtain.
+
+% \begin{theorem}
+% \label{theorem:equiv_binary}
+% Let $\mathcal{A}$ be an FST and $\mathcal{T}'$ be a transition tuple that realizes $L (\mathcal{A})$. Given a basis $\Theta$ for $H_{ f_{\mathcal{T}'} }$ and ($P, S$) a full rank factorization on $H_\theta$. The transition tuple $(t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O} })$ derived from the above factorization with \eqref{eq:trans_solver}
+% %\todo{use eqref}
+% is natural if and only if the pair $(P, S)$ induces a natural Factorization on $H_{\Theta}$. 
+% \end{theorem}
+
+% \begin{proof}
+% % Both directions of this proof will use the fact that deterministic matrix composition is still deterministic and the correspondence between Hankel Factorization, $\mathrm{pre}, \mathrm{post}$ functions, and Transition Matrices. Left to right because the outputs of $\mathrm{pre}, \mathrm{post} $ will be deterministic since they are defined with transition matrix composition. This leads $P$ to be deterministic and $S$ to be binary as they are simply a concatenation of $\mathrm{pre} , \mathrm{post} $ function evaluations respectively. Right to left is proven with contradiction. 
+% ($\Longrightarrow$) Let $\mathcal{A}$, $\mathcal{T}$, and $\Theta$ be as defined above. Assume $\mathcal{T}$ is natural. Hence, for any $\chi \in (\mathbf{I} \times \mathbf{O})^* $ we have that $\mathrm{pre} (\chi)$ will be a natural vector and $\mathrm{post} (\chi)$ will be binary because these functions are all compositions of the matrices above. Therefore, $(P, S)$ is natural because it is simply the concatenation of $\mathrm{pre}, \mathrm{post} $ over $\Theta \subset ( \mathbf{I} \times \mathbf{O} )^* \times ( \mathbf{I} \times \mathbf{O} )^*$. (see \eqref{eq:S_expansion}).
+% %\todo{Use $k+1$ instead of $n$?}
+
+% ($\Longleftarrow$) Now, suppose $(P, S)$ is a natural Factorization on $H_\Theta$. We will proceed using contradiction. If $t_0 \neq e_j$ for some $j \in \mathbf{N}$ then the first row of $P$ will not be natural. Similarly, if $t_{\infty}$ is not binary then the first column of $S$ will not be binary. Thus, in either case the factorization $(P, S)$ is not be natural. 
+
+
+% Lastly, assume there exists $\chi \in \mathbf{I} \times \mathbf{O} $ and $j \in \mathbf{N}$ 
+% % \todo{use works}
+% such that the jth row of $T_{\chi}$ is not natural and that $\chi \in \Phi$. The last assumption simply requires that we have observed $\chi$ while sampling the FST. Let $\chi_n$ and $j$ be as such. Let $\chi_1 \dots \chi_k \chi_n \in L( \mathcal{A})$ where each $T_{\chi_s}$ with $1 \leq s \leq k$ is natural. In other words, $\chi_n$ is the first reachable letter in $\mathcal{A}$ with a matrix that is not natural. Such a word exists by assumption.
+% % Without loss of generality assume for any word of the form, $\chi_1 \dots \chi_k \chi_n$, accepted by $f_\mathcal{A}$ that we have $T_{ \chi_{s} }$ is deterministic for $1 \leq s \leq k$. In other words, $\chi_n$ is the first reachable message in $f_\mathcal{A}$ with a nondeterministic transition matrix. 
+
+% Observe that if $\chi_1 \dots \chi_k \chi_n \in L(\mathcal{A})$ then $\mathrm{pre} (\chi_1 \dots \chi_k) = e_j$. This is because their transition matrices and $t_0$ (1st row of P) are natural. Thus, the row of $P$ given by $ \mathrm{pre}( \chi_1 \dots \chi_k \chi_n) =\mathrm{pre} (\chi_1 \dots \chi_k)T_{\chi_{n}}$  will be unnatural because it is simply the $j$th row of $T_{\chi_{n}}$. This violates our natural Factorization assumption. therefore, the transition tuple must be natural.  
+% \end{proof}
+
+% \subsubsection{Factorization Adjustment}
+% \label{subsubsec:factor_adj}
+
+% This section shows how to transform $P, S$ to a natural equivalent. Once this step is completed the transition tuple extracted with \eqref{eq:trans_solver} will be natural. Hence, our attacker's structure will be easily understood. In order to analytically enforce a natural Factorization on $H_{\Theta}$, we must prove that such a factorization exists. It will easily follow from our prior results.
+% \begin{lemma}
+%     \label{lemma:det_fact_existence}
+%     If $\Theta$ is a basis for observable FST $\mathcal{A}$ then there exists a natural Factorization of $H_\Theta$.
+% \end{lemma}
+% \begin{proof}
+%     Let $\Theta$ and $\mathcal{A}$ be as such. By Lemma \ref{lemma:fst_def_equiv} there exists a NTT that realizes $L( \mathcal{A} )$. Theorem \ref{theorem:factorization2trans_tuple} showed that a factorization on $H_\Theta$ derived from a NTT will also be natural. Hence, such a factorization exists. 
+% \end{proof}
+
+% A Lemma will now be introduced, showing a unique transformation between two different full rank factorizations. This will allow us to solve for the natural Factorization from the original SVD factorization. 
+
+% \begin{lemma} 
+% \label{lemma:factor}
+% Let $H \in \mathbf{R}^{n \times m}$ have rank $r$ with two different full rank factorizations, $(P,S), (P_1, S_1) $. Then, there exists a unique matrix $B$ such that $P_{1} = PB^{-1}$, $S_{1} = BS. $
+% \end{lemma}
+
+% \begin{proof}
+% Let $H, (P, S)$, and $(P_1, S_1)$ be as such. First, we will show $P_{1} = PA$ and $S_{1} = BS $ for some $B, A$ because $P, P_1$ span the same subspace of $\mathbf{R}^n$. Then, $AB=I$ will be derived from the algebra below. By definition, we have 
+% \begin{equation}
+% \label{eq:factor}
+%     H = P_1 S_1 = PS.
+% \end{equation}
+% Since the columns in $P, P_1$ form bases for the column space of $H$ and share the same rank, we have that $P, P_1$ generate the column space of $H$.  Hence, each column in $P_1$ can be expressed as a linear combination of the columns in $P$ and vice-versa. This combination is unique because $P, P_1$ are both full column rank. Therefore, there exists a unique matrix $A$ such that $P_{1} = PA$. An identical argument with the row space of $H$ shows the unique existence of $B$ with $S_{1} = BS $. Now, \eqref{eq:factor} can be rewritten as $ H = P_1 S_1 = PABS = PS$. This implies that $AB=I$, $A = B^{-1}$ and uniqueness immediately follows. 
+% \end{proof}
+
+% % Lemma \ref{lemma:det_fact_existence} showed a natural Factorization exists because the transition tuple represent an observable FST. Furthermore, the unique existence of a linear transformation relating such a natural Factorization and the SVD factorization is given in Lemma \ref{lemma:factor}. These facts will illustrate why $B$ transforms $P, S$ into their natural equivalents. 
+
+% Lemma \ref{lemma:factor} proved that a unique linear transformation can be used to map the SVD factorization to the natural Factorization whose existence was proven in Lemma \ref{lemma:det_fact_existence}; this transformation is found with the following procedure. After $H_{\Theta}$ is factored into $(P, S)$ extract each linear independent row, $p_i$, of $P$. Then vertically concatenate these row vectors into a square matrix, $B$. In other words, set 
+% \begin{equation}
+% \label{eq:b_construct}
+%     B = 
+%     \begin{bmatrix}
+%         p_1^T &  
+%         p_2^T &  
+%         \dots &  
+%         p_r^T
+%     \end{bmatrix}^T
+% \end{equation}
+%  where $r$ is the rank of $H_{\Theta}$. This transformation will produce a new natural Factorization with $P_{new} = PB^{-1} \text{ ,  } S_{new} = BS$. A similar procedure can be completed with the columns of $S$. This result is summarized in the theorem below. 
+
+%  \begin{theorem}
+%      \label{theorem:fact2binary_fact}
+%     Let $\mathcal{A}$ be an FST and $\mathcal{T}$ be a transition tuple that realizes $L (\mathcal{A})$. Assume $\Theta$ is a basis for $H_{ f_\mathcal{T} }$.  Let $\{ p_1, p_2, \dots p_r \}$ contain the linearly independent rows of $P$ and  
+%      \begin{equation*}
+%     B = 
+%     \begin{bmatrix}
+%         p_1^T &  
+%         p_2^T &  
+%         \dots &  
+%         p_r^T
+%     \end{bmatrix}^T
+%     \end{equation*}
+%     where $\mathrm{rank}(H_{\Theta}) = \mathrm{rank}(H_{f_\mathcal{T}}) = r$. Then the new factorization defined by $P_{new} = PB^{-1} \text{ ,  } S_{new} = BS$ will be natural. 
+%  \end{theorem}
+
+% % \todo{include it in the proof?}
+
+% \begin{proof}
+%     \label{proof:B_construct}
+%     Let $\mathcal{A}$, $\mathcal{T}, \Theta,$ and $(P, S)$ be defined as above and $P_{new}, S_{new}$ be a natural Factorization of $H_{\Theta}$. Such a factorization exists by Lemma \ref{lemma:det_fact_existence}. From Lemma \ref{lemma:factor} we know there exists an invertible $B$ with $P_{new}B=P$. Let $B$ be as such. 
+
+%     Observe that each row in $P_{new}$ is a standard basis vector, $e_i$. Hence, each row in $P$ is one of the $r$ rows in $B$. Thus, the matrix $P$ is entirely comprised of the rows in $B$ and vice-versa. Moreover, there are only $r$ different rows in $P$. The rest are repeats. We have now proved that \eqref{eq:b_construct} yields a natural Factorization. This completes the proof. 
+% \end{proof}
+
+% \begin{example}
+% \label{ex:COB_matrix}
+% Returning to our running example introduced in Example \ref{ex:fst_sup_control_example_w_attack}, the transformation, $B$, used to enforce determinism on $(P, S)$ is obtained with the rows of $P$ as 
+% \begin{equation*}
+% B = 
+%     \begin{bmatrix}
+%          -1.29 & 1.15 \\ 
+%          -1.29 & -0.58 
+%     \end{bmatrix}.
+% \end{equation*}
+% This transformation provides the following new factorization;
+% \begin{equation*}
+%  P_{new} = PB^{-1} = 
+%     \begin{bmatrix}
+%  1 & 0 \\ 
+%  0 & 1 \\
+%  0 & 1
+%     \end{bmatrix}
+% \end{equation*}
+
+% \begin{equation*}
+%  S_{new} = BS = 
+% \begin{bmatrix}
+% 1 & 1 & 1  & 0 \\ 
+% 1 & 0 & 0 & 1
+% \end{bmatrix}.
+% \end{equation*}
+% Finally, we can apply \eqref{eq:trans_solver} to determine the transition tuple for every $\gamma \in \mathbf{I} \times \mathbf{O} $. The transition tuple defining the actuator attacker is found to be 
+% \begin{equation*}
+%  T_{\gamma_1 } = T_{\gamma_2 } = P_{new}^L H_{\gamma_{1,2}} S_{new}^R 
+%     \begin{bmatrix}
+%  0 & 1 \\ 
+%  0 & 0 
+%     \end{bmatrix},
+% \end{equation*}
+% \begin{equation*}
+% T_{\gamma_3 } = P_{new}^L H_{\gamma_{3}} S_{new}^R 
+%     \begin{bmatrix}
+%  0 & 0 \\ 
+%  1 & 0 
+%     \end{bmatrix}
+%     ,
+% \end{equation*}
+% \begin{equation*}
+%     t_0 =   
+%     \begin{bmatrix}
+%              1 & 0 
+%     \end{bmatrix}
+%      \text{ ,  }   
+%      t_{\infty} =   
+%     \begin{bmatrix}
+%              1 \\ 
+%              1 
+%     \end{bmatrix}
+% \end{equation*}
+% The attacker FST structure can be easily extracted from these matrices. This would not be possible without the change of basis transformation, $B$. Note that some state labels can be "reshuffled" during this process, but the FST structure will not change.
+% \end{example}
+
+% We finish by combining these findings with the encompassing theorem that presents a technique for deriving attacker FST models from a sufficient basis.
+% \begin{theorem}
+%     \label{theorem:summary}
+%     Let $\mathcal{A}$ be an observable FST. Assume $\mathcal{A}$ has been sufficiently sampled to obtain $\Theta$ as a basis for $\mathcal{A}$ and the corresponding $H_z$ matrix. Then the SLSC algorithm provides an FST $\mathcal{A}'$ that is equivalent to $\mathcal{A}$.
+% \end{theorem}
+% \begin{proof}
+%     Let $\mathcal{A}$ and $\Theta$ be as above. Let $(P, S)$ be a full rank factorization from SVD. Lastly, let $\mathcal{T}'$ be a transition tuple that realizes $L(\mathcal{A})$. Theorem \ref{theorem:fact2binary_fact} showed we can solve for the natural Factorization of $H_\Theta$. We proved that this natural Factorization provides a NTT $\mathcal{T}$ from \eqref{eq:trans_solver} such that $f_\mathcal{T} = f_\mathcal{T'}$ in Theorem \ref{theorem:factorization2trans_tuple} and Theorem \ref{theorem:equiv_binary}. From Lemma \ref{lemma:fst_def_equiv} we know that $\mathcal{T}$ also realizes realizes $L(\mathcal{A})$ since $\mathcal{T}'$ realizes $L(\mathcal{A})$. Let $\mathcal{A}'$ be the FST derived from $\mathcal{T}$. Then by construction $\mathcal{A}'$ is equivalent to $\mathcal{A}$.
+% \end{proof}
+
+% \begin{algorithm}[b]
+% \caption{Spectral Learning for Supervisory Control}
+% \label{algorithm:SPSC}
+% \begin{algorithmic}[1]
+% \Require{ A basis $\Theta = (\Psi, \Gamma)$ and corresponding $H_z$ for an observable FST $\mathcal{A}$.}
+% \State{Obtain factorization $(P, S)$ from SVD where $P = U \Omega$ and $S = V$.}
+% \State{Extract linearly independent rows, $p_i$, from $P$ and build the matrix  
+%     \begin{equation*}
+%     B = 
+%     \begin{bmatrix}
+%         p_1^T &  
+%         p_2^T &  
+%         \dots &  
+%         p_r^T
+%     \end{bmatrix}^T
+%     \end{equation*}
+%     }
+% \State{Solve for natural Factorization $(P, S)$ with $P_{new} = PB^{-1} \text{ , and } S_{new} = BS$.}
+% \State{Solve for NTT that realizes $L(\mathcal{A})$ with $T_{\chi} = P_{new}^L H_{\chi} S_{new}^R \text{ , for all $\chi \in \mathbf{I} \times \mathbf{O} $,  } t_0 = P_{new}(1,:) \text{ , and } t_{\infty} = S_{new}(:,1)$.}
+% \State{Use NTT to obtain $\mathcal{A}'$ that is equivalent to $\mathcal{A}$.}
+% \end{algorithmic}
+% \end{algorithm}

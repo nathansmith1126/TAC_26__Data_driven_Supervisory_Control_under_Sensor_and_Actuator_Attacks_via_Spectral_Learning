@@ -1,0 +1,105 @@
+\section{Detailed response for Reviewer 15}
+
+% Reviewer 15 felt the paper was well written, but raised some minor concerns that were easily addressed in the updated manuscript. Most of the concerns raised were typos, but they expressed a valid concern regarding the results of Section \ref{sec:tl_study} and \ref{sec:simulation_results}. They felt the significance of Algorithms \ref{algorithm:SPSC} and \ref{algorithm:Sup_syns_w_attack} were not adequately discussed. We felt these comments were justified and have since added more discussion to these sections to explain such results; supervisor synthesis through Openfst and SVD required the most computation time. 
+
+\subsection{General comments}
+\rev{This reviewer finds the paper well-written and interesting but thinks the following items should be addressed prior to publication:}
+
+Thank you for your kind words and constructive feedback. 
+
+\subsection{Minor comments}
+\rev{Minor mistakes were found in the Introduction and Examples.}
+
+\rev{The Stuxnet Worm is incorrectly referred to as the Stuxton Worm in this paper.} 
+    
+\rev{In Fig. 4, there seems to be an error in transition $\gamma_3$. Presumably, the attacker is in State 1, receives input $\alpha_1$ and produces output $\alpha_2$, which is not a valid transition.}
+    
+\rev{In Example 4, the $H_{\gamma 3}$ matrix should have a $\gamma_1$ row matching the $\gamma_2$ row. The set of recorded words had 8 entries, so this fix would account for the missing 3 entries.} 
+
+Thank you for thoughtfully reading the manuscript and finding these typos. They were addressed thanks to your attention to detail.
+
+\rev{Please comment on the scalability of the approach and the significance of the tables showing the average run times (Table I and Table III). The algorithm's average run time seems less important than the amount of time it would take to obtain a sufficient data set to produce a mask of the attacker behavior. It would be valuable to discuss the feasibility of obtaining such a mask.}
+    
+Thank you for the comment. To our understanding, this comment refers to the need for two features in the manuscript;   
+\begin{enumerate}
+    \item an analytical procedure to map an arbitrary set of attacks $\mathcal{D}$ to a sufficient set of matrices $H_z$,
+    \item a means of evaluating the computational efficiency of such a procedure. 
+\end{enumerate}
+Here, a sufficient $H_z$ has no false positives or false negatives and the matrix $H_\Theta \in H_z$ has a rank equal to the state size of the unknown FST attacker. 
+
+Yes, this is indeed a valid concern and a problem worth investigating. However, this is beyond the scope of our SLFST Algorithm and contributions. The SLFST Algorithm maps a sufficient $H_z$ to an FST model. This FST model captures all the behavior patterns exhibited with $H_z$. We do not consider the problem of mapping the sample set $\mathcal{D}$ to $H_z$. In our opinion, this problem is very challenging and is worthy of its own manuscript. This is because we do not have a mechanism for controlling which samples are specifically recorded from the attacker. For reference, the SLFST algorithm is provided below. 
+
+\begin{algorithm}[H]
+\caption{Spectral learning for finite state transducers (SLFST)}
+\begin{algorithmic}[1]
+\Require{A basis $\Theta = (\Psi , \Gamma)$ and corresponding $H_z$ from $\mathcal{D} \subset L(\mathcal{A})$.}
+\Ensure{An FST model $\mathcal{A}'$ that is equivalent to $\mathcal{A}$.}
+\State{Obtain decomposition $(P, S)$ from SVD where $P = U \Omega$ and $S = V$.}
+\State{Extract linearly independent rows, $p_i$, from $P$ and build the matrix  
+    \begin{equation*}
+    B = 
+    \begin{bmatrix}
+        p_1^T &  
+        p_2^T &  
+        \dots &  
+        p_r^T
+    \end{bmatrix}^T
+    \end{equation*}
+    }
+\State{Solve for natural decomposition $(P, S)$ with $P_{new} = PB^{-1}$ and $S_{new} = BS$.}
+\State{Solve for NTT that realizes $L(\mathcal{A})$ with 
+$$T_{\chi} = P_{new}^L H_{\chi} S_{new}^R \quad \text{for all } \chi \in \mathbf{I} \times \mathbf{O},$$ 
+$$t_0 = P_{new}(1,:) \quad \text{and} \quad t_{\infty} = S_{new}(:,1).$$}
+\State{Use NTT to obtain $\mathcal{A}'$ that is equivalent to $\mathcal{A}$ with the procedure outlined in Lemma 1.}
+\end{algorithmic}
+\end{algorithm}
+
+
+\rev{It would be helpful to discuss what types of attacker can be modeled using this framework, as well as which types of attacker models can be negated by a supervisor. For example, the FST in Example 1 seems to be nondeterministic, but all example attackers had deterministic behavior.}
+
+We thank you for your comment. To our understanding, there are two concerns raised with this comment and they are listed below.
+\begin{enumerate}
+    \item What kind of attackers can be modeled with the FST framework and how do they capture nondeterministic behavior?
+    \item What kind of attackers can be negated by a supervisor?
+\end{enumerate}
+
+First, we will address the former. Any attacker whose temporal behavior is captured by an FST can be modeled with this framework. The formal definition of an FST is given below. 
+\begin{definition}
+\label{def_resp_letter:fst}
+A finite-state transducer (FST) is a tuple $(\mathbf{S}, \mathbf{s_0}, \mathbf{I}, \mathbf{O}, \mathbf{Trans}, \allowbreak \mathbf{S_f})$ where
+\begin{itemize}
+  \item $\mathbf{S}$ is a finite set of states;
+  \item $s_0 \in \mathbf{S}$ is the initial state;
+  \item $\mathbf{I}$ is a finite set of non-empty input symbols that contains the empty symbol $\varepsilon$;
+  \item $\mathbf{O}$ is a finite set of non-empty output symbols that contains $\varepsilon$;
+  \item $\mathbf{Trans} \subseteq \mathbf{S} \times \mathbf{I} \times\mathbf{O} \times \mathbf{S}$ is a transition relation;
+  \item $(s, \epsilon, \epsilon, s) \in \mathbf{Trans}$ for all $s \in \mathbf{S}$;
+  \item $\mathbf{S_f} \subseteq \mathbf{S}$ is a set of final states.
+\end{itemize}
+\end{definition} 
+We call $\mathbf{I} \times \mathbf{O}$ the \emph{alphabet} of the FST. The Kleene Star of an alphabet $\mathbf{I} \times \mathbf{O}$ is defined as $(\mathbf{I} \times \mathbf{O})^* = \{\chi_1 \ldots \chi_n \mid \chi_1, \ldots, \chi_n \in \mathbf{I} \times \mathbf{O}, n \in \mathbb{N} \}$; by convention, $(\varepsilon, \varepsilon) \in (\mathbf{I} \times \mathbf{O})^*$. A \emph{path} of an FST is defined as a sequence of transitions $\{(s_{k}, i_k, o_k, s_{k+1} )\}^n_{k = 1}$ where $(s_{k}, i_k, o_k, s_{k+1}) \in \mathbf{Trans}$ for all $1 \leq k \leq n$ and $s_{1} = \mathbf{s_0}$. 
+An FST path is \emph{accepted} if $s_{{n+1}} \in \mathbf{S_f}$
+When an FST receives $i_1 i_2 \dots i_n \in \mathbf{I}^*$ as an input word there are several paths the FST can take. Hence, it will nondeterministically generate an output word $o_1 o_2 \dots o_n \in \mathbf{O^*}$.  In other words for the same input word the output word of the FST need not be unique. In the context of attacks, an actuator attacker FST could send a variety of possible output words to the plant after receiving the same input word from the supervisor.  Similarly, a sensor attacker could send a variety of possible output words to the supervisor after receiving the same input word from the plant. 
+
+The FST from Example 1 is provided below for reference to illustrate an example of the nondeterminist behavior. 
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.2\linewidth]{figures/nondeterm_FST.jpg}
+  \caption{\small An Example FST.}
+  \label{fig_resp_letter:observable_fst} 
+\end{figure}
+If the FST receives $i_1 i_2$, it will nondeterministically output either $o_1 o_3$ or $o_1 o_2$; both are valid output words. 
+
+As discussed in [Wang et al., 2023], the FST is capable of representing a broad class of history-dependent attacks. These attacks include, but are not limited to denial-of-service, replacement, deletion, and insertion. \textbf{Section 2 has been updated to reflect this discussion and further details are provided in [Wang et al., 2023].} 
+
+Regarding the latter comment about conditions for a resilient supervisor, we find that if the attackers, the desired language and the plant collectively satisfy a specific condition then a resilient supervisor exists. This condition involves the linear composition of the attack models and the desired language of the plant. More precisely, if
+\begin{equation*}
+    \label{eq:thm-both-attack-2}
+L(\mathcal{A'}_a^{-1} \circ \mathcal{A'}_a \circ \mathcal{M}_\mathcal{K} \circ \mathcal{A'}_s \circ \mathcal{A'}_s^{-1}) \cap L(\mathcal{P}) = \mathcal{K}.
+\end{equation*}
+holds, then a resilient supervisor exists. Here, $\mathcal{A}_a$ and $\mathcal{A}_s$ represent the actuator and sensor attackers respectively. The plant FST is given by $\mathcal{P}$. The desired language of the plant is $\mathcal{K}$ and $L( \mathcal{M_K} ) = \mathcal{K}$. The symbol $\circ$ represents FST composition and $^{-1}$ denotes FST inverse. More details are provided in [Wang et al., 2023]. To the best of our knowledge there are no other conditions relating to a resilient supervisor's existence within the FST based supervisory control loop. 
+
+    \begin{enumerate}
+    \item Wang, Yu, et al. "Attack-resilient supervisory control of discrete-event systems: A finite-state transducer approach." \textit{IEEE Open Journal of Control Systems} 2 (2023): 208-220. 
+
+\end{enumerate}

@@ -1,0 +1,59 @@
+The authors suggest a framework for control of unknown attacks,
+both attacking the sensors and actuators. The framework is based on the
+use of finite transducers. Although the paper may contain potentially
+publishable material, I am not able to evaluate it based on the current
+write up. Unfortunately I had to stop reading on page 6 because the
+presentation is unclear and too vague to understand the thoughts of the
+authors. The authors are kindly ask to carefully rewrite the manuscript
+and precisely define and explain all the technical terms.
+
+I will provide some comments on the first parts I was able to follow.
+=====================================================================
+
+First of all the problem sounds as if the supervisor should block the
+system as soon as a problem is detected. This is not how the supervisor
+should be designed or is designed in the literature. There the point of
+the supervisor is to keep the system as much alive as possible, perhaps
+restricting its behavior but not terminate the whole process -- which
+may, in fact, be the goal of the attacker.
+
+The authors define transducers but basically used them as automata over
+an alphabet IxO. It seems that except for the composition of the events
+in the definition of a language of the closed loop, the real power of
+transducers is never used and they are used/seen as classical automata.
+I would like to see the point justifying the use of transducers rather
+than automata over the alphabet IxO. Also you repeat twice that the
+empty transition is possible in every state.
+
+In Definition 2 the notion of observable transducer is defined. In
+terms of automata and transducers the notion of determinism is more
+suitable in this context. An observable automata usually means that
+there are no
+unobservable events in the action set.
+
+What is "f" in Definition 3 and below it? Do you mean "f_L"?
+
+What is SVD? The abbreviation is undefined.
+
+In Definition 6 what is T_{X_i} and how is it defined. It later seems
+to be a kind of matrix but this has to be made clear and precise in the
+difinition. 
+
+Lemma 2 is kind of obvious once you remind the reader that you consider
+only observable/deterministic models. You may also simplify the
+notation by the assumption that the set of states S consists of states
+{1,...,n}, removing the unnecessary bijection N that only confuses the
+proof.
+
+Because of undefined notions of T_X Definition 8 is too vague to be
+understood. Example 5 is not helpful in its current form at all (the
+definitions of the particular pre and post are missing, as well as the
+initial and accepting states). Considering that all the involved
+matrices and vectors are (supposed to be) binary, how can one obtain
+something like the matrices of Example 5? In addition, P = U\Omega and
+S=V' does not make sense because there are no notions of U, \Omega, and
+V' defined in the paper. This part is too unclear to me and I had to
+give up reading here.
+
+In my opinion, the paper has to be carefully revised and clearly
+presented before the content may be evaluated for possible publication.

@@ -1,0 +1,176 @@
+\section{Problem Formulation}
+\label{sec:problem_form}
+
+\begin{mdframed}
+I am concerned about this section. It reads more like an introduction instead of a technical problem formulation. For the right level of technicality, see the problem formulation in the Journal paper.
+\end{mdframed}
+
+% \newcommand{ \astates }{ \mathbf{S} }
+% \newcommand{ \ainit }{ \mathbf{s_0} }
+% \newcommand{ \afinal }{ \mathbf{ s_{final} } }
+% \newcommand{ \ainputs }{\mathbf{I}}
+% \newcommand{ \aoutputs }{\mathbf{0}}
+% \newcommand{ \atransitions }{ \mathbf{Trans} }
+
+The big picture goal with supervisory control is to restrict the plant to a desired set of paths in a discrete transition system \cite{ramadgeSupervisoryControlClass1987, yooGeneralArchitectureDecentralized2002}.
+The interactions between supervisor and plant are often subject to sensor and actuator attacks that aim to stealthily lead the plant on undesired paths \cite{carvalho2016detection, carvalho2018detection}. 
+% \todo{We have not talked about K yet.}
+Consequently, the construction of a resilient supervisor that negates attacks requires an understanding of the attackers themselves. A history of attacks may provide such an understanding. We focus on the following problem: how can one learn a model for the attacker in a CPS system from a history of attacks? Our Spectral Learning for Supervisory Control (SLSC) algorithm shows that we can learn the attacker's FST representation from a sample of attacks. 
+
+% \begin{definition}
+%     \label{def:trans_tuple}
+%     Let $\mathcal{A} = (\mathbf{S}, \mathbf{s_0}, \mathbf{I}, \mathbf{O}, \mathbf{Trans}, \allowbreak \mathbf{S_F})$. The alternate definition for $\mathcal{A}$ is given by a transition tuple $ ( t_0,  t_{\infty}, \{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}}, N )$ where 
+%     \begin{itemize}
+%         \item $N$ is a bijective labeling map from $\mathbf{S}$ to $\{1, 2, ..., | \mathbf{S} | \}$ used to label the states as integers. 
+    
+%         \item $\{ T_{\chi} \}_{\chi \in \mathbf{I} \times \mathbf{O}} $ is a set of transition matrices where each $T_{\chi} \in \mathbb{R}^{| S | \times | S | }$. More precisely, $e_{ N(s_i) } T_{ \chi } = e_{ N(s_f) } $ if $(s_i, i, o, s_f) \in \mathbf{Trans}$ where $\chi = (i,o)$ and $e_{ N(s_i) } T_{ \chi } = 0_v $ otherwise. 
+        
+%         \item $t_0 \in \mathbb{R}^n $ is a row vector defining the initial state given by $t_0 = e_{ N(s_0) }$;
+        
+%         \item $t_{\infty} \in \mathbb{R}^n$ defines the final states with $e_{ N(s) } t_{\infty} = 1$ if $s \in \mathbf{S_f} $. Otherwise, $e_{ N(s) } t_{\infty} = 0$.
+%     \end{itemize}
+% \end{definition}
+
+% Each transition tuple, $\mathcal{T}$ defines a map $f_\mathcal{T}: \Sigma^* \rightarrow \{0,1\}$ as $f_\mathcal{T}( \chi_1\chi_2...\chi_n ) = t_0^T T_{\chi_1} T_{\chi_2} \dots T_{\chi_n} t_{ \infty }$. The FST given by a transition tuple is said to accept a word $ \chi_1\chi_2...\chi_n \in (\mathbf{I}, \mathbf{O})^* = \Sigma^*$ if $f_\mathcal{T}( \chi_1\chi_2...\chi_n ) = 1$. Similarly, $f_\mathcal{A}: \Sigma^* \rightarrow \{0,1\}$ for an FST $\mathcal{A}$, is defined by $f_\mathcal{A}(\chi) = 1$ if and only if  $\chi \in L(\mathcal{A})$. The equivalence between \ref{def:fst} and \ref{def:trans_tuple} is formalized in the lemma below. The proof will immediately follows from matrix multiplication. 
+
+% \begin{lemma}
+% \label{lemma:fst_def_equiv}
+% Let $\mathcal{A}$ be an observable FST and $\mathcal{T}$ be the analogous transition tuple. Then $\mathcal{A}$ and $\mathcal{T}$ have the same language and are thus equivalent. 
+% \end{lemma}
+
+% \begin{proof}
+% Let $\mathcal{A}$, $\mathcal{T}$ be as defined above and $\chi \chi_1\chi_2 \dots \chi_n$ be a word accepted by $\mathcal{A}$. Let $\pi = \{ (s_{k}, i_k, o_k, s_{k+1} )\}^n_{k = 1}$ be the unique path associated with $\chi$. Since $\pi$ is a valid path observe that for all $k \in {0,1, \dots, n}$, we have $ e_{ N(s_k) } T_{ \chi } = e_{ N(s_k) } $, and $e_{ N( s_{n+1} ) } t_{inf} $ = 1. Moreover, $t_0 T_{ \chi^m } = e_{ N( s_{ m+1 } ) }$ where $\chi^m =\chi_1 \dots \chi_m $ because $t_0 = e_{ N( s_0 ) }$. Thus, 
+% \begin{equation*}
+%     f_\mathcal{T} (\chi) = t_0 T_\chi t_{inf} = e_{ N( s_{ m+1 } ) } t_{inf} = 1 = f_\mathcal{A} (\chi). 
+% \end{equation*}
+% Now consider the case where $\chi = \chi_1\chi_2 \dots \chi_n \neq L( \mathcal{A} )$. Then for any path $\pi = \{ (s_{k}, i_k, o_k, s_{k+1} )\}^n_{k = 1}$ with $\chi_k = (i_k, o_k )$ must fail to satisfy one of two properties. Each path $\pi$ makes an invalid transition or does not end in the final state. In both cases, $f_\mathcal{T} = 0$ because either $ e_{ N(s_k) } T_{ \chi } = 0_v \neq e_{ N(s_k) } $ for some $k$, or $ e_{ N( s_{k+1} ) } t_inf = 0 $ respectively.
+
+% \end{proof}
+
+% Observe that \ref{lemma:fst_def_equiv} shows that $\mathcal{A}$, $\mathcal{T}$ and $f_\mathcal{T}$ all provide the language $L( \mathcal{A} )$. We are specifically interested in learning the language accepted by an FST attacker from samples since many FSTs will accept the same language. However, we also desire information regarding the FST structure that accepts such a language. Thus, we must learn the language of the FST first and then use it to obtain the structure. This provides a better understanding of the attacks on the CPS.
+
+% \subsection{FST Supervisory Control with Attacks} \todo{compress this section}
+% \subsubsection{FST Supervisory Control Example}
+% \label{subsubsec:fst_sup_control_exxample}
+% % EASY FST Example figure
+% \begin{figure}[t]
+% \vspace{9 pt }
+% \centering
+% \includegraphics[width=0.6\linewidth]{figures/fst_sup_plant_example.jpg}
+% \caption{\small Example of supervisory control of FST plants. \label{fig:ex_fst1} }
+% \vspace{-15 pt}
+% \end{figure}
+
+% Figure~\ref{fig:ex_fst1} illustrates an example of supervisory control of an FST plant. The plant is modeled with the bottom FST. It has one state $0$ and two transitions $\beta_1$ and $\beta_2$ with input/output symbols $(\alpha_1, \sigma_2)$ and $(\alpha_2, \sigma_2)$, respectively. The goal is to restrict the plant to message sequences given by $ \mathcal{K} = \{\beta_1 \beta_2\}^* = \{ (\alpha_1, \sigma_2)(\alpha_2, \sigma_2) \}^*$. 
+
+% For this goal, consider a supervisor realized by the top FST, which has two states $0$ and $1$ and two transitions $\tau_1$ and $\tau_2$. At Time $1$, only the transition $\tau_1$ labeled by $(\sigma_1, \alpha_1)$ is available to the supervisor whose current state is $0$. Thus, only the input/input pair $(\alpha_1, \sigma_1)$ is allowed on the plant, and only the transition $\beta_1$ can happen. The symbols are flipped since the plant's input is the supervisor's output and vice versa. 
+
+% During the first timestep, the supervisor has jumped to state $1$ following the transition $\tau_1$. Now, only the transition $\tau_2$ labeled by $(\sigma_2, \alpha_2)$ is accepted by the supervisor. Consequently, only the input/output pair $(\alpha_2, \sigma_2)$ is allowed on the plant, and only the transition $\beta_2$ can happen. If the plant tries to execute the other transition, $\beta_1$, the supervisor will stop the control loop and raises the alarm. Repeating the process, the supervisor restricts the plant's execution to $\{\beta_1 \beta_2\}^*$ before stopping. 
+
+% \subsubsection{FST Supervisory Control under Attack Example}
+
+% \label{subsubsec:fst_sup_control_example_w_attack}
+% \begin{figure}[t]
+% \vspace{9 pt}
+%     \centering
+%     \includegraphics[width=0.6\linewidth]{figures/fst_w_attack_example.jpg}
+% \caption{\small Example of supervisory control loop with an actuator attacker, $\mathcal{A}_a$.   \label{fig:ex_fst_attack} }
+% \vspace{-20 pt}
+% \end{figure}
+
+% Now consider the same plant and control goal described in \ref{subsubsec:fst_sup_control_exxample}, but now there is an actuator attacker. The actuator attacker is given by the FST on the right; it replaces $\alpha_3$ with $alpha_1$ and vice-versa while in state 0, and $\alpha_3$ with $\alpha_1$ while in state 1. Notice that $\mathcal{A}_a$ has actuation symbols for both input and output symbols. In order for the supervisor to successfully restrict the plant to $\mathcal{K}$, the supervisor must now send the plant $( \alpha_3 \alpha_1)^*$ ($\alpha_3$ followed by $\alpha_1$) to account for $\mathcal{A}_a$.
+
+
+% % \begin{enumerate}
+% %     \item The supervisor (modeled by an FST) chooses an output symbol $\aoutput_{\supervisor}$, which will be sent to the plant, based on an eligible transition that has this symbol as its output.  
+% %     \item The plant receives $\ainput_{\plant} = \aoutput_{\supervisor}$ and makes a transition non-deterministically whose input symbol matches it. This transition will generate an output symbol $\aoutput_{\plant}$.
+% %     \item Upon receiving $\ainput_{\supervisor} = \aoutput_{\plant}$, the supervisor completes this iteration by executing the transition labeled by $(\ainput_{\supervisor}, \aoutput_{\supervisor}) = (\aoutput_{\plant}, \ainput_{\plant})$. Otherwise, when there is no such transition, the supervisor will stop the control loop and raise an alarm.  
+% % \end{enumerate}
+
+% % To emulate a realistic system, one can imagine the events described in Figure~\ref{fig:ex_fst1} occur in the following order. First, the supervisor sends message $\alpha_1$ to the plant. This message will be the output symbol from a current possible supervisor transition. After receiving this message, the plant will choose transition $\beta_1$ and transmit $\sigma_1$ based on the input received from the Supervisor. Since $(\sigma_1, \alpha_1)$ defines a valid transition for the Supervisor at the current time and state, the plant proceeds with the transition. If $(\sigma_1, \alpha_1)$ did not define a valid transition for the supervisor at the current state then an alarm will be raised. After each FST makes a transition, the process begins again with the supervisor sending the plant a message. The next section will describe how the attacker $\mathcal{A}$ tries to lead the plant to paths outside of $\mathcal{K}$. 
+
+
+
+% % \subsubsection{Attack Mechanics and Model}
+% % \label{subsubsec:attacker_model_desc}
+% % Attacks that manipulate messages from supervisor to plant are referred to as actuator attacks. Conversely, sensor attacks occur when messages from plant to supervisor are manipulated. The actuator and sensor attacker FSTs are denoted with $\mathcal{A}_a$, and $\mathcal{A}_s$. These attackers are intermediary FSTs between the plant and supervisor. 
+
+% % For our problem formulation, we choose to model both types of attacks with FSTs for several reasons. Most cyber attacks on electromechanical systems exhibit rule based behavior that can be independent or dependent on time \cite{alsubaeiVHDLBasedMoore2017}. FST models for attackers are able to exhibit such behavior. Although traditionally used to emulate spoken language, the two symbol transition structure allows us to model message corruption conveniently \cite{wang2023attack}, \cite{veanesSymbolicFiniteState2012}. 
+
+% % The sensor attacker $\mathcal{A}_s$ receives a message $\sigma$ from the plant intended for the supervisor as an input message. Next, the attacker FST then makes a transition defined by symbol $(\sigma, \sigma_{c})$. Lastly, the supervisor receives $\sigma_{c}$ as an input message. Actuator attacker FST is defined analogously. It intercepts message $\alpha$ intended for the plant and then makes some transition defined by $(\alpha, \alpha_{c})$. The plant then receives $\alpha_{c}$ as an input message. This corruption can mislead the supervisor into falsely assuming the plant has made safe transitions. This is how a successful attack is defined. Both the supervisor and plant have no way of recovering the original messages that were intended for them. Figure \ref{fig:composite_fst_control} provides an illustration.
+
+% \subsection{Learning attacker FSTs for Supervisory Control}
+% \label{subsec:attack_history2sup_design}
+
+% \textbf{I think this better fits in the introduction} Supervisor design is dependent on two things: the desired plant trajectories and an understanding of the attackers corrupting messages between supervisor and plant. A supervisor for a specific CPS needs to be resilient against a variety of different kinds of attacks; modeling each component of a CPS and it's attackers with FSTs allows for the design of a supervisor which can counter many different attacks to keep the plant on safe trajectories.
+
+% Such a supervisor requires the system engineer to define a desired plant language, $\mathcal{K}$ that correctly represents desired plant behavior. Currently, most supervisor design methods also require a known pre-existing model for the attacker. This requirement still holds for our composite FST setup. However, in reality, it is unreasonable to assume the system engineers have an accurate FST model for the attacks before they occur. 
+% CPS as FST with attackers
+\begin{figure}[!t]
+\vspace{8 pt}
+\centering
+\begin{tikzpicture}
+\node (center) {};
+\node [draw, right of=center, node distance=1.5cm]  (ai) {Attacker $\mathcal{A}_a$};
+\node [draw, below of=center, node distance=1cm]  (p) {Plant $\mathcal{P}$};
+\node [draw, left of=center, node distance=1.5cm] (ao) {Attacker $\mathcal{A}_s$};
+\node [draw, above of=center, node distance=1cm] (s) {Supervisor $\mathcal{S}$};
+
+\draw [->] (ai) |- node [below,right] {$\alpha_{c}$} (p);
+\draw [->] (p) -| node [below,left] {$\sigma$} (ao);
+\draw [->] (ao) |- node [above,left] {$\sigma_{c} $} (s);
+\draw [->] (s) -| node [above,right] {$\alpha$}  (ai);
+\vspace{-50 pt}
+\end{tikzpicture}
+
+\caption{Block diagram for supervisory control under sensor and actuator attacks. At each time, the plant $\mathcal{P}$ sends a sensing message $\sigma$. This sensing symbol may be corrupted to another message $\sigma_{c} $ by the sensor attacker $\mathcal{A}_s$. Upon receiving $\sigma_{c} $, the supervisor $\mathcal{S}$ will send an actuating message $\alpha$. Again, this actuating message may be corrupted to another message $\alpha_{c}$ by the actuator attacker $\mathcal{A}_a$. The plant will execute a transition, $(\alpha_c, \sigma )$ only if the pair $(\sigma_{c}, \alpha )$ is accepted by the supervisor.} 
+\label{fig:composite_fst_control}
+\end{figure}
+
+As previously mentioned the supervisor, plant, and attackers are all modeled with FSTs. The supervisor controls the plant by restricting the input messages it receives. If the plant makes a transition outside of $\mathcal{K}$ then the supervisor will sound the alarm. Sensor attackers can intercept and manipulate sensor messages sent from plant to supervisor. These sensing messages are labeled with $\sigma$. Similarly, actuator attackers intercept and manipulate actuation messages, $\alpha$, sent from supervisor to plant. This process is illustrated in Fig. \ref{fig:composite_fst_control}.
+
+% A detailed description of the control loop communication procedure is given in \cite{wang2023attack}. For reference, $\mathcal{P}, \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a$ refer to the FST models for the plant, supervisor, sensor attacker, and actuator attacker respectively. Lastly, an observable FST that accepts a language $\mathcal{K}$ will be denoted as $\mathcal{M_K}$.
+
+% We wish to construct a supervisor whose communications with the plant enforce the plant language to be equal to $\mathcal{K}$. This control goal is satisfied when 
+% \begin{equation}
+%     \label{eq:control_goal_fst}
+%     L( \mathcal{P} \vert \mathcal{A}_s \circ \mathcal{S} \circ \mathcal{A}_a ) = \mathcal{K}
+% \end{equation}
+% where $\vert$ represents FST loop composition and $\circ$ represents serial composition \cite{wang2023attack}. 
+
+% If no attackers are present, then the candidate resilient supervisor is simply $\mathcal{M_K}^{-1}$ because the supervisor's input symbols are the plant's output symbols and vice versa. The inverse of an FST simply swaps the input and output symbols with one another at each transition. However, if attackers are present, then the supervisor must account for the sensor and actuation attacks with $\mathcal{A}_s^{-1}$ and $\mathcal{A}_a^{-1}$. This idea is formalized in the theorem below \cite{wang2023attack}. 
+% \begin{theorem}
+% \label{theorem:resilient_sup}
+% For any plant $\mathcal{P}$ and desired prefix-closed regular language $\mathcal{K} \subseteq L(\mathcal{P})$, the FST given by 
+% \begin{equation}
+% \label{eq:theorem:resilient_sup-1}
+% \mathcal{S} = \mathcal{A}_s^{-1} \circ \mathcal{M}_\mathcal{K}^{-1} \circ \mathcal{A}_a^{-1}
+% \end{equation}  
+% is a candidate resilient supervisor. It is a resilient supervisor iff 
+% \begin{equation}
+% \label{eq:thm-both-attack-2}
+% L(\mathcal{A}_a^{-1} \circ \mathcal{A}_a \circ \mathcal{M}_\mathcal{K} \circ \mathcal{A}_s \circ \mathcal{A}_s^{-1}) \cap L(\mathcal{P}) = \mathcal{K}.
+% \end{equation}  
+% \end{theorem}
+
+\label{subsubsec:fst_sup_control_example_w_attack}
+\begin{figure}[t]
+\vspace{9 pt}
+    \centering
+    \includegraphics[width=0.6\linewidth]{figures/fst_w_attack_example.jpg}
+\caption{\small Example of supervisory control loop with an actuator attacker, $\mathcal{A}_a$.   \label{fig:ex_fst_attack} }
+\vspace{-20 pt}
+\end{figure}
+
+Figure~\ref{fig:ex_fst_attack} illustrates an example of supervisory control of an FST plant with an actuator attacker. The plant is modeled with the bottom FST. It has one state $0$ and two transitions $\beta_1$ and $\beta_2$ with input/output symbols $(\alpha_1, \sigma_2)$ and $(\alpha_2, \sigma_2)$, respectively. The goal is to restrict the plant to message sequences given by $ \mathcal{K} = \{\beta_1 \beta_2\}^* = \{ (\alpha_1, \sigma_2)(\alpha_2, \sigma_2) \}^*$. The attacker is on the right; it replaces $\alpha_3$ with $\alpha_1$ and vice-versa while in state 0, and $\alpha_3$ with $\alpha_1$ while in state 1. Notice that the actuator attacker has actuation symbols for both input and output symbols. In order for the supervisor to successfully restrict the plant to $\mathcal{K}$, the supervisor must now send the plant $( \alpha_3 \alpha_1)^*$ ($\alpha_3$ followed by $\alpha_1$) to account for the actuator attacker.
+
+Observe that this supervisor design process requires accurate knowledge of the attack FSTs. Most all, supervisor design methods require attacker models to be available \cite{carvalho2018detection, wakaiki2019supervisory, rashidinejad2019supervisory, su2018supervisor, lima2021security}. In practice, knowledge of such models may be inadequate. That is why this work focuses on learning the attacker model from samples.
+During the testing phase of CPS design, it is possible to transmit a variety of messages between plant and supervisor to sample possible attacks from adversaries \cite{zhou2018review, giraldo2018survey}. FST models for both the sensor and actuator attackers can be learned from such samples. We assume no access exists to this type of sampling during real-time CPS operations; otherwise, corruption attacks would be rendered useless. See Figure~\ref{fig:control_loop_record}. 
+
+The primary novelty of this work is our algorithm that learns the attacker FST model from a sequence of attacks. More precisely, We desire a collection of samples $\{\chi_1, \chi_2, ... \chi_n$ \} from an unknown observable FST that allows us to determine an FST representing such an attacker. Thus, we will only focus on a single FST rather than the control loop as a whole for the rest of the paper. 
+
+% An FST model for $\mathcal{A}_a$ will be learned from the sampled sequences of $(\alpha,\alpha_{c})$ during testing phase. Similarly, the FST model for $\mathcal{A}_s$ will be learned from $(\sigma,\sigma_{c} )$ sequences. Once the FSTs for $\mathcal{A}_s$ and $\mathcal{A}_s$ are learned we can combine them with $\mathcal{K}$ to design a resilient supervisor with the methods pioneered in \cite{wang2023attack}. Sections \ref{sec:learn_attack_from_sample} and \ref{sec:spec_method} will now describe how the attacker FSTs are learned in detail. 
+
+
+
+

@@ -1,0 +1,220 @@
+\section{Case studies} 
+This section provides two separate case studies that validate two different aspects of our SLSC algorithm. Case study 1 demonstrates the practical utility of the SLSC algorithm by implementing it on a traffic light system. This is a practical problem representative of those commonly found in the supervisory control community. Case study 2 showcases the mathematical correctness, scalability, and computational efficiency of the SLSC algorithm. Random FSTs were generated and sampled for a basis. The SLSC algorithm learned the original models from their subsequent bases without error. 
+
+% We will expand on the study done in INSERT by modeling a traffic light system and the attackers as FSTs; this allows us to incorporate a more expressive model. The SLSC algorithm will learn the attacker models from a basis and then a resilient supervisor will be designed to render such attacks ineffective. 
+
+\subsection{Case study I}
+\label{subsec:tl_study}
+We will first discuss in detail the framework for our traffic light case study in Section \ref{subsubsec:CS1_prob_form}. Our problem formulation expands on the study done in \cite{konighofer2017shield} by accounting for the presence of non-emergency vehicles. The high-level goal is to force the traffic light system to ensure the intersection is safe and efficient. For example, the system must not show green lights when an emergency vehicle is present. Next, the implementation of the SLSC algorithm and the supervisor design process will be presented in \ref{subsubsec:CS1_implement}. The desired behavior of the traffic light system will be expressed through an FST. The traffic light system will be exposed to sensor and actuator attacks that can be represented with FSTs. The SLSC algorithm will learn the attacker models from a basis and then a resilient supervisor will be designed to render such attacks ineffective. Lastly, the results showcasing the run time for both SLSC implementation and supervisor synthesis will be presented for various attackers in \ref{subsubsec:TL_results} \todo{paragraph seems long}.
+
+\subsubsection{Problem description}
+\label{subsubsec:CS1_prob_form}
+\begin{figure}[h]
+\vspace{9 pt}
+\centering
+\includegraphics[width=0.6\linewidth]{figures/TL_road.png}
+\caption{\small Diagram of 4-way intersection with $H$ and $F$ roads labeled. \label{fig:TL_road} }
+% \vspace{-20 pt}
+\end{figure}
+
+The traffic light system is set up to regulate traffic at a 4-way intersection where no turns are allowed. The North-South road is denoted by $F$ and the East-West is denoted by $I$. Figure \ref{fig:TL_road} provides an illustration. In addition to the presence of emergency vehicles, we also account for the presence of a standard vehicle on either of the two roads composing the intersection. Our Goal is to ensure that the traffic light system forces the following safety and efficiency properties on the intersection. 
+\begin{goal}
+\label{goal:TL_high_level}
+Guarantee traffic light system forces the intersection to obey the following safety and efficiency rules despite the presence of attackers.
+    \begin{itemize}
+        \item Both traffic lights will be red when an emergency vehicle is present,
+        \item Both traffic lights will never show green simultaneously,
+        \item The lights must always pass through red-red before switching from red-green to green-red,
+        \item If all present vehicles are traveling along the same road, then these vehicles will have to wait at most two timesteps to resume travel. 
+    \end{itemize}
+\end{goal}
+%discuss how TL system communicates with a supervisor and these communications are intercepted by attackers 
+The traffic light system will communicate digitally with an external supervisor. This supervisor ensures the traffic light system forces the rules above on the intersection. However, the supervisor is not able to directly communicate with the traffic light system and vice versa due to the presence of actuator and sensor attackers infiltrating the communication channels. For the sake of presentation, we will consider periodic attackers. More precisely, both the sensor and actuator attackers will perform a replacement attack on the intercepted message every $n$ timesteps. The reader is reminded that we assume this information unknown during the implementation of the SLSC algorithm. 
+
+%describe general procedure.
+Before implementing the traffic light system on an intersection in real time we sample the unknown attackers. From these samples we will derive bases and apply the SLSC algorithm to learn models for the unknown attackers. Then these models along with the rules above will design a resilient supervisor that enforces the rules despite the attacker's presence. 
+
+\subsubsection{Implementation}
+\label{subsubsec:CS1_implement}
+
+% Add paragraph summarizing this section
+This subsection discusses how we will implement tools from FST based supervisory control to accomplish Goal \ref{goal:TL_high_level} in chronological order. The expressivity of FST languages will be used to create an FST, $\mathcal{M}_{TL}$ that enforces the traffic light system to follow the rules described in Goal \ref{goal:TL_high_level} without attackers. Extensive detail regarding the input and output alphabet nomenclature of this FST will also be discussed in Tables \ref{table:alph} and \ref{table:alph_subsets}. The SLSC algorithm will then be used to derive FST models for the unknown attackers. These models will then be composed with $\mathcal{M}_{TL}$ to design a supervisor with Equation \eqref{eq:theorem:resilient_sup-1}. Lastly, the results will be presented in INSERT FINAL TABLE.
+
+Now we will discuss the physical interpretation behind the states, input alphabet, and output alphabet defining $\mathcal{M}_{TL}$. This FST and its regular language represent the desired behavior of the traffic light system \todo{may remove this sentence}. The physical interpretations of the three states in $\mathcal{M}_{TL}$ are described below
+\begin{itemize}
+    \item State $I$ denotes green light for road $I$ and red for road $F$,
+    \item State $F$ denotes green light for road $F$ and red for road $I$,
+    \item State $B$ denotes a red light for both roads. 
+\end{itemize}
+
+The traffic light itself will now be considered the plant of the supervisory control system. The traffic light receives a series of indicators regarding the presence of an emergency or regular vehicle and the light's prior state during each time step. The various combinations of these indicators serve as individual letters in the input alphabet for the traffic light. The output alphabet contains indicators describing the light's current state as seen in Table \ref{table:alph}. 
+\begin{table}[htbp]
+    \centering
+     \begin{tabular}{|p{1cm}|p{1.25cm}|p{4cm}|}
+        \hline 
+        Symbol & Possible Values & Description  \\ 
+        \hline
+        $i_e$ & $\{0,1\}$ & Binary indicator for presence of emergency vehicle\\
+        \hline
+        $i_I$ & $\{0,1\}$ & Binary indicator for presence of vehicle on road $I$\\
+        \hline
+        $i_F$ & $\{0,1\}$ & Binary indicator for presence of vehicle on road $F$\\
+        \hline
+        $s_{\text{prior}}$ & $\{I, B, F\}$ & Describes current state of traffic light system\\
+        \hline
+        $\mu$ & $\{\text{rr, rg, gr} \}$ & Describes the traffic light system state during next time step. \\
+        \hline 
+    \end{tabular}
+    \caption{Table describing the input and output alphabet for the traffic light system} % Add a caption to the table
+    \label{table:alph} % Add a label for referencing the table
+\end{table}
+For example, $(010I, \text{gr}) = (i_e i_I i_F s_{\text{prior}}, \mu)$ is a letter in the traffic light system alphabet. The first in the input letter $0 = i_e$ indicates no emergency vehicle is present. The $1 = i_I$ indicates at least one vehicle is present on road $I$. The input word's final $0 = i_F$  indicates no vehicle is present on road $F$. The last indicator in the input word $I = s_{prior}$ indicates the traffic light system is currently in state $I$. This corresponds to road $I$ having a green light and road $F$ having a red light. The output letter $\mu = \text{gr}$ indicates that for the next time step the traffic light system should continue to allow traffic through road $I$ (i.e. road $I$ has a green light and road $F$ has a red light). The output letter $\mu = \text{rg}$ refers to road $I$ having a green light and road $F$ being green. 
+
+The traffic light supervisory control system will now be subject to both sensor and actuator attackers simultaneously. Both attackers will be history dependent periodic attackers. The actuator attacker $\mathcal{A}_a$ will intercept the actuation messages from supervisor to traffic light system and implement a random replacement attack every $n_a$ timesteps. The sensor attacker $\mathcal{A}_s$ intercepts the sensor messages and also implements a replacement attack every $n_s$ timesteps. Other more complicated attacks could have been used, but they cannot be clearly presented in detail in this format. An example periodic sensor attacker is shown below   
+
+\begin{figure}
+    \centering
+    \begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=3cm, semithick]
+        % Define states
+        \node[state, initial, accepting] (I) {$I$};
+        \node[state, accepting] (B) [right of=I] {$B$};
+        \node[state, accepting] (F) [right of=B] {$F$};
+    
+        % Add transitions
+        % Highway green transitions
+        \path (I) edge [loop above] node {A} (I);
+    
+        
+        % Both red transitions
+        \path (B) edge [loop above] node {C} (B);
+    
+        
+        % Farm road green transitions
+        \path (F) edge [loop above] node {D} (F);
+    
+    
+        % Both red to highway green transition
+        \path (B) edge [bend left] node {E} (I);
+    
+    
+        % Both red to farm road green transition
+        \path (B) edge [bend left] node {G} (F);
+    
+    
+        % Highway green to both red transition (emergency vehicle present)
+        \path (I) edge [bend left] node [above] {J} (B);
+     
+    
+        % Highway green to both red transition (no emergency vehicle present)
+        \path (I) edge [bend left] node [below] {K} (B);
+    
+    
+        % Farm road green to both red transition (emergency vehicle present)
+        \path (F) edge [bend left] node [above] {L} (B);
+    
+        % Farm road green to both red transition (no emergency vehicle present)
+        \path (F) edge [bend left] node [below] {M} (B);
+    \end{tikzpicture}
+    \caption{\small FST model of desired language for traffic light system. A, C, D, E, G, J, K, L, M represent subsets of the FST alphabet and are described in INSERT TABLE \label{fig:TL_desired} }
+\end{figure}
+
+\begin{table}[htbp] % Add a table environment and specify placement options
+    \centering % Center the table
+    \begin{tabular}{|c|c|} % Specify the column formatting
+        \hline 
+        Set Label & Set $(i_e i_I i_F s_{\text{prior}}, \mu)$ \\ % Use \text{} for text in math mode
+        \hline
+        A & $(0\{0,1\}0I, \text{gr})$ \\ % Use \text{} for text in math mode
+        \hline
+        C & $(1\{0,1\}\{0,1\}B, \text{rr})$ \\ % Use \text{} for text in math mode
+        \hline
+        D & $(00\{0,1\}F, \text{rg})$ \\ % Use \text{} for text in math mode
+        \hline
+        J & $(1\{0,1\}\{0,1\}I, \text{rr})$ \\ % Use \text{} for text in math mode
+        \hline
+        L & $(1\{0,1\}\{0,1\}F, \text{rr})$ \\ % Use \text{} for text in math mode
+        \hline
+        K & $(0\{0,1\}1B, \text{rr})$ \\ % Use \text{} for text in math mode
+        \hline
+        M & $(01\{0,1\}B, \text{rr})$ \\ % Use \text{} for text in math mode
+        \hline
+        G & $(0\{0,1\}1B, \text{rg})$ \\ % Use \text{} for text in math mode
+        \hline
+        E & $(01\{0,1\}B, \text{gr})$ \\ % Use \text{} for text in math mode
+        \hline
+    \end{tabular}
+    \caption{Table describing the letters defining allowed transitions in the traffic light system desired language} % Add a caption to the table
+    \label{table:alph_subsets} % Add a label for referencing the table
+\end{table}
+
+\begin{figure}
+    \centering
+    \begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=2cm,semithick]
+      \node[state,initial] (0) {$0$};
+      \node[state] (1) [right of=0] {$1$};
+      \node[state] (2) [right of=1] {$2$};
+      \node[state] (3) [below of=1] {$3$};
+    
+      \path 
+        (0) edge [bend left] node[align=center, xshift=-2mm] {(rr, rr), (gr, gr) \\ (rg, rg)} (1)
+        (1) edge [bend left] node[align=center, xshift=2mm] {(rr, rr), (gr, gr) \\ (rg, rg)} (2)
+        (2) edge [bend left] node[align=center] {(rr, rr), (gr, gr) \\ (rg, rg)} (3)
+        (3) edge [bend left] node[align=center] {(rr, gr), (gr, rg) \\ (rg, rr)} (0);
+    \end{tikzpicture}
+    \caption{FST representation of example periodic actuator attacker}
+    \label{fig:period_attack}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+     \begin{tabular}{|p{1.25cm}|p{2cm}|p{2.75cm}|}
+        \hline 
+        Period (timesteps) & SLSC run time (seconds)& Supervisor synthesis run time (seconds) \\ 
+        \hline
+        2 & x & y\\
+        \hline
+        3 & x & y\\
+        \hline
+        4 & x & y\\
+        \hline
+        5 & x & y\\
+        \hline
+    \end{tabular}
+    \caption{Table providing run time on a \textbf{INSERT} processor for SLSC implementation and supervisor synthesis on traffic light study with periodic replacement attacks} 
+    \label{table:TL_results} % Add a label for referencing the table
+\end{table}
+
+\subsubsection{Results}
+\label{subsubsec:TL_results}
+
+\subsection{Case study 2}
+\label{subsec:simulation_results} 
+This section describes the simulation used to test our spectral learning algorithm. Random FSTs representing attackers were generated and sampled. Then, from these samples the algorithm learned the deterministic transition matrices representing each automaton. The results are presented in Table \ref{table:sim_results}. Quadrupling the FST size only increased the run time by roughly 30 percent. Over 60 percent of the run time was occupied by SVD. All other individual portions of the code required less than five percent of the run time. 
+
+\begin{table}[t]
+\vspace{2mm}
+\centering
+\begin{tabular}{ | c | c | c | c |} 
+  \hline
+  $|\mathbf{S}|$ & $|\mathbf{I} \times \mathbf{O}|$ & Average Run Time (seconds) & Standard Deviation \\ 
+   \hline 
+    16 & 8 & 0.085 & 0.0083 \\
+  \hline
+     8 & 16 & 0.092 & 0.0081\\
+  \hline
+    12 & 8 & 0.084 & 0.0077 \\
+  \hline
+     8 & 12 & 0.087 & 0.0075\\
+  \hline
+     4 & 8 & 0.063 & 0.0035\\
+  \hline
+     8 & 4 & 0.065 & 0.0042\\
+  \hline
+\end{tabular}
+\caption{\small Spectral Learning algorithm results for various FST sizes completed on a 2.2 GHz Intel Core i7. For each FST size, the algorithm learned 10 random FSTs, and the average run time is given above.\label{table:sim_results} }
+\end{table} 
+
+The algorithm was implemented on randomized FST with sizes shown below. In all cases, the language basis sets used in our algorithm were set to be every possible message sequence of length 2. This was done to show how run time scaled with FST size because an intelligently chosen basis can greatly reduce the run time. For a more practical case study on an individual FST one should have a more realistic basis selection scheme. 
+
+
+

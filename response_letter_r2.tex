@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+
+% ---------- Page Formatting ----------
+\usepackage[letter, margin=1in]{geometry} % Standard page margins
+\usepackage{setspace} % Line spacing
+\onehalfspacing % 1.5 line spacing for readability
+\usepackage{parskip}
+
+% ---------- Section Formatting ----------
+\usepackage{titlesec}
+\usepackage{changepage} % Provides the adjustwidth environment
+
+% ---------- Fonts and Language ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern} % Modern font
+\usepackage{microtype} % Enhances typography
+\usepackage{enumitem} % Customizable lists
+
+% ---------- Colors for Reviewer Responses ----------
+\usepackage{xcolor} 
+
+% TIKZ packages 
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+\usetikzlibrary{shapes,arrows}
+\tikzset{state/.style={circle, draw, minimum size=0.5cm, initial distance=0.2cm, initial text=},}
+
+% \newcommand{\rev}[1]{%
+%   \begin{adjustwidth}{2cm}{2cm}% Increase left margin by 2cm, right margin unchanged
+%     {\itshape #1}% Use \itshape (a declaration) to set italics for all contained text
+%   \end{adjustwidth}%
+% }
+
+\newcommand{\rev}[1]{%
+  \par\addvspace{1.0\baselineskip}% space above (collapses nicely)
+  \begin{adjustwidth}{2cm}{2cm}%
+    \itshape #1% Use \itshape (a declaration) to set italics for all contained text
+  \end{adjustwidth}%
+  \par\addvspace{1.0\baselineskip}% space below
+}
+
+
+
+
+\newcommand{\todo}[1]{{\color{blue} [TODO: #1]}} % Highlight TODOs in red
+\newcommand{\change}[1]{{\color{teal} #1}} % Highlight major changes
+
+% graphics
+\usepackage{graphicx}
+% \titleformat{\section}{\large\bfseries}{Reviewer \thesection}{1em}{}
+% \titleformat{\subsection}{\bfseries}{Comment \thesubsection}{1em}{}
+% math packages
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{kbordermatrix}
+
+% ---------- Hyperlinks ----------
+%\usepackage{xr-hyper} % or \usepackage{xr-hyper} if you're using hyperref
+%\externaldocument{main} % Replace 'fileA' with the name of file A without the .tex extension
+\usepackage[colorlinks,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+% import other labels and references 
+% ---------- Document Metadata ----------
+\title{Response to Reviews for the manuscript 0743 {\em Data-driven Supervisory Control under Attacks via Spectral Learning}}
+
+\author{Nathan Smith and Yu Wang}
+\date{\today}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{goal}{Goal}
+
+\setcounter{page}{1}
+\begin{document}
+
+\maketitle
+
+We appreciate the reviewers’ constructive comments on the manuscript and have carefully revised the manuscript. 
+% \input{TAC_0734_reviews/general_response}
+\input{TAC_0734_reviews/editor_response}
+\input{TAC_0734_reviews/R1_response}
+% \input{TAC_0734_reviews/R2_response} 
+\input{TAC_0734_reviews/R4_response}
+\input{TAC_0734_reviews/R5_response} 
+
+\vspace{1em}
+
+\noindent We hope our revisions adequately address the reviewers' concerns and appreciate your consideration of our revised manuscript. Thank you for your time. \\
+
+\noindent Sincerely, 
+\\
+\\
+Nathan Smith and Yu Wang
+\\
+University of Florida  
+
+
+\end{document}

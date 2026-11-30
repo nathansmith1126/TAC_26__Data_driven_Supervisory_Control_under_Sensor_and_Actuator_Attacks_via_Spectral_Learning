@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+
+% ---------- Page Formatting ----------
+\usepackage[a4paper, margin=1in]{geometry} % Standard page margins
+\usepackage{setspace} % Line spacing
+\onehalfspacing % 1.5 line spacing for readability
+\usepackage{parskip}
+
+% ---------- Section Formatting ----------
+\usepackage{titlesec}
+\usepackage{changepage} % Provides the adjustwidth environment
+
+% ---------- Fonts and Language ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern} % Modern font
+\usepackage{microtype} % Enhances typography
+\usepackage{enumitem} % Customizable lists
+
+% ---------- Colors for Reviewer Responses ----------
+\usepackage{xcolor} 
+
+\newcommand{\rev}[1]{%
+  \begin{adjustwidth}{2cm}{2cm}% Increase left margin by 2cm, right margin unchanged
+    {\itshape #1}% Use \itshape (a declaration) to set italics for all contained text
+  \end{adjustwidth}%
+}
+
+
+
+
+\newcommand{\todo}[1]{{\color{blue} [TODO: #1]}} % Highlight TODOs in red
+\newcommand{\change}[1]{{\color{teal} #1}} % Highlight major changes
+
+% graphics
+\usepackage{graphicx}
+% \titleformat{\section}{\large\bfseries}{Reviewer \thesection}{1em}{}
+% \titleformat{\subsection}{\bfseries}{Comment \thesubsection}{1em}{}
+% math packages
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{kbordermatrix}
+
+% ---------- Hyperlinks ----------
+%\usepackage{xr-hyper} % or \usepackage{xr-hyper} if you're using hyperref
+%\externaldocument{main} % Replace 'fileA' with the name of file A without the .tex extension
+\usepackage[colorlinks,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+% import other labels and references 
+% ---------- Document Metadata ----------
+\title{Response to Reviews for the manuscript {\em Data-driven Supervisory Control under attacks via spectral learning}}
+
+\author{Nathan Smith and Yu Wang}
+\date{\today}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{goal}{Goal}
+
+\setcounter{page}{1}
+\begin{document}
+
+\maketitle
+
+We appreciate the reviewers’ constructive comments on the manuscript and have carefully revised the manuscript. 
+
+% \begin{enumerate}
+    % \item forward reference \ref{theorem:summary} in data requirements to hammer sufficiency condition home. 
+    % \item remove requirement of infinite hankel matrix for solution understanding
+    % \item more simple summaries of technical details
+    % \item add discussion regarding extension of process to online problem 
+    % \item Make it clear that standard supervisors delay attacks from being immediately harmful
+% \end{enumerate}
+% TO DO
+% 1. ADD SELF CONTAINED BIBLIOGRAPHIES FOR EACH RESPONSE. 
+% 2. ADD GENERAL COMMENTS
+%   a. new summary section 
+%   b. reduced theorems, lemmas and definitions
+%   c. Attacks are not immediately damaging
+%   d. restructure for readability
+% 3. POLISH DISCUSSION ABOUT OBSERVABLE FST IN REV 9 RESPONSE.
+\input{TAC-1036_reviews/general_response}
+\input{TAC-1036_reviews/5_response}
+\input{TAC-1036_reviews/9_response}
+\input{TAC-1036_reviews/13_response}
+\input{TAC-1036_reviews/15_response}
+\input{TAC-1036_reviews/19_response}
+
+\vspace{1em}
+
+\noindent We hope our revisions adequately address the reviewers' concerns and appreciate your consideration of our revised manuscript. Thank you for your time. \\
+
+\noindent Sincerely, 
+\\
+\\
+Nathan Smith and Yu Wang
+\\
+University of Florida  
+
+
+\end{document}

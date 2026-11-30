@@ -1,0 +1,178 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+% supplemental material format (double space and single column)
+\documentclass[letterpaper, 10 pt, twocolumn]{IEEEtran}  % Comment this line out if you need a4paper
+% \usepackage{setspace} \doublespacing 
+% \documentclass[letterpaper, 10 pt]{IEEEtran}  % Comment this line out if you need a4paper
+
+%\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
+
+\IEEEoverridecommandlockouts                              % This command is only needed if 
+                                                          % you want to use the \thanks command
+
+% \overrideIEEEmargins                                      % Needed to meet printer requirements.
+
+%In case you encounter the following error:
+%Error 1010 The PDF file may be corrupt (unable to open PDF file) OR
+%Error 1000 An error occurred while parsing a contents stream. Unable to analyze the PDF file.
+%This is a known problem with pdfLaTeX conversion filter. The file cannot be opened with acrobat reader
+%Please use one of the alternatives below to circumvent this error by uncommenting one or the other
+%\pdfobjcompresslevel=0
+%\pdfminorversion=4
+
+% See the \addtolength command later in the file to balance the column lengths
+% on the last page of the document
+
+% The following packages can be found on http:\\www.ctan.org
+%\usepackage{graphics} % for pdf, bitmapped graphics files
+%\usepackage{epsfig} % for postscript graphics files
+%\usepackage{mathptmx} % assumes new font selection scheme installed
+%\usepackage{times} % assumes new font selection scheme installed
+%\usepackage{amsmath} % assumes amsmath package installed
+%\usepackage{amssymb}  % assumes amsmath package installed
+
+\usepackage[colorlinks,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+% \usepackage[hidelinks]{hyperref}
+\usepackage{color,array}
+\usepackage{graphicx}
+\usepackage{float} 
+% Provides the [H] option for forcing the float placement
+
+
+% \jvol{XX}
+% \jnum{XX}
+% \paper{XX}
+% \pubyear{XX}
+% \receiveddate{XX}
+% \accepteddate{XX}
+% \publisheddate{XX}
+% \currentdate{XX}
+% \doiinfo{XX}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{soul}
+
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+
+
+\usepackage{kbordermatrix}% http://www.hss.caltech.edu/~kcb/TeX/kbordermatrix.sty
+% \usepackage{mathtools}
+% \usepackage{xurl}
+% \usepackage{hyperref}
+% \usepackage{cuted}
+% \usepackage{mhchem}
+% \usepackage{stmaryrd}
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan,}
+\urlstyle{same}
+\usepackage{mathrsfs}
+\usepackage{bbold}
+
+\usepackage[export]{adjustbox}
+% \graphicspath{ {./images/} }
+\setlength {\marginparwidth }{1.5cm} % This command sets the margin width for the todonotes package.
+\usepackage{todonotes}
+
+%\usepackage[hidelinks]{hyperref} % hide links in bibliography
+
+\usepackage{algorithm}
+% \usepackage{algorithmicx}
+\usepackage{algpseudocode}
+
+% \usepackage{caption}
+% This package is for creating subtables:
+\usepackage{subcaption}
+
+% TIKZ packages 
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning}
+\usetikzlibrary{shapes,arrows}
+\tikzset{state/.style={circle, draw, minimum size=0.5cm, initial distance=0.2cm, initial text=},}
+% quotation package
+\usepackage{dirtytalk}
+%highlight color package
+\usepackage{xcolor}
+% greek letter package
+\usepackage{alphabeta}
+\usepackage[]{mdframed}
+\usepackage{cite}
+\usepackage{multirow}
+% table package
+\usepackage{array}
+% \usepackage[hidelinks]{hyperref}
+% \makeatletter
+% \makeatother
+
+% optional proofs
+\usepackage{xparse}    
+% \usepackage{comment}  % to drop environments
+\input{command}
+\input{spacing_commands}
+% --------- TOGGLE ----------
+\newif\iflongversion
+% \longversiontrue         % full arXiv version
+\longversionfalse       % short TAC note version
+% --------------------------
+
+% If short: drop all proofs entirely
+\iflongversion\else
+  \RenewDocumentEnvironment{proof}{ o +b }{}{}
+\fi
+
+\newlength{\whilewidth}
+\settowidth{\whilewidth}{\algorithmicwhile\ }
+\algdef{SE}[parWHILE]{parWhile}{EndparWhile}[1]
+{\parbox[t]{\dimexpr\linewidth-\algmargin}{%
+		\hangindent\whilewidth\strut\algorithmicwhile\ #1\ \algorithmicdo\strut}}{\algorithmicend\ \algorithmicwhile}
+\title{\LARGE \bf
+Data-driven Supervisory Control under Attacks via Spectral Learning
+}
+
+%Author information
+\author{Nathan Smith and Yu Wang% <-this % stops a space
+\thanks{The authors are with the Department of Mechanical \& Aerospace Engineering, University of Florida, Gainesville, FL, USA. Email: {\tt\small \{nsmith3, yuwang1\}@ufl.edu}}
+\thanks{This work was supported in part by the NSF CAREER Award No. 2541603
+and ARO under Grant No. W911NF-25-1-0243.}}
+% \author{Mark Yen$^{1}$, Geir E. Dullerud$^{2}$, and Yu Wang$^{1}$% <-this % stops a space
+% \thanks{$^{1}$Mark Yen and Yu Wang are with the Department of Mechanical \& Aerospace Engineering, University of Florida, Gainesville, FL, USA. Mark Yen is partly supported by the DoD SMART Scholarship. Email: {\tt\small \{markyen, yuwang1\}@ufl.edu}}
+% \thanks{$^{2}$Geir E. Dullerud is with the Department of Mechanical Science \& Engineering, University of Illinois at Urbana-Champaign, Urbana, IL, USA. Email: {\tt\small dullerud@illinois.edu}}
+% }
+
+\renewcommand{\kbldelim}{[}% Left delimiter
+\renewcommand{\kbrdelim}{]}% Right delimiter
+
+\begin{document}
+
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{plain}
+
+
+
+\input{MANUSCRIPT_SECS/trim_manuscript_secs/abs_trim}
+\input{MANUSCRIPT_SECS/trim_manuscript_secs/intro_trim}
+\input{MANUSCRIPT_SECS/trim_manuscript_secs/prelim_trim}
+\input{MANUSCRIPT_SECS/trim_manuscript_secs/problem_form_trim}
+% \input{MANUSCRIPT_SECS/full_manuscript_secs/summary}
+\input{MANUSCRIPT_SECS/trim_manuscript_secs/data_req_trim}
+\input{MANUSCRIPT_SECS/trim_manuscript_secs/SPEC_ALG_arxiv} 
+\input{MANUSCRIPT_SECS/full_manuscript_secs/conclusion}
+
+\bibliography{nathan_journal}
+\bibliographystyle{IEEEtran}
+
+% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{figures/NS.jpeg}}]{Nathan Smith}{\space} received his Bachelor of Science in Aerospace Engineering and Mathematics from the University of Florida in 2021. He is currently pursuing a Ph.D. in Aerospace Engineering under Dr. Yu Wang. He is from Jupiter, Florida. His research interests include applications of Game Theory and  Reinforcement Learning to model attacks on Cyber-Physical systems.
+% \end{IEEEbiography}
+
+% \begin{IEEEbiography}
+% [{\includegraphics[width=1in]{figures/YW_IEEE.jpg}}]
+% {Yu Wang}{\space}
+% is an Assistant Professor at the Department of Mechanical and Aerospace Engineering at the University of Florida (UF) and the Group Lead of Autonomous and Connected Vehicles of the UF Transportation Institute. He was a Postdoctoral Researcher at the Department of Electrical and Computer Engineering at Duke University. He received his Ph.D. in Mechanical Engineering and M.S. in Statistics and Mathematics from the University of Illinois at Urbana-Champaign (UIUC). His research focuses on assured autonomy, cyber-physical systems, machine learning, and formal methods. This work on statistical verification of hyperproperties for cyber-physical systems was selected as one of the Best Paper Finalists of the ACM SIGBED International Conference on Embedded Software (EMSOFT) in 2019.
+% \end{IEEEbiography}
+
+\end{document}

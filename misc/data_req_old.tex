@@ -1,0 +1,102 @@
+\section{Data Requirements}
+\label{sec:data_requirements}
+% SIMPLIFY!!!
+\hl{This section provides conditions for the set of sample attacks, $\mathcal{D}$, to make learning a model for this unknown attacker possible. First, in }Section \ref{subsec:sufficiency_cond} \hl{a sufficiency condition is introduced to ensure the sample attacks are representative of the unknown attacker's behavior. Then in} Section \ref{subsec:data_structure} \hl{we develop how to organize the set of sample attacks that allows for us to learn the attacker's behavior.}
+
+% \hl{This section provides a sufficient condition for the set of sample attacks, $\mathcal{D}$, to be representative of the unknown attacker's behavior and presents a matrix representation of the unknown attacker FST. This sufficiency condition discussed in Section}\ref{subsec:sufficiency_cond} ensures the collected samples represent all the potential behaviors of the unknown attacker. In section \ref{subsec:data_structure} we show how to organize the data samples into several matrices which serves as input for the novel spectral learning for finite state transducers (SLFST) algorithm. Spectral methods are used to learn the FST structure from these matrices because FST's can easily be represented with matrices and we not assume access to queries. 
+
+% hl{outlines a sufficiency condition of the collected data, ensuring the collected samples represent all potential behaviors by the unknown attacker. Additionally, we must carefully organize the recorded samples into several 2D Hankel matrices.} Section \ref{subsec:data_structure} \hl{explains exactly how to organize the collected samples into Hankel matrices, which serves as input for the novel spectral learning for finite state transducers (SLFST) algorithm. }
+
+\subsection{Sufficiency Conditions}
+\label{subsec:sufficiency_cond}
+%INTRO ALTERNATE REP OF FST LANGUAGE AS MASK
+In order to guarantee the collected data, $\mathcal{D}$ is a sufficient representation of the unknown FST attacker's language, $L( \mathcal{A} )$, two subsets, $\Psi$ and $\Gamma$, must be chosen from $\mathcal{D} \subset (\mathbf{I} \times \mathbf{O})^*$ that meet specific conditions; for reference, the pair $( \Psi, \Gamma) = \Theta$ is referred to as a mask. \hl{To properly articulate such conditions, we must first show how a Hankel matrices relate to any regular language defined by an FST} \cite{balle_spectral_2014}. 
+
+\begin{definition}
+\label{def:hankle_matrix}
+For any FST language $L \subset (\mathbf{I} \times \mathbf{O})^*$ we say that a map $f_L: (\mathbf{I} \times \mathbf{O})^* \rightarrow \{0,1\}$ realizes $L$ if $f_L( \chi ) = 1$ when $\chi \in L$ and $f_L( \chi ) = 0$ otherwise. This map also defines an infinite Hankel matrix $H_{f_L} \in \mathcal{R}^{| ( \mathbf{I} \times \mathbf{O} )^* | \times | ( \mathbf{I} \times \mathbf{O} )^* |} $ such that $\forall \psi, \gamma  \in ( \mathbf{I} \times \mathbf{O} )^*$, $f(\psi \gamma ) = H_{f_L}(\psi, \gamma )$. Here the rows and columns of $H_{f_L}$ are indexed by words in $( \mathbf{I} \times \mathbf{O} )^*$ and $|\cdot|$ denotes set cardinality.
+\end{definition}
+
+\hl{Observe that for any FST language $L$ realized by $f_L$ the matrix $H_{f_L}$ encodes the FST language in a 2D array form, but this matrix is infinite and must be carefully approximated to capture all the possible behaviors of the unknown attacker FST. This approximation is made by using the sample attack set $\mathcal{D}$ to craft specific subblocks of the infinite Hankel matrix. A mask is used to define such subblocks. More precisely,  Any mask $\Theta = ( \Psi , \Gamma )$ defines a Hankel subblock as $H_{\Theta} \in \mathcal{R}^{|\Psi| \times |\Gamma|}$ with $H_{\Theta}(\psi, \gamma ) = H_{f}(\psi, \gamma)$ for all $(\psi, \gamma ) \in \Psi \times \Gamma$. A mask, which meets the sufficiency conditions to ensure $\mathcal{D}$ is an adequate representation of the unknown attacker FST is referred to as a basis. These conditions are outlined below in} \ref{def:basis}.
+\begin{definition}
+\label{def:basis}
+Given an FST language $L$ realized by $f_L$  , we call $(\Psi , \Gamma)  = \Theta$ a basis for $L$ if 
+   \begin{enumerate}
+    \item $ \mathrm{rank}( H_\Theta ) = \mathrm{rank}( H_{f_L} )$,
+    \item $ \varepsilon \in \Psi \cap \Gamma$.
+\end{enumerate} 
+\end{definition}
+For \hl{analytical} purposes, we will assume that the chosen mask $\Theta = 
+ (\Psi , \Gamma )$ meets the requirements to be a basis implying $\mathrm{rank}( H_{\Theta} ) = \mathrm{rank}( H_{f_L} )$ \hl{throughout the manuscript}. \hl{In other words this assumption implies that the unknown attacker's behavior is sufficiently represented} by the sample set of attacks $\mathcal{D}$, and the chosen basis, $\Theta$.  This assumption is made because there is no way to guarantee $\mathrm{rank}( H_{\Theta} ) = \mathrm{rank}( H_{f_L} )$ because the attacker may follow patterns that are longer than the longest recorded sample words. In practice, one will choose $\Psi$ and $\Gamma$ as a basis that maximizes the rank of $H_{\Theta}$; this will create the most representative model of the true attacker. An example basis $\Theta$ is extracted from a sample of attack words in example \ref{ex:hankle_basis}. 
+\hl{There are multiple subblocks of the complete Hankel matrix used as input into the SLFST algorithm in addition to $H_\Theta$. These subblocks introduced in section} \ref{subsec:data_structure} are dependent on $\Theta$ and encode the transition relation of the unknown FST.
+
+\begin{example}
+\label{ex:hankle_basis}
+Following Example \ref{ex:fst_sup_control_example_w_attack}, consider the following set of recorded words from the actuator attacker FST $\mathcal{A}_a$ depicted in Figure \ref{fig:ex_fst_attack}. In the context of our problem formulation, we only have access to $\mathcal{D}$ below and not the model of the attacker itself discussed in Figure \ref{fig:ex_fst_attack}.
+\begin{equation*} 
+\mathcal{D} = 
+    \begin{Bmatrix}
+    \gamma_1, &
+    \gamma_1 \gamma_3,  &
+    \gamma_1 \gamma_3 \gamma_1,  &
+    \gamma_2,  \\ 
+    \gamma_2 \gamma_3,  &
+    \gamma_2 \gamma_3 \gamma_2,  &
+    \gamma_1 \gamma_3 \gamma_2,  &
+    \gamma_2 \gamma_3 \gamma_1 
+    \end{Bmatrix}.
+\end{equation*}
+From these samples, we construct a basis $\Psi \times \Gamma  = \Theta$ where $\Psi = \{ \varepsilon, \gamma_1, \gamma_2 \}$ and $\Gamma = \{ \varepsilon, \gamma_1, \gamma_2, \gamma_3 \}$. The matrix subblock $H_\Theta$ is given below. 
+% \begin{center}
+% \renewcommand{\kbldelim}{(}% Left delimiter
+% \renewcommand{\kbrdelim}{)}% Right delimiter
+\[
+  H_\Theta = \kbordermatrix{
+    & \varepsilon & \gamma_1 & \gamma_2 & \gamma_3 \\
+    \varepsilon & 1 & 1 & 1 & 0 \\
+    \gamma_1 & 1 & 0 & 0 & 1 \\
+    \gamma_2 & 1 & 0 & 0 & 1 \\
+  }
+\]
+
+\end{example}
+
+\subsection{Data Structure}
+\label{subsec:data_structure}
+\hl{In addition to $H_\Theta$ we must also curate a subblock $H_\chi$ of the complete Hankel matrix for each $\chi \in \mathbf{I} \times \mathbf{0}$ from the available samples $\mathcal{D}$. Matrix algebra on $H_\chi$ will provide all possible transitions of the unknown FST labeled by $\chi$. The collection of each $H_
+\chi$ and $H_\Theta$ will be denoted as $H_z$} and a formal definition for $H_z$ is given below.
+\begin{definition}
+    \label{def:H_z}
+For any mask $\Theta = (\Psi,\Gamma)$, FST language $L$ and $\chi \in \mathbf{I} \times \mathbf{O}$, define a matrix $H_{\chi}$ with $H_{\chi}(\psi, \gamma) = H_{\Theta}(\psi \chi , \gamma ) = f_L(\psi \chi \gamma )$ where $(\psi, \gamma ) \in (\Psi \times \Gamma)$.  The collection of all such matrices is denoted as $H_z = 
+\begin{Bmatrix} 
+H_{\Theta}, & 
+H_{\chi_1}, & 
+H_{\chi_2}, & 
+\dots, & 
+H_{\chi_n}
+\end{Bmatrix}$
+where $n = | \mathbf{I} \times \mathbf{O} |$.
+\end{definition}
+
+Observe that $H_{\Theta}$ and each $H_{\chi}$ are both the same shape and subblocks of $H_{f_L}$ where $L$ is the language of the unknown attacker FST. If for any $\chi \in \mathbf{I} \times \mathbf{O}$, $H_{\chi}$ is not in the row space of $H_{\Theta}$ then clearly $\Theta$ is not a basis for $H_{f_{ L } }$ \hl{because $\text{rank}(H_{f_L}) \neq \text{rank} (H_\Theta)$ }. In this case, increase the size of $\Theta$. Enforcing this property is equivalent to the closed property of an observation table described in $L^*$ algorithm \cite{angluinLearningRegularSets1987}. 
+
+\begin{example}
+\label{ex:hankle_subblock}
+The Hankel subblocks from Example \ref{ex:fst_sup_control_example_w_attack} with the basis used in Example \ref{ex:hankle_basis} are provided below. The reader is reminded that each entry in the subblocks is a 1 if the word is recorded in the sample set and 0 otherwise.
+\[
+ H_{\gamma_1} = H_{\gamma_2} = \kbordermatrix{
+    & \varepsilon & \gamma_1 & \gamma_2 & \gamma_3 \\
+    \varepsilon & 1 & 0 & 0 & 1 \\
+    \gamma_1 & 0 & 0 & 0 & 0 \\
+    \gamma_2 & 0 & 0 & 0 & 0 \\
+  }
+\]
+\[
+ H_{\gamma_3} =  \kbordermatrix{
+    & \varepsilon & \gamma_1 & \gamma_2 & \gamma_3 \\
+    \varepsilon & 0 & 0 & 0 & 0 \\
+    \gamma_1 & 1 & 1 & 1 & 0 \\
+    \gamma_2 & 1 & 1 & 1 & 0 \\
+  }
+\]
+\end{example}

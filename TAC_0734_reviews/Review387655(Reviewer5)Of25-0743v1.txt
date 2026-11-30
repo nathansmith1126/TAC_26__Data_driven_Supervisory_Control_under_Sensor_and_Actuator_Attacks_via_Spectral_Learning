@@ -1,0 +1,22 @@
+The paper studies the supervisory control synthesis for cyber-physical
+systems (CPS) under unknown attack. Authors utilize finite state
+transducers (FSTs) to model the unknown attacker. The method leverages
+spectral learning to obtain the FST model for attacker which can be
+used to provide a supervisor resilient to sensor and actuator attacks.
+The method is demonstrated in traffic light system.
+	
+Following are some comments to improve the paper:
+
+- The proposed framework assumes access to sufficiently rich, clean,
+and representative samples of attacker behaviors, but in real CPS
+environments, such data may be incomplete or noisy. How would imperfect
+or partially observed samples affect the accuracy of the spectral
+reconstruction and supervisor synthesis.
+
+- How do you handle model mismatch and real-world noise? 
+
+Minor Comments: 
+
+-The paper consist of typos with grammatical and spelling errors, e.g.,
+biirectional, rhe. The authors are advised to revise the paper and
+make corrections.
