@@ -1,0 +1,27 @@
+\section{General response for reviewer 5}
+
+\rev{The paper studies the supervisory control synthesis for cyber-physical
+systems (CPS) under unknown attack. Authors utilize finite state
+transducers (FSTs) to model the unknown attacker. The method leverages
+spectral learning to obtain the FST model for attacker which can be
+used to provide a supervisor resilient to sensor and actuator attacks.
+The method is demonstrated in traffic light system.}
+
+Thank you for taking the time to read the manuscript diligently. 
+
+% \subsection{Suggestions for improvements}
+\rev{Following are some comments to improve the paper:  The proposed framework assumes access to sufficiently rich, clean, and representative samples of attacker behaviors, but in real CPS environments, such data may be incomplete or noisy. How would imperfect or partially observed samples affect the accuracy of the spectral reconstruction and supervisor synthesis?}
+
+This is an excellent opportunity for further work considering we assume access to data samples that are accurate. Our work focuses on the novel supervisor synthesis problem for unknown yet previously observed attackers. The inclusion of the aforementioned ideas would be a topic for a whole new paper. 
+
+There are works in [1] showing how errors in the Hankel matrices are propagated to the errors in the learned model. Perhaps these findings can be applied to our own work. 
+
+\rev{How do you handle model mismatch and real-world noise? }
+
+These are also worthy extensions. Uncertainty in the plant modeling and handling sporadic communication losses are very practical problems related to CPS. Traditionally, such problems are handled by designing a supervisor that is overly conservative i.e. it behaves to avoid the worst case scenario of possible plant trajectories and attacker types. Our work focuses on supervisor synthesis for attackers that are unknown but previously observed. Extending the framework to include the aforementioned ideas is beyond the scope of this paper.
+
+
+\subsection*{Bibliography}
+\begin{enumerate}
+    \item Hsu, Daniel, Sham M. Kakade, and Tong Zhang. "A spectral algorithm for learning hidden Markov models." \textit{Journal of Computer and System Sciences} 78.5 (2012): 1460-1480. 
+\end{enumerate}

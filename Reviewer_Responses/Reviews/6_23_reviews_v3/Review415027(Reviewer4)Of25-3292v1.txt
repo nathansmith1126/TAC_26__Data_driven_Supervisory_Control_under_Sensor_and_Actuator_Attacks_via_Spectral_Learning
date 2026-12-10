@@ -1,0 +1,46 @@
+ The problem addressed in the paper is certainly relevant to the DES
+and supervisory control community, namely how to design resilient
+supervisors when attacker models are not available a priori. The idea
+of combining spectral learning with FST-based attack-resilient
+supervisory control is also interesting and, in my view, potentially
+publishable.
+
+That said, after reading the manuscript, I still have several
+reservations.
+
+First, I believe the notion of “unknown attacks” should be interpreted
+more carefully. The proposed framework ultimately assumes that the
+attacker belongs to a class representable by finite-state transducers
+and that sufficiently informative attack samples have already been
+collected. In this sense, the paper addresses attacks that are unknown
+in structure but sufficiently observed through historical data, rather
+than truly unknown attacks. This distinction is important because the
+practical difficulty often lies in determining whether the collected
+data are sufficiently representative of the attacker’s behavior.
+
+Second, the theoretical guarantees rely on rather strong sampling
+assumptions. The learning procedure assumes the existence of Hankel
+matrices with sufficient rank and without missing or incorrect
+behavioral information. However, the paper does not provide a practical
+mechanism for verifying when these conditions have been satisfied. In
+particular, since the true attacker model is unknown, it is not clear
+how one can determine whether the available data are sufficient for
+accurate identification. Related questions such as sample complexity,
+stopping criteria, or confidence measures are not addressed.
+
+Third, from a practical perspective, the framework assumes a relatively
+stable attacker model that can be learned offline and subsequently
+inverted in the supervisor design. While this is a reasonable research
+direction, it limits the applicability of the approach to settings
+where attacker behaviors remain consistent over time. The paper would
+benefit from a clearer discussion of the scope and limitations of this
+assumption.
+
+Overall, my impression is that the paper contains an interesting
+conceptual contribution. The combination of spectral learning and
+FST-based resilient supervisory control appears novel and potentially
+valuable. However, I am less convinced that the current manuscript
+provides a fully convincing solution to the broader problem of
+supervisory control under genuinely unknown attacks. The strongest
+contribution seems to be the learning-and-synthesis framework itself,
+rather than a complete characterization of the identification problem.

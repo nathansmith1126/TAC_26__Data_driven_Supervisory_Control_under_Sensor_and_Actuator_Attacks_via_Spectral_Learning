@@ -1,0 +1,24 @@
+We have received two reviews reports on your paper from well-qualified
+reviewers. 
+
+One of the reviewers, Reviewer 1, is now fully satisfied with your
+manuscript and your response document. 
+
+The newly invited Reviewer 4 has pointed out several issues to be
+addressed before your paper can be published. There are three main
+comments in this review report. Firstly, the notion of “unknown
+attacks” should be interpreted more carefully. A practical difficulty
+often lies in determining whether the collected data are sufficiently
+representative of the attacker’s behavior. Secondly, your results rely
+on rather strong sampling assumptions such as existence of Hankel
+matrices with sufficient rank. However, the paper does not provide a
+practical mechanism for verifying when these conditions have been
+satisfied. Finally, the paper would benefit from a clearer discussion
+of the scope and limitations of assumptions. It is unclear whether the
+approach is applicable if the attacker behavior does not remain
+consistent over time. The paper would benefit from a clearer discussion
+of the scope and limitations of this assumption.
+
+Based on these reviews, our opinion is that your manuscript
+can be published after minor revision required by one of the
+reviewers.

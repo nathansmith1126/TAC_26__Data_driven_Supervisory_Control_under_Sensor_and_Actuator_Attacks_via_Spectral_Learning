@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 
 % ---------- Page Formatting ----------
-\usepackage[letter, margin=1in]{geometry} % Standard page margins
+\usepackage[a4paper, margin=1in]{geometry} % Standard page margins
 \usepackage{setspace} % Line spacing
 \onehalfspacing % 1.5 line spacing for readability
 \usepackage{parskip}
@@ -20,24 +20,10 @@
 % ---------- Colors for Reviewer Responses ----------
 \usepackage{xcolor} 
 
-% TIKZ packages 
-\usepackage{tikz}
-\usetikzlibrary{automata,positioning}
-\usetikzlibrary{shapes,arrows}
-\tikzset{state/.style={circle, draw, minimum size=0.5cm, initial distance=0.2cm, initial text=},}
-
-% \newcommand{\rev}[1]{%
-%   \begin{adjustwidth}{2cm}{2cm}% Increase left margin by 2cm, right margin unchanged
-%     {\itshape #1}% Use \itshape (a declaration) to set italics for all contained text
-%   \end{adjustwidth}%
-% }
-
 \newcommand{\rev}[1]{%
-  \par\addvspace{1.0\baselineskip}% space above (collapses nicely)
-  \begin{adjustwidth}{2cm}{2cm}%
-    \itshape #1% Use \itshape (a declaration) to set italics for all contained text
+  \begin{adjustwidth}{2cm}{2cm}% Increase left margin by 2cm, right margin unchanged
+    {\itshape #1}% Use \itshape (a declaration) to set italics for all contained text
   \end{adjustwidth}%
-  \par\addvspace{1.0\baselineskip}% space below
 }
 
 
@@ -65,7 +51,7 @@
 \usepackage[colorlinks,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
 % import other labels and references 
 % ---------- Document Metadata ----------
-\title{Response to Reviews for the manuscript 0743 {\em Data-driven Supervisory Control under Attacks via Spectral Learning}}
+\title{Response to Reviews for the manuscript {\em Data-driven Supervisory Control under attacks via spectral learning}}
 
 \author{Nathan Smith and Yu Wang}
 \date{\today}
@@ -85,12 +71,28 @@
 \maketitle
 
 We appreciate the reviewers’ constructive comments on the manuscript and have carefully revised the manuscript. 
-% \input{TAC_0734_reviews/general_response}
-\input{TAC_0734_reviews/editor_response}
-\input{TAC_0734_reviews/R1_response}
-% \input{TAC_0734_reviews/R2_response} 
-\input{TAC_0734_reviews/R4_response}
-\input{TAC_0734_reviews/R5_response} 
+
+% \begin{enumerate}
+    % \item forward reference \ref{theorem:summary} in data requirements to hammer sufficiency condition home. 
+    % \item remove requirement of infinite hankel matrix for solution understanding
+    % \item more simple summaries of technical details
+    % \item add discussion regarding extension of process to online problem 
+    % \item Make it clear that standard supervisors delay attacks from being immediately harmful
+% \end{enumerate}
+% TO DO
+% 1. ADD SELF CONTAINED BIBLIOGRAPHIES FOR EACH RESPONSE. 
+% 2. ADD GENERAL COMMENTS
+%   a. new summary section 
+%   b. reduced theorems, lemmas and definitions
+%   c. Attacks are not immediately damaging
+%   d. restructure for readability
+% 3. POLISH DISCUSSION ABOUT OBSERVABLE FST IN REV 9 RESPONSE.
+\input{Reviewer_Responses/Responses/Response_r1/general_response}
+\input{Reviewer_Responses/Responses/Response_r1/5_response}
+\input{Reviewer_Responses/Responses/Response_r1/9_response}
+\input{Reviewer_Responses/Responses/Response_r1/13_response}
+\input{Reviewer_Responses/Responses/Response_r1/15_response}
+\input{Reviewer_Responses/Responses/Response_r1/19_response}
 
 \vspace{1em}
 
