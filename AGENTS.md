@@ -10,3 +10,4 @@ This repository is an IEEE LaTeX manuscript.
 - Do not commit changes unless explicitly asked.
 - Keep Latex prose kept in long lines and no unnecessary indentation:
 - When offering written suggestions, make brevity a priority
+- inform me of any new files created, even if they are backup

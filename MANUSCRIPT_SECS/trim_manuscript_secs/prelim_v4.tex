@@ -1,0 +1,86 @@
+\vspace{-6pt}
+\section{Preliminaries}
+\label{sec:prelim}
+% We introduce finite-state transducers (FSTs), which are used to model a broad class of non-deterministic attackers. They are also used to model the plant and supervisor to provide a more general supervisory control loop than the classic automata-based supervisory control loop. FST's are defined in \ref{subsec:prelim_FST} and their use within the supervisory control loop is presented in \ref{subsec:prelim_SCL}. 
+We introduce finite-state transducers (FSTs), which are used to model a broad class of non-deterministic attackers and model the supervisory control loop. A formal definition for FSTs is provided in Section \ref{subsec:prelim_FST}. In Section \ref{subsec:prelim_SCL}, we show how FSTs can model the plant and supervisor to provide a more general supervisory control loop than the classic automata-based control loop \cite{wang2023attackresilient}.
+\vspace{-12pt}
+\subsection{Finite state transducers}
+\label{subsec:prelim_FST}
+\begin{definition}
+\label{def:fst}
+A finite-state transducer (FST) is a tuple $(\mathbf{S}, \mathbf{s_0}, \mathbf{I}, \mathbf{O}, \mathbf{Trans}, \allowbreak \mathbf{S_f})$ where
+\begin{itemize}
+  \item $\mathbf{S}$ is a finite set of states;
+  \item $s_0 \in \mathbf{S}$ is the initial state;
+  \item $\mathbf{I}$ is a non-empty finite set of input symbols that contains the empty symbol $\varepsilon$;
+  \item $\mathbf{O}$ is a non-empty finite set of output symbols that contains $\varepsilon$;
+  \item $\mathbf{Trans}: \mathbf{S} \times \mathbf{I} \times\mathbf{O} \rightarrow \mathbf{S}$ is a transition function;
+  \item $(s, \epsilon, \epsilon, s) \in \mathbf{Trans}$ for all $s \in \mathbf{S}$;
+  \item $\mathbf{S_f} \subseteq \mathbf{S}$ is a set of final states.
+\end{itemize}
+We call $\mathbf{I} \times \mathbf{O}$ the \emph{alphabet} of the FST. The Kleene Star of an alphabet $\mathbf{I} \times \mathbf{O}$ is defined as $(\mathbf{I} \times \mathbf{O})^* = \{\chi_1 \ldots \chi_n \mid \chi_1, \ldots, \chi_n \in \mathbf{I} \times \mathbf{O}, n \in \mathbb{N} \}$; by convention, $(\varepsilon, \varepsilon) \in (\mathbf{I} \times \mathbf{O})^*$. A \emph{path} of an FST is defined as a sequence of transitions $\{(s_{k}, i_k, o_k, s_{k+1} )\}^n_{k = 1}$ where $\mathbf{Trans}(s_{k}, i_k, o_k) = s_{k+1}$ for all $1 \leq k \leq n$ and $s_{1} = \mathbf{s_0}$. An FST path is \emph{accepted} if $s_{{n+1}} \in \mathbf{S_f}$. This accepted path defines an accepted \emph{word} of the FST with the concatenation of input/output pairs, $\chi_1 \chi_2 ... \chi_n$ where $\chi_k = (i_k, o_k)$ for $k = 1, \ldots, n$. The language of an FST is the set of all words accepted by the FST, denoted by $L( \mathcal{A} )$. We say $i_1 i_2 \dots i_n$ is an accepted input word if there exists an output word such that $\chi_1 \chi_2 ... \chi_n \in L(\mathcal{A})$ where $\chi_k = (i_k, o_k)$ for $k = 1, \ldots, n$.
+\end{definition}
+
+FSTs model non-deterministic attacks by non-determinstically generating an output from word an (accepted) input word as illustrated in Example \ref{ex:fst_input-output} below. Such models can capture any attack behavior as long as the $\mathbf{Trans}$ function can be defined by a regular language over the input and output alphabets \cite{holcombe2004algebraic}. Two FSTs, $\mathcal{A}$ and $\mathcal{A'}$, are equivalent if $L(\mathcal{A}) = L(\mathcal{A'})$.  The minimum state equivalent of an FST $\mathcal{A}$ is an FST $\mathcal{A'}$ equivalent to $\mathcal{A}$ with the fewest possible states. Unless stated otherwise, we will only consider the minimum state equivalent of FSTs. Observe that even though the model itself is fixed in time, the FST can still model temporal attacks since the output symbols depend on the current state.
+\begin{example}
+\label{ex:fst_input-output}
+In Figure \ref{fig:observable_fst}, an FST exhibiting non-deterministic behavior is given. The initial state is $0$. If the FST receives $i_1 i_2$ as an input word, the internal state will follow $0 \rightarrow1 \rightarrow0$, and output either $o_1 o_3$ or $o_1 o_2$  as an output word and. Observe that for the same state trajectory and inputs the FST can have multiple outputs. 
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.3\linewidth]{figures/nondeterm_FST.jpg}
+  \caption{\small An Example non-deterministic FST.}
+  \label{fig:observable_fst} 
+\end{figure}
+\end{example}
+% \vspace{-16pt}
+
+\subsection{Supervisory control with FSTs}
+\label{subsec:prelim_SCL}
+We adopt the FST-based supervisory control framework proposed in~\cite{wang2023attackresilient}. As shown in Figure~\ref{fig:composite_fst_control}, the supervisory control loop is described as follows:
+\begin{figure}[!t]
+\vspace{8 pt}
+\centering
+\begin{tikzpicture}
+\node (center) {};
+\node [draw, right of=center, node distance=1.5cm]  (ai) {Attacker $\mathcal{A}_a$};
+\node [draw, below of=center, node distance=1cm]  (p) {Plant $\mathcal{P}$};
+\node [draw, left of=center, node distance=1.5cm] (ao) {Attacker $\mathcal{A}_s$};
+\node [draw, above of=center, node distance=1cm] (s) {Supervisor $\mathcal{S}$};
+
+\draw [->] (ai) |- node [below,right] {$\alpha_{c}$} (p);
+\draw [->] (p) -| node [below,left] {$\sigma$} (ao);
+\draw [->] (ao) |- node [above,left] {$\sigma_{c} $} (s);
+\draw [->] (s) -| node [above,right] {$\alpha$}  (ai);
+\vspace{-50 pt}
+\end{tikzpicture}
+
+\caption{Supervisory control loop under sensor and actuator attacks. Sensor attacker manipulates messages from plant to supervisor. Actuator attacker manipulates messages from supervisor to plant}
+\label{fig:composite_fst_control}
+\end{figure}
+\begin{enumerate}
+\item The supervisor (modeled by an FST) chooses an actuation symbol $\alpha$, which will be sent to the plant, based on an eligible transition that has this symbol as its output.  
+\item The actuator attacker $\mathcal{A}_a$ receives $\alpha$ and makes a transition whose input symbol matches $\alpha$. There may be many such transitions and the attacker can choose any one non-deterministically. This transition will generate another symbol $\alpha_c$ which will be sent to the plant.
+\item The plant receives $\alpha_c$ and non-deterministically makes a transition whose input symbol matches it. This transition will generate an output symbol $\sigma$.
+\item The sensor attacker $\mathcal{A}_s$ receives $\sigma$ and non-deterministically makes a transition whose input symbol matches it. This transition will generate an output symbol $\sigma_c$, which will be sent to the supervisor.
+\item Upon receiving $\sigma_c$, the supervisor completes this iteration by executing the transition labeled by $(\sigma_c, \alpha)$. Otherwise, when there is no such transition, the supervisor will stop the control loop and raise an alarm. This completes a singular time step. 
+\end{enumerate}
+Due to the clocked nature of the FST control loop, the empty symbol $\varepsilon$ represents the empty message and is recorded as such. It has been shown in~\cite{wang2023attackresilient} that the language of the supervised plant (i.e., the set of plant's possible words in the control loop) is given by 
+$L(\mathcal{P} | \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a) = L( (\mathcal{A}_s \circ \mathcal{S} \circ \mathcal{A}_a )^{-1}) \cap L(\mathcal{P})$, 
+where $\circ$ stands for the standard FST composition. We say a supervisor $\mathcal{S}$ is resilient if $L(\mathcal{P} | \mathcal{S}, \mathcal{A}_s, \mathcal{A}_a) = \mathcal{K}$. Example \ref{ex:fst_sup_control_example_w_attack} provides an example supervisory control loop with an actuator attack present and will be used throughout a running example.
+
+The desired language $\mathcal{K}$ contains all admissible paths rather than just specific paths. Some admissible paths may meet certain objective criterion better than other admissible paths.. Suppose it is desired for the plant to follow a specific path defined by $\chi_1 \in (\mathbf{I} \times \mathbf{O} )^*$, but the attackers have instead forced the plant to follow $\chi_2$. If both $\chi_1$, $\chi_2 \in \mathcal{K}$ the supervisor will not shut down the plant. However, if $\chi_2$ does not fall within $\mathcal{K}$, then the supervisor will terminate the process.  
+
+We desire the plant FST to be capable of stopping at any instant regardless of current state. Consequently, all states for each FST in the control loop are assumed final. This ensures each prefix of an allowed word is also allowed within the control loop. This concept is formalized with the prefix closure of a language. The prefix closure $\overline{L}$ of a language $L$ is defined by including all prefixes of all $\chi \in L$. We say $L$ is prefix closed if $L = \overline{L}$. Each FST in the supervisory control loop is assumed to have a prefix closed language
+
+\begin{example}
+\label{ex:fst_sup_control_example_w_attack}
+Figure~\ref{fig:ex_fst_attack} illustrates the supervisory control of an FST plant and supervisor with an actuator attacker. This actuator attacker is modeled by the FST from \ref{ex:fst_input-output} with the symbol labels adjusted for clarity. Pairs of input-output symbols for the attacker, plant and superivisor are labeled with $\chi, \beta,$ and $\tau$ respectively. The plant is modeled with the bottom FST. It has one state $0$ and two transitions $\beta_1$ and $\beta_2$ with input/output symbols $(\alpha_1, \sigma_2)$ and $(\alpha_2, \sigma_2)$, respectively. The goal is to restrict the plant to message sequences given by $ \mathcal{K} = \{\beta_1 \beta_2\}^* = \{ (\alpha_1, \sigma_2)(\alpha_2, \sigma_2) \}^*$. The attacker is on the right; it replaces $\alpha_3$ with $\alpha_1$ and vice-versa while in state $0$, and $\alpha_3$ with $\alpha_2$ while in state 1. Notice that the actuator attacker has actuation symbols for both input and output symbols. In order for the supervisor to successfully restrict the plant to $\mathcal{K}$, the supervisor must now send the plant $(\alpha_3 \alpha_1)^*$ ($\alpha_3$ followed by $\alpha_1$) to account for the actuator attacker.
+\begin{figure}[h]
+\vspace{9 pt}
+\centering
+\includegraphics[width=0.6\linewidth]{figures/fst_w_.jpg}
+\caption{\small Supervisory control loop example with actuator attacker $\mathcal{A}_a$. \label{fig:ex_fst_attack} }
+% \vspace{-20 pt}
+\end{figure}
+
+\end{example}

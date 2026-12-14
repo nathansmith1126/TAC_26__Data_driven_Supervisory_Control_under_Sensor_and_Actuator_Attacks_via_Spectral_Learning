@@ -45,6 +45,8 @@
 
 \newcommand{\todo}[1]{{\color{blue} [TODO: #1]}} % Highlight TODOs in red
 \newcommand{\change}[1]{{\color{teal} #1}} % Highlight major changes
+\definecolor{manuscriptquote}{HTML}{006666}
+\newcommand{\msquote}[1]{{\color{manuscriptquote}\upshape #1}}
 
 % graphics
 \usepackage{graphicx}
@@ -84,62 +86,7 @@
 
 \maketitle
 
-\section*{Response to the Editor}
-
-\rev{The remaining reviewer complains about three main issues. 1. The implicit assumption that the rank of the Hankel matrix equals the number of states of the minimal FST representing the attacker seems restrictive and needs to be justified and made explicit. The reviewer argues that the dimension of a minimal linear representation is not necessarily equal to the number of states in a minimal nondeterministic realization.}
-
-\rev{2. The second issue is similar: it should be properly explained why selecting linearly independent rows of matrix P necessarily produces a natural decomposition satisfying Definition 6. Note that a general binary Hankel matrix may not admit a rank-dimensional decomposition whose left factor consists only of standard basis rows or zero rows.}
-
-\rev{3. It should be clarified in the paper that the supervisor's resilience guarantee depends on exact reconstruction of the attacker models under the sufficient-sampling assumptions.}
-
-\rev{Moreover, the reviewer has identified several minor issues that need to be addresed by the revised version.}
-
-\section*{Response to Reviewer 5}
-
-\rev{The revised manuscript has improved, and the authors have reasonably addressed the previous concerns regarding unknown attackers and sampling limitations. However, several issues remain.}
-
-\subsection*{Major Comments}
-
-\subsubsection*{Comment 1}
-
-\rev{The manuscript assumes that rank(H\_Theta) equals the number of states of the minimal FST representing the attacker. However, for general nondeterministic finite automata or transducers, the dimension of a minimal linear representation is not necessarily equal to the number of states in a minimal nondeterministic realization. The authors should justify this equality for the particular FST class considered in the manuscript. If it does not hold generally, the required structural assumptions should be stated explicitly, and the subsequent reconstruction results should be revised accordingly. This issue is fundamental because the sampling condition and the dimension of the recovered transition tuple depend on this relationship.}
-
-\subsubsection*{Comment 2}
-
-\rev{The proposed change-of-basis procedure is presented as the key step for converting a spectral representation into an FST. However, it is not sufficiently established why selecting linearly independent rows of P necessarily produces a natural decomposition satisfying Definition 6. In particular, a general binary Hankel matrix need not admit a rank-dimensional decomposition whose left factor consists only of standard basis rows or zero rows. The authors should provide a rigorous justification for the existence of the required decomposition and clarify whether the construction applies to arbitrary nondeterministic FSTs or only to a restricted class. The consistency of the transformations involving B and its inverse should also be checked.}
-
-\subsubsection*{Comment 3}
-
-\rev{Please clarify that the supervisor's resilience guarantee depends on exact reconstruction of the attacker models under the sufficient-sampling assumptions.}
-
-\subsection*{Minor Comments}
-
-\subsubsection*{Comment 1}
-
-\rev{In Definition 1, the descriptions of the input and output alphabets as containing non-empty symbols are inconsistent with the requirement that they contain the empty symbol epsilon.}
-
-\subsubsection*{Comment 2}
-
-\rev{In Section III, the statement that no resilient supervisor exists when the candidate supervisor constructed by Equation (1) fails Equation (2) requires justification or an explicit reference to the relevant existence result.}
-
-\subsubsection*{Comment 3}
-
-\rev{In Section IV, the binary Hankel matrices assign zero to unobserved words. The authors should emphasize that an unobserved word is not necessarily an impossible word, and that treating these zeros as correct depends on the sufficient-sampling assumption.}
-
-\subsubsection*{Comment 4}
-
-\rev{The SVD notation in Section V-B should be checked and standardized. The factorization and the definitions of P and S are currently difficult to follow.}
-
-\subsubsection*{Comment 5}
-
-\rev{The notation and direction of the change-of-basis transformations in Section V-C, including Lemma 4 and Example 5, should be made consistent.}
-
-\subsubsection*{Comment 6}
-
-\rev{The final sentence of Corollary 1, "A resilient supervisor does not exist," appears incomplete and should specify the condition under which this conclusion follows.}
-
-\subsubsection*{Comment 7}
-
-\rev{Several grammatical and typographical errors remain, including "sesired specifications," "superivisor," "nautral," and "unknown unknown attackers." A careful proofreading is recommended.}
+\input{Reviewer_Responses/Responses/Response_v4/editor_response.tex}
+\input{Reviewer_Responses/Responses/Response_v4/Response_r5.tex}
 
 \end{document}

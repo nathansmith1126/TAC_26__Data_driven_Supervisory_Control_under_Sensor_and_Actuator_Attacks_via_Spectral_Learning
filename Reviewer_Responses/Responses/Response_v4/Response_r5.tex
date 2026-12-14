@@ -1,0 +1,151 @@
+\section*{Response to Reviewer 5}
+
+\rev{The revised manuscript has improved, and the authors have reasonably addressed the previous concerns regarding unknown attackers and sampling limitations. However, several issues remain.}
+
+Thank you for the feedback and for recognizing the improvements made in the revised manuscript. We appreciate your continued engagement and have addressed the remaining issues as follows.
+
+\subsection*{Major Comments}
+
+\subsubsection*{Comment 1}
+
+\rev{The manuscript assumes that rank(H\_Theta) equals the number of states of the minimal FST representing the attacker. However, for general nondeterministic finite automata or transducers, the dimension of a minimal linear representation is not necessarily equal to the number of states in a minimal nondeterministic realization. The authors should justify this equality for the particular FST class considered in the manuscript. If it does not hold generally, the required structural assumptions should be stated explicitly, and the subsequent reconstruction results should be revised accordingly. This issue is fundamental because the sampling condition and the dimension of the recovered transition tuple depend on this relationship.}
+
+Thank you for the insightful comment. To our understanding this comment presents a skepticism about the equality between a minimal nondeterministic FST realization state size and the dimension of a minimal linear representation. Furthermore, if general equality does not hold, then the manuscript should explicitly state when such equality holds as it is a fundamental result for our analysis. 
+
+The state size of a nondeterministic minimal FST $\mathcal{A}$ and the dimension of its minimal linear representation are indeed equal because the complete Hankel matrix rank equates the state size and the subsequent linear representation (Transition Tuple) can be derived directly from the complete Hankel matrix. The complete Hankel matrix is defined by extending $H_\Theta$ to all possible words from the FST alphabet. Observe that in [3,4] it was shown that the state size for a weighted-finite automaton equates the rank of its complete Hankel matrix. The extension to nondeterminstic minimal FSTs is a specific case of their general result. In Section V we prove that a Transition Tuple realizing the nondeterministic FST can be derived from any full rank submatrix of the complete Hankel matrix with Lemma 2 through matrix algebra. In the manuscript, we do not mention the complete Hankel matrix, to maintain a concise presentation. 
+
+To emphasize this equality, we have added the following statement to Definition 2 in Section IV.
+
+\msquote{``Such an $H_\Theta$ is known to exist from Lemma 2 in [3].''}
+
+In summary, our results are a direct result from [4] and the complete Hankel matrix. This type of result is used in many other system identification and spectral learning works [1,2].
+
+\subsubsection*{Comment 2}
+
+\rev{The proposed change-of-basis procedure is presented as the key step for converting a spectral representation into an FST. However, it is not sufficiently established why selecting linearly independent rows of P necessarily produces a natural decomposition satisfying Definition 6. In particular, a general binary Hankel matrix need not admit a rank-dimensional decomposition whose left factor consists only of standard basis rows or zero rows. The authors should provide a rigorous justification for the existence of the required decomposition and clarify whether the construction applies to arbitrary nondeterministic FSTs or only to a restricted class. The consistency of the transformations involving B and its inverse should also be checked.}
+
+Thank you for the thoughtful comment and recognizing the change-of-basis procedure as the key step for FST reconstruction. To our understanding, this comment expresses two closely related concerns. The first states that the manuscript does not adequately explain why slecting linearly independent rows of P will produce a natural decomposition satisfying Equation 6. The second indicates a skepticism for the existence of the natural decomposition for general nondeterministic FSTs. 
+
+We are grateful for this thoughtful comment because it brings attention to a scenario that the manuscript did not adequately address until now. 
+
+Regarding the first concern, linearly independent rows of $P$ can transform $(P, S)$ into a natural decomposition because every decomposition is equivalent to a natural decomposition up to an invertible change of basis. After proving this equivalence, the existence of such a change of basis immediately follows given SVD provided some non-natural $(P, S)$. To show that the change-of-basis $B$ consists of independent rows in $P$ one just has to recognize that a natural $P$ contains only standard basis vectors so the $P$ originally obtained with SVD only contains the basis vectors present in $B$. The equivalence between decompositions is described in detail in Section V-C.1 and Lemma 3. The derivation of the change-of-basis $B$ is described in Section V-C.2 and Lemma 4. Since the proof for Lemma 4 was omitted for space considerations, we provide an excerpt from Section V-C.2 that reiterates this discussion. The proofs are included in the arxiv version of the manuscript. 
+
+\msquote{``To analytically enforce a natural decomposition on $H_z$, we show that such a decomposition can be achieved through a linear transformation with Lemma 4. First, we prove that any two full-rank decompositions are related by a linear transformation. This establishes that the natural decomposition and the SVD-based decomposition are algebraically connected via a linear transformation. Exploiting this connection, enables the direct computation of this transformation. The rows of this transformation matrix are already present in the original decomposition because the left matrix in the natural decomposition matrix consists of basis vectors.''}
+
+For the second concern, a natural decomposition with dimension equating the FST state size always exists for a general binary Hankel matrix; however, the resulting decomposition from SVD may have rank less than the FST state size. This is established in [4]. In summary, the computed SVD rank can be less than the FST state sie when there exists a transition tuple realizing the FST with arbitrary real entries and a dimension less than the FST state size. To address this concern, we have revised the FST definition and added a remark to ensure that the FSTs considered in this manuscript do not have a transition tuple with arbitrary real entries and a dimension less than the FST state size.
+
+The revised FST definition guarantees that our method produces a natural Hankel decomposition for any nondeterministic FST that is not realized by a transition tuple whose dimension is less than the FST state size. The FST transition dynamics, $\mathbf{Trans}$, are now defined as a function rather than a relation. Although this appears restrictive, it is not because each FST defined with a relation can be represented with an FST whose transition dynamics are defined by a function with the Rabin-Scott Theorem via powerset construction [5]. All this functionally changes is the state size of the minimal FST representation. This is because the minimal state size of an FST whose transition dynamics are defined with a relation is not guaranteed to be equal to the equivalent FST whose transitions are defined with a function. The reader is reminded that two FSTs are equivalent if they accept the same langguage. The revised definition of FST is provided below. 
+
+\begin{definition}
+A finite-state transducer (FST) is a tuple $(\mathbf{S}, \mathbf{s_0}, \mathbf{I}, \mathbf{O}, \mathbf{Trans}, \allowbreak \mathbf{S_f})$ where
+\begin{itemize}
+  \item $\mathbf{S}$ is a finite set of states;
+  \item $s_0 \in \mathbf{S}$ is the initial state;
+  \item $\mathbf{I}$ is a non-empty finite set of input symbols that contains the empty symbol $\varepsilon$;
+  \item $\mathbf{O}$ is a non-empty finite set of output symbols that contains $\varepsilon$;
+  \item $\mathbf{Trans}: \mathbf{S} \times \mathbf{I} \times\mathbf{O} \rightarrow \mathbf{S}$ is a transition function;
+  \item $(s, \epsilon, \epsilon, s) \in \mathbf{Trans}$ for all $s \in \mathbf{S}$;
+  \item $\mathbf{S_f} \subseteq \mathbf{S}$ is a set of final states.
+\end{itemize}
+We call $\mathbf{I} \times \mathbf{O}$ the \emph{alphabet} of the FST. The Kleene Star of an alphabet $\mathbf{I} \times \mathbf{O}$ is defined as $(\mathbf{I} \times \mathbf{O})^* = \{\chi_1 \ldots \chi_n \mid \chi_1, \ldots, \chi_n \in \mathbf{I} \times \mathbf{O}, n \in \mathbb{N} \}$; by convention, $(\varepsilon, \varepsilon) \in (\mathbf{I} \times \mathbf{O})^*$. A \emph{path} of an FST is defined as a sequence of transitions $\{(s_{k}, i_k, o_k, s_{k+1} )\}^n_{k = 1}$ where $\mathbf{Trans}(s_{k}, i_k, o_k) = s_{k+1}$ for all $1 \leq k \leq n$ and $s_{1} = \mathbf{s_0}$. An FST path is \emph{accepted} if $s_{{n+1}} \in \mathbf{S_f}$. This accepted path defines an accepted \emph{word} of the FST with the concatenation of input/output pairs, $\chi_1 \chi_2 ... \chi_n$ where $\chi_k = (i_k, o_k)$ for $k = 1, \ldots, n$. The language of an FST is the set of all words accepted by the FST, denoted by $L( \mathcal{A} )$. We say $i_1 i_2 \dots i_n$ is an accepted input word if there exists an output word such that $\chi_1 \chi_2 ... \chi_n \in L(\mathcal{A})$ where $\chi_k = (i_k, o_k)$ for $k = 1, \ldots, n$.
+\end{definition}
+
+\subsubsection*{Comment 3}
+
+\rev{Please clarify that the supervisor's resilience guarantee depends on exact reconstruction of the attacker models under the sufficient-sampling assumptions.}
+
+Thank you for the clear comment. We acknowledge that it is important to clarify how our resilient supervision guarantees rely upon the sufficient samples. This is stated in the Conclusion (Section VI) with
+
+\msquote{``Our findings demonstrate that a sufficient finite set of sample attacks can be used to design a supervisor resilient to attackers represented by FST models.''}
+
+and Spectral Learning for FSTs (Section V) with 
+
+\msquote{``This shows how a resilient supervisor can be constructed from sufficiently many samples generated by unknown attacker FSTs.''}.
+
+\subsection*{Minor Comments}
+
+\subsubsection*{Comment 1}
+
+\rev{In Definition 1, the descriptions of the input and output alphabets as containing non-empty symbols are inconsistent with the requirement that they contain the empty symbol epsilon.}
+
+Thank you for the comment. The input and output alphabets are now described as a non empty set which contains the empty symbol $\varepsilon$.
+
+\subsubsection*{Comment 2}
+
+\rev{In Section III, the statement that no resilient supervisor exists when the candidate supervisor constructed by Equation (1) fails Equation (2) requires justification or an explicit reference to the relevant existence result.}
+
+Thank you for the comment. This result is a direct result of from [6] and have revised Section III so the reference is more clear.
+
+\subsubsection*{Comment 3}
+
+\rev{In Section IV, the binary Hankel matrices assign zero to unobserved words. The authors should emphasize that an unobserved word is not necessarily an impossible word, and that treating these zeros as correct depends on the sufficient-sampling assumption.} 
+
+Thank you for the thoughtful comment. The following statement has been added to Section IV to clarify this point. 
+
+\msquote{``This is a binary matrix where 1's represent words that have been collected in $\mathcal{D}$ and 0's for words that have not been collected.''}
+
+\subsubsection*{Comment 4}
+
+\rev{The SVD notation in Section V-B should be checked and standardized. The factorization and the definitions of P and S are currently difficult to follow.}
+
+Thank you for the comment. We have decided to keep the SVD notation as is because it is consistent with the notation used in [3] and our results are a direct ontinuation of their work. 
+
+\subsubsection*{Comment 5}
+
+\rev{The notation and direction of the change-of-basis transformations in Section V-C, including Lemma 4 and Example 5, should be made consistent.}
+
+Thank you for reading the manuscript carefully. We have revised the notation in Section V-C to have consistent change-of-basis transfomration notations. 
+
+\subsubsection*{Comment 6}
+
+\rev{The final sentence of Corollary 1, "A resilient supervisor does not exist," appears incomplete and should specify the condition under which this conclusion follows.}
+
+Thank you for noticing this typographical error. The sentence has been revised to read as follows.
+
+\msquote{``If Equation (2) does not hold then a resilient supervisor does not exist. ''}
+
+\subsubsection*{Comment 7}
+
+\rev{Several grammatical and typographical errors remain, including "sesired specifications," "superivisor," "nautral," and "unknown unknown attackers." A careful proofreading is recommended.}
+
+Thank you for informing us of these errors. A careful proofreading has been completed. 
+
+\section{Bibliography}
+\begin{enumerate}
+    \item Sarkar, Tuhin, Alexander Rakhlin, and Munther A. Dahleh. "Finite time LTI system identification." Journal of Machine Learning Research 22.26 (2021): 1-61.
+    \item Oymak, Samet, and Necmiye Ozay. "Revisiting ho–kalman-based system identification: Robustness and finite-sample analysis." IEEE Transactions on Automatic Control 67.4 (2021): 1914-1928.
+    \item Balle, Borja, et al. "Spectral learning of weighted automata: A forward-backward perspective." Machine learning 96.1 (2014): 33-63.
+    \item cCarlyle, Jack W., and Azaria Paz. "Realizations by stochastic finite automata." Journal of Computer and System Sciences 5.1 (1971): 26-40.
+    \item M. O. Rabin and D. Scott, "Finite Automata and Their Decision Problems," in IBM Journal of Research and Development, vol. 3, no. 2, pp. 114-125, April 1959, doi: 10.1147/rd.32.0114.
+    \item Wang, Yu, et al. "Attack-resilient supervisory control of discrete-event systems: A finite-state transducer approach." IEEE Open Journal of Control Systems 2 (2023): 208-220.
+\end{enumerate}
+
+% \msquote{``To analytically enforce a natural decomposition on $H_z$, we show that such a decomposition can be achieved through a linear transformation with Lemma 4. First, we prove that any two full-rank decompositions are related by a linear transformation. This establishes that the natural decomposition and the SVD-based decomposition are algebraically connected via a linear transformation. Exploiting this connection, enables the direct computation of this transformation. The rows of this transformation matrix are already present in the original decomposition because the left matrix in the natural decomposition matrix consists of basis vectors. 
+% \begin{lemma}
+%     % \label{lemma:natural_fact}
+%     If $\Theta$ be a basis for an FST $\mathcal{A}$ and $H_\Theta = 
+%     PS$ is a full rank decomposition then there exists a transformation $B$ such that $P_{new} = PB^{-1} \text{ ,  } S_{new} = BS$ define a natural decomposition on $H_\Theta$. The transformation $B$ is found by extracting linearly independent rows, $p_i$, of $P$. Then vertically concatenating the row vectors into a square matrix, $B$. In other words, set 
+% \begin{equation}
+% \label{eq:b_construct}
+%     B = 
+%     \begin{bmatrix}
+%         p_1^T &  
+%         p_2^T &  
+%         \dots &  
+%         p_r^T
+%     \end{bmatrix}^T
+% \end{equation}
+% where $r$ is the rank of $H_{\Theta}$. 
+% \end{lemma}
+% \begin{proof}
+%     Let $\Theta$ and $\mathcal{A}$ be as such. By Lemma 1 there exists a NTT that realizes $L( \mathcal{A} )$. Lemma 3 showed that a decomposition on $H_\Theta$ derived from an NTT will also be natural. Hence, such a decomposition exists. 
+    
+%     Let $(P, S)$ and $(P_{new}, S_{new})$ be full rank decompositions on $H_\Theta$. First, we will show $P_{new} = PA$ and $S_{new} = BS $ for some $B, A$ because $P, P_{new}$ span the same subspace of $\mathbf{R}^n$. Then, $AB=I$ will be derived from the algebra below. By definition, we have 
+% \begin{equation}
+% \label{eq:factor}
+% H_\Theta = P_{new} S_{new} = PS.
+% \end{equation}
+% Since the columns in $P, P_{new}$ form bases for the column space of $H_\Theta$ and share the same rank, we have that $P, P_{new}$ generate the column space of $H_\Theta$.  Hence, each column in $P_{new}$ can be expressed as a linear combination of the columns in $P$ and vice-versa. This combination is unique because $P, P_{new}$ are both full column ranks. Therefore, there exists a unique matrix $A$ such that $P_{new} = PA$. An identical argument with the row space of $H_\Theta$ shows the unique existence of $B$ with $S_{new} = BS $. Now, \eqref{eq:factor} can be rewritten as $H_\Theta = P_{new} S_{new} = P AB S = PS$. This implies that $AB=I$, $A = B^{-1}$, and uniqueness immediately follows. This is easily extended to the special case where $(P_{new}, S_{new})$ is a natural decomposition. 
+
+% Now let $B$ be such that $H_\Theta = P_{new} S_{new} = P B^{-1}B S$. Observe that each row in $P_{new}$ is a standard basis vector, $e_i$. Hence, each row in $P$ is one of the $r$ rows in $B$ because $P_{new} B = P$. Thus, the matrix $P$ is entirely comprised of the rows in $B$ and vice-versa. Moreover, there are only $r$ different rows in $P$. The rest are repeats. We have now proved that Equation (5) yields a natural decomposition. This completes the proof. 
+% \end{proof}''}

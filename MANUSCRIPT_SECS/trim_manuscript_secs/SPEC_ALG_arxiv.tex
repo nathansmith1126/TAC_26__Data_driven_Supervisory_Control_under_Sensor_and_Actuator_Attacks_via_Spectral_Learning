@@ -47,16 +47,16 @@ For an FST alphabet $\mathbf{I} \times \mathbf{O}$, we say $( t_0,  t_{\infty}, 
 \begin{itemize}
     \item  $t_\infty, t_0  \in \mathbb{R}^n$;
     \item  $T_\chi \in \mathbb{R}^{n \times n}$ for all $\chi \in \mathbf{I} \times \mathbf{O} $;
-    \item The mapping  defined by $f_\mathcal{T}( \chi_1\chi_2 \ldots \chi_n ) = t_0^T T_{\chi_1} T_{\chi_2} \allowbreak \ldots T_{\chi_n} t_{ \infty } \in \{0,1\}$ for any sequence in $(\mathbf{I} \times \mathbf{O})^*$. 
+    \item The characteristif function defined by $f_\mathcal{T}( \chi_1\chi_2 \ldots \chi_n ) = t_0^T T_{\chi_1} T_{\chi_2} \allowbreak \ldots T_{\chi_n} t_{ \infty } \in \{0,1\}$ for any sequence in $(\mathbf{I} \times \mathbf{O})^*$. 
 \end{itemize}
 With a slight abuse of notation for any $ \chi_1 \chi_2 \ldots \chi_n = \chi \in ( \mathbf{I} \times \mathbf{O} )^* $ we define $T_\chi = T_{\chi_1} T_{\chi_2} \ldots T_{\chi_n}$. We say a transition tuple $\mathcal{T}$ realizes an FST language $L$ when $f_\mathcal{T}( \chi ) = 1$ if and only if $\chi \in L$. A matrix $T$ is \emph{natural} if each row in $T$ is $e_i$ for some $i \in \mathbf{N}$ or the zero vector. A transition tuple $\mathcal{T}$ is \emph{natural} if $t_0$, and each $T_\chi$ are natural while $t_{\infty}$ is binary. 
 \end{definition} 
 
 % f_T provides language of FST
-If $\mathcal{T}$ is a transition tuple that realizes the language of an FST $\mathcal{A}$ then the map defined by $f_\mathcal{T}$ provides this language. The function $f_\mathcal{T}:(\mathbf{I} \times \mathbf{0})^* \rightarrow \mathbb{R}$  is defined by the composition of the matrices within the tuple $\mathcal{T}$. The matrix composition order used to compute $f_\mathcal{T}(\chi)$ matches the letter order within the word $\chi$.  If the word $\chi$ is accepted by the FST $\mathcal{A}$ and $\mathcal{T}$ realizes $L(\mathcal{A})$ then $f_\mathcal{T}(\chi)=1$. Conversely, when $\chi$ is not accepted by the FST $\mathcal{A}$ then $f_\mathcal{T} ( \chi ) = 0$.  
+If $\mathcal{T}$ is a transition tuple that realizes the language of an FST $\mathcal{A}$ then the characteristic function, $f_\mathcal{T}$, provides this language. The characteristic function $f_\mathcal{T}:(\mathbf{I} \times \mathbf{0})^* \rightarrow \mathbb{R}$  is defined by the composition of the matrices within the tuple $\mathcal{T}$. The matrix composition order used to compute $f_\mathcal{T}(\chi)$ matches the letter order within the word $\chi$.  If the word $\chi$ is accepted by the FST $\mathcal{A}$ and $\mathcal{T}$ realizes $L(\mathcal{A})$ then $f_\mathcal{T}(\chi)=1$. Conversely, when $\chi$ is not accepted by the FST $\mathcal{A}$ then $f_\mathcal{T} ( \chi ) = 0$.  
 
 % ntt <--> fst
-In order for a transition tuple to explicitly provide the FST model itself with Definition \ref{def:fst} the transition tuple must be \emph{natural}. More precisely, if $\mathcal{T}$ is a transition tuple that realizes $L(\mathcal{A})$ for some FST $\mathcal{A}$ , then the map $f_\mathcal{T}$ can determine which words belong to $L( \mathcal{A} )$ and which words do not. Nonetheless, the transition tuple defined with Definition \ref{def:trans_tuple} may not provide the initial state, final state, and transition relation needed to provide $\mathcal{A}$ with \ref{def:fst}. A \emph{natural} transition tuple provides the FST structure directly. We will now show how a natural transition tuple provides the FST structure directly with Lemma \ref{lemma:fst_def_equiv}.
+In order for a transition tuple to explicitly provide the FST model itself with Definition \ref{def:fst} the transition tuple must be \emph{natural}. More precisely, if $\mathcal{T}$ is a transition tuple that realizes $L(\mathcal{A})$ for some FST $\mathcal{A}$ , then the characeristic function $f_\mathcal{T}$ can determine which words belong to $L( \mathcal{A} )$ and which words do not. Nonetheless, the transition tuple defined with Definition \ref{def:trans_tuple} may not provide the initial state, final state, and transition relation needed to provide $\mathcal{A}$ with \ref{def:fst}. A \emph{natural} transition tuple provides the FST structure directly. We will now show how a natural transition tuple provides the FST structure directly with Lemma \ref{lemma:fst_def_equiv}.
 
 \begin{lemma}
 \label{lemma:fst_def_equiv}
@@ -384,9 +384,10 @@ To analytically enforce a natural decomposition on $H_z$, we show that such a de
 \end{equation}
 where $r$ is the rank of $H_{\Theta}$. 
 \end{lemma}
- \begin{proof}
-          Let $\Theta$ and $\mathcal{A}$ be as such. By Lemma \ref{lemma:fst_def_equiv} there exists a NTT that realizes $L( \mathcal{A} )$. Lemma \ref{lemma:factorization2trans_tuple} showed that a decomposition on $H_\Theta$ derived from an NTT will also be natural. Hence, such a decomposition exists. 
-     Let $ (P, S)$ and $(P_{new}, S_{new})$ be full rank decompositions on $H_\Theta$. First, we will show $P_{new} = PA$ and $S_{new} = BS $ for some $B, A$ because $P, P_{new}$ span the same subspace of $\mathbf{R}^n$. Then, $AB=I$ will be derived from the algebra below. By definition, we have 
+\begin{proof}
+    Let $\Theta$ and $\mathcal{A}$ be as such. By Lemma \ref{lemma:fst_def_equiv} there exists a NTT that realizes $L( \mathcal{A} )$. Lemma \ref{lemma:factorization2trans_tuple} showed that a decomposition on $H_\Theta$ derived from an NTT will also be natural. Hence, such a decomposition exists. 
+    
+    Let $ (P, S)$ and $(P_{new}, S_{new})$ be full rank decompositions on $H_\Theta$. First, we will show $P_{new} = PA$ and $S_{new} = BS $ for some $B, A$ because $P, P_{new}$ span the same subspace of $\mathbf{R}^n$. Then, $AB=I$ will be derived from the algebra below. By definition, we have 
 \begin{equation}
 \label{eq:factor}
 H_\Theta = P_{new} S_{new} = PS.
@@ -394,7 +395,7 @@ H_\Theta = P_{new} S_{new} = PS.
 Since the columns in $P, P_{new}$ form bases for the column space of $H_\Theta$ and share the same rank, we have that $P, P_{new}$ generate the column space of $H_\Theta$.  Hence, each column in $P_{new}$ can be expressed as a linear combination of the columns in $P$ and vice-versa. This combination is unique because $P, P_{new}$ are both full column ranks. Therefore, there exists a unique matrix $A$ such that $P_{new} = PA$. An identical argument with the row space of $H_\Theta$ shows the unique existence of $B$ with $S_{new} = BS $. Now, \eqref{eq:factor} can be rewritten as $H_\Theta = P_{new} S_{new} = P AB S = PS$. This implies that $AB=I$, $A = B^{-1}$, and uniqueness immediately follows. This is easily extended to the special case where $(P_{new}, S_{new})$ is a natural decomposition. 
 
 Now let $B$ be such that $H_\Theta = P_{new} S_{new} = P B^{-1}B S$. Observe that each row in $P_{new}$ is a standard basis vector, $e_i$. Hence, each row in $P$ is one of the $r$ rows in $B$ because $P_{new} B = P$. Thus, the matrix $P$ is entirely comprised of the rows in $B$ and vice-versa. Moreover, there are only $r$ different rows in $P$. The rest are repeats. We have now proved that \eqref{eq:b_construct} yields a natural decomposition. This completes the proof. 
- \end{proof}
+\end{proof}
  
 Now, we continue the running example to show how the natural decomposition is found and the subsequent transition tuple from \eqref{eq:trans_solver} is natural.
 \begin{example}
@@ -439,6 +440,9 @@ This transformation provides the following new decomposition;
 % 1 & 0 & 0 & 1
 % \end{bmatrix}.
 % \end{equation*}
+\begin{remark}
+For each attacker FST $\mathcal{A}$ with $n$ minimal states, we assume that no transition tuple of dimension less than $n$ realizes $L(\mathcal{A})$, even when arbitrary real entries are allowed. Such transition tuples can exist in rare edge cases. If this assumption is relaxed, equtions \eqref{eq:trans_solver} and \eqref{eq:b_construct} may result in a transition tuple that is not Natural. However, in such cicrumstances an obstervation table based algorithm can provide the needed FST graph structure from $H_z$ as long as $H_z$ represents $\mathcal{A}$ \cite{angluinLearningRegularSets1987}. 
+\end{remark}
 Finally, we can apply \eqref{eq:trans_solver} to determine the transition tuple for every $\chi \in \mathbf{I} \times \mathbf{O} $. The transition tuple defining the actuator attacker is found to be 
 \begin{equation*}
  T_{\chi_1 } = T_{\chi_2 } = P_{new}^L H_{\chi_{1,2}} S_{new}^R 
@@ -493,7 +497,7 @@ Assume unknown unknown actuator and sensor attackers $\mathcal{A}_a$, and $\math
 \label{eq:theorem:resilient_sup-1}
 \mathcal{S} = \mathcal{A'}_s^{-1} \circ \mathcal{M}_\mathcal{K}^{-1} \circ \mathcal{A'}_a^{-1}
 \end{equation}  
-is a resilient supervisor if and only if Equation \eqref{eq:sup_req} holds. A resilient supervisor does not exist. 
+is a resilient supervisor if and only if Equation \eqref{eq:sup_req} holds. If Equation \eqref{eq:sup_req} does not hold then a resilient supervisor does not exist. 
 \end{corollary}
 \begin{proof}
     The proof follows immediately from combining Theorem \ref{theorem:summary} and Theorem 3 from \cite{wang2023attackresilient}. Theorem \ref{theorem:summary} provides equivalent FST models for the unknown attackers and Theorem 3 from \cite{wang2023attackresilient} shows how these attackers can be used to create a resilient supervisor. 
